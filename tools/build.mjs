@@ -42,7 +42,8 @@ const marksOf = (c) => {
   for (const r of Array.isArray(c.checked) ? c.checked : []) {
     if (r.topic) {
       const t = topicsOf(c).find((x) => x.id === r.topic);
-      if (t && r.fp === topicPrint(c, r.topic, AREAS)) ok.push({ on: r.on, topic: r.topic, label: `「${t.area}」の要約の一部と、押すだけの下書き` });
+      // 追加の確認は、運営者の言葉（note）があれば、それをそのまま出す
+      if (t && r.fp === topicPrint(c, r.topic, AREAS)) ok.push({ on: r.on, topic: r.topic, note: r.note, label: `「${t.area}」の${r.note ?? '要約の一部と、押すだけの下書き'}` });
       else gone.push(`${r.on} の話題「${r.topic}」`);
       continue;
     }
@@ -56,9 +57,16 @@ const marksOf = (c) => {
 // 12月20日 の形（年と曜日を入れない。かっこの中に入れるため）
 const md = (iso) => `${Number(iso.slice(5, 7))}月${Number(iso.slice(8, 10))}日`;
 // 確かめた日ごとに、項目をまとめる。「締め切りの日、フォームが開くこと（12月20日）」
-// 同じ日の中は、基本の確認（締め切り、出す先）を先に、話題をあとにする
-const markText = (ok) => [...[...ok].sort((a, b) => Boolean(a.topic) - Boolean(b.topic)).reduce((m, x) => m.set(x.on, [...(m.get(x.on) ?? []), x.label]), new Map())]
-  .sort(([a], [b]) => a.localeCompare(b)).map(([on, ls]) => `${ls.join('、')}（${md(on)}）`).join('。');
+// 基本の確認は、日ごとにまとめる。「締め切りの日、フォームが開くこと（12月20日）」
+const markText = (ok) => [...ok.reduce((m, x) => m.set(x.on, [...(m.get(x.on) ?? []), x.label]), new Map())]
+  .sort(([a], [b]) => a.localeCompare(b)).map(([on, ls]) => `${ls.join('、')}（${md(on)}）`).join('、');
+// 案件のページに出す、確かめた所の一覧。基本の確認は1行、追加の確認は1回ごとに1行
+const markList = (ok) => {
+  const base = ok.filter((x) => !x.topic);
+  const more = ok.filter((x) => x.topic).sort((a, b) => a.on.localeCompare(b.on));
+  return html`<p>運営者が原文と確かめた所</p>
+<ul>${base.length > 0 && html`<li>基本の確認: ${markText(base)}</li>`}${more.map((x) => html`<li>追加の確認: ${x.label}（${md(x.on)}）</li>`)}</ul>`;
+};
 for (const c of cases) {
   const bad = (why) => stop.push(`${c.file}: ${why}`);
   for (const k of Object.keys(c)) if (!KEYS.includes(k)) bad(`知らない項目「${k}」`);
@@ -90,7 +98,7 @@ for (const c of cases) {
     else for (const r of c.checked) {
       const ks = Object.keys(r ?? {});
       if (!isDay(r?.on) || r.on > today) bad('checked の on は、確かめた日（今日より先は書けない）');
-      if (r?.topic ? !(r.fp && ks.every((k) => ['on', 'topic', 'fp'].includes(k))) : !(ks.length > 1 && ks.every((k) => ['on', ...Object.keys(MARK)].includes(k)))) bad('checked の形がちがう（node tools/mark.mjs で書く）');
+      if (r?.topic ? !(r.fp && ks.every((k) => ['on', 'topic', 'fp', 'note'].includes(k)) && (r.note === undefined || (typeof r.note === 'string' && r.note.trim()))) : !(ks.length > 1 && ks.every((k) => ['on', ...Object.keys(MARK)].includes(k)))) bad('checked の形がちがう（node tools/mark.mjs で書く）');
     }
     const { gone } = marksOf(c);
     if (gone.length) ask.push(`${c.id}: 中身が変わったので、運営者の印を外した（${gone.join('、')}）。見直したら、node tools/mark.mjs で書き直す`);
@@ -238,17 +246,18 @@ const summaryPart = (c) => {
 <p>運営者が公式ページと確かめた所: ${markText(ok)}。</p>`}</div>`;
   return html`<h2>書くための要約</h2>
 <div class="note"><p>AIの要約です。${c.field === '障害福祉' && '障害のある本人が意見を書きやすいように、まとめています。'}原文はこちら: ${link(s.source.url, c.docs.find((d) => d.url === s.source.url)?.text ?? s.source.text)}</p>
-<p>${ok.length ? `運営者が原文と確かめた所: ${markText(ok)}。ほかの所は、運営者はまだ見ていません。` : '運営者は、まだ原文と見くらべていません。'}大事な数字は、出す前に原文で確かめてください。</p></div>
+${ok.length > 0 && html`${markList(ok)}
+`}<p>${ok.length ? 'ほかの所は、運営者はまだ見ていません。' : '運営者は、まだ原文と見くらべていません。'}大事な数字は、出す前に原文で確かめてください。</p></div>
 <h3>何が書いてあるか</h3>${facts(s.source, s.what)}
 <h3>何が変わるか</h3>${facts(s.source, s.change)}`;
 };
 
 // 確かめた話題を開くと、いちばん上に出る
-const topicMark = (c, id) => {
-  const days = marksOf(c).ok.filter((x) => x.topic === id).map((x) => md(x.on));
-  return days.length > 0 && html`<p class="note">この話題は、要約の一部と、押すだけの下書きを、運営者が原文と確かめました（${days.join('、')}）。</p>
-`;
-};
+const topicMark = (c, id) => marksOf(c).ok.filter((x) => x.topic === id).sort((a, b) => a.on.localeCompare(b.on)).map((x) => (x.note
+  ? html`<p class="note">この話題で、運営者が原文と確かめたこと: ${x.note}（${md(x.on)}）。</p>
+`
+  : html`<p class="note">この話題は、要約の一部と、押すだけの下書きを、運営者が原文と確かめました（${md(x.on)}）。</p>
+`));
 
 // 「思うこと」を押すと、その下に出る所。当てはまるもの、自分の言葉。other は、要約にないことを書く所
 const ANY = ['足りない。もっと書いてほしい', '変えてほしい', 'よいと思う。進めてほしい', 'わかりにくい'];

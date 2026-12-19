@@ -3,7 +3,7 @@
 // 原文がWordのときは、目次のページ番号に合わせて、ページごとに改ページ文字（\f）で区切った .txt を作って渡す。
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { loadCases, squash } from './lib.mjs';
+import { calcOk, loadCases, NOTE, NOTE_FROM, noteOk, squash } from './lib.mjs';
 
 const [id, pdf] = process.argv.slice(2);
 const c = loadCases().find((x) => x.id === id);
@@ -21,14 +21,14 @@ const { offset } = c.summary.source;
 const { topics } = c.summary;
 const facts = [...c.summary.what, ...c.summary.change, ...topics.flatMap((t) => [...t.facts, ...(t.you?.p ? [t.you] : [])])];
 let bad = 0, n = 0;
-// 「1人あたり」などの計算。左から順に計算して、右の数に四捨五入で合うか
-const calc = (x) => {
-  const [left, right] = x.split('=');
-  const [first, ...rest] = left.match(/[*/]?[\d.]+/g);
-  const v = rest.reduce((a, t) => (t[0] === '*' ? a * t.slice(1) : a / t.slice(1)), Number(first));
-  return /^[\d.]+([*/][\d.]+)+$/.test(left) && Math.abs(v - right) <= 0.5 / 10 ** (right.split('.')[1]?.length ?? 0);
-};
-for (const t of topics) for (const x of t.you?.calc ?? []) { n++; if (!calc(x)) { bad++; console.log(`× 計算が合わない（${t.id}）: ${x}`); } }
+// 原文の数から計算した数（「1人あたり」、何倍か、合計など）。式が合うか。新しい要約は、答えの数のすぐあとに注記があるか
+const noteNeeded = (c.summary.made ?? '') >= NOTE_FROM;
+const calcItems = [...c.summary.what.map((f) => ['what', f]), ...c.summary.change.map((f) => ['change', f]), ...topics.flatMap((t) => [...t.facts.map((f) => [t.id, f]), ...(t.you ? [[`${t.id} の you`, t.you]] : [])])];
+for (const [w, f] of calcItems) for (const x of f.calc ?? []) {
+  n++;
+  if (!calcOk(x)) { bad++; console.log(`× 計算が合わない、または形がちがう（${w}）: ${x}`); }
+  else if (noteNeeded && !noteOk(f.t, x)) { bad++; console.log(`× 計算した数のすぐあとに「${NOTE}」がない（${w}）: ${x}`); }
+}
 // 「暮らしで言うと」に数字があるのに、原文のページも計算もないもの
 for (const t of topics) if (/[0-9０-９]/.test(t.you?.t ?? '') && !t.you.calc && !t.you.p) { bad++; console.log(`× ${t.id} の you に、数字の出どころ（p と q、または calc）がない`); }
 for (const f of facts) {

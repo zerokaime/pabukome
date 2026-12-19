@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { call, countTokens, ledger, MAX_USD, StopError } from './ai.mjs';
-import { at, loadCases, readJson, ROOT, squash, todayJst } from './lib.mjs';
+import { at, calcOk, loadCases, NOTE, noteOk, readJson, ROOT, squash, todayJst } from './lib.mjs';
 import { get, isPdf, PDFTOTEXT } from './web.mjs';
 
 const CHUNK = Number(process.env.PABUKOME_CHUNK_PAGES || 20); // 何枚ずつに分けてAIに渡すか（それぞれの前に、何枚目からかを書く）
@@ -88,14 +88,12 @@ function split(pdf, n, dir) {
 }
 
 // ---- 照らし合わせ（verify.mjs と同じ見方）と、形の確かめ（build.mjs と同じ見方） ----
-const calcOk = (x) => {
-  const [left, right] = String(x).split('=');
-  if (!/^[\d.]+([*/][\d.]+)+$/.test(left ?? '') || !right) return false;
-  const [first, ...rest] = left.match(/[*/]?[\d.]+/g);
-  const v = rest.reduce((a, t) => (t[0] === '*' ? a * t.slice(1) : a / t.slice(1)), Number(first));
-  return Math.abs(v - right) <= 0.5 / 10 ** (right.split('.')[1]?.length ?? 0);
-};
 const isStr = (s) => typeof s === 'string' && s.trim().length > 0;
+// 原文の数から計算した数。式が合うか、答えの数のすぐあとに注記があるか（tools/rules/summary.md の7番と11番）
+const calcCheck = (out, w, text, x) => {
+  if (!calcOk(x)) out.push(`${w}: 計算が合わない、または形がちがう（原文の数を「+ - * /」でつなぎ、「=答え」で終える）: ${x}`);
+  else if (!noteOk(text, x)) out.push(`${w}: 計算した数のすぐあとに「${NOTE}」がない: ${x}`);
+};
 
 function near(q, p, T, offset) {
   const s = squash(q);
@@ -136,13 +134,14 @@ export function check(sum, T, offset, soft = []) {
     if (t?.you !== undefined) {
       if (!isStr(t.you?.t)) out.push(`${w}: you に t がない`);
       else if (/[0-9０-９]/.test(t.you.t) && !t.you.calc && !t.you.p) out.push(`${w}: you に数字があるのに、出どころ（p と q、または calc）がない`);
-      for (const x of t.you?.calc ?? []) if (!calcOk(x)) out.push(`${w}: 計算が合わない、または形がちがう（「割られる数/割る数=答え」）: ${x}`);
+      for (const x of t.you?.calc ?? []) calcCheck(out, `${w}.you`, t.you.t, x);
       if (t.you?.p !== undefined) facts.push([`${w}.you`, t.you]);
     }
   });
   const searched = new Set(facts.flatMap(([, f]) => (Array.isArray(f?.none) ? f.none : [])));
   for (const [w, f] of facts) {
     if (!isStr(f?.t) || !Number.isInteger(f?.p)) { out.push(`${w}: t と p（整数）がいる`); continue; }
+    if (!/\.you$/.test(w)) for (const x of Array.isArray(f.calc) ? f.calc : []) calcCheck(out, w, f.t, x);
     const here = `${w}（p=${f.p}）`;
     if (f.p + offset < 1 || f.p + offset > T.n) { out.push(`${here}: p がPDFの外（p は ${1 - offset}〜${T.n - offset}）`); continue; }
     const q = Array.isArray(f.q) ? f.q : [];
