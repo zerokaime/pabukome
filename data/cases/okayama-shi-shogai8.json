@@ -1,0 +1,32 @@
+{
+  "id": "okayama-shi-shogai8",
+  "added": "2026-12-19",
+  "level": "市区町村",
+  "pref": "岡山県",
+  "city": "岡山市",
+  "field": "障害福祉",
+  "name": "岡山市障害者プラン及び第8期岡山市障害福祉計画・第4期岡山市障害児福祉計画（素案）",
+  "short": "障害者プランと障害福祉計画（第8期）の案",
+  "start": "2026-11-27",
+  "end": "2027-01-04",
+  "endNote": "どの方法でも、1月4日の午後5時15分までに届くことが必要です（案内のPDFに書いてあります）。12月29日から1月3日は、市役所が休みです。",
+  "page": "https://www.city.okayama.jp/shisei/0000086747.html",
+  "quote": ["令和8年11月27日（金曜日）から令和9年1月4日（月曜日）まで"],
+  "who": "市民の意見を募集しています。",
+  "need": "お名前（団体は、団体名と代表者の氏名）、ふりがな、住所、連絡先（電話番号かメールアドレス）。市の「ご意見記入用紙」に書きます。意見ごとに、計画のどの部（第1部から第3部）の、何ページのことかを書きます。年齢は、書かなくてもかまいません。",
+  "ways": [
+    { "kind": "フォーム", "text": "岡山市のご意見提出フォームを開く", "url": "https://com.city.okayama.jp/cmsform/enquete.php?id=958", "split": true, "need": "意見ごとに、計画のどの部（第1部から第3部）のことか、そのページ番号、意見（1000字まで）など。名前、ふりがな、住所、年齢、連絡先の欄もありますが、必須の印はついていません。", "note": "意見を書く所は3つです。1つずつに、どの部の、何ページのことかを書く欄があります。" },
+    { "kind": "メール", "text": "shougaifukushi@city.okayama.jp", "url": "mailto:shougaifukushi@city.okayama.jp", "fill": "お名前、ふりがな、住所、連絡先", "note": "公式ページには、「ご意見記入用紙」に書いて出す、と書いてあります。" },
+    { "kind": "ファックス", "text": "086-803-1755（岡山市 障害福祉課 行）" },
+    { "kind": "郵便", "text": "〒700-8544 岡山市北区大供一丁目1番1号 岡山市 保健福祉局 障害・生活福祉部 障害福祉課あて" },
+    { "kind": "持参", "text": "岡山市役所新庁舎11階 障害福祉課（土曜日・日曜日・祝日・年末年始を除く、午前8時30分から午後5時15分まで）" }
+  ],
+  "alt": "口で話したり、電話で出したりすることはできません（案内のPDFに書いてあります）。1つ1つの意見への返事は、ありません。",
+  "docs": [
+    { "text": "素案（PDF）", "url": "https://www.city.okayama.jp/shisei/cmsfiles/contents/0000086/86747/soan.pdf" },
+    { "text": "ご意見募集案内（PDF）", "url": "https://www.city.okayama.jp/shisei/cmsfiles/contents/0000086/86747/annai.pdf" },
+    { "text": "ご意見記入用紙（PDF）", "url": "https://www.city.okayama.jp/shisei/cmsfiles/contents/0000086/86747/kinyuyoshi.pdf" },
+    { "text": "ご意見記入用紙（Word）", "url": "https://www.city.okayama.jp/shisei/cmsfiles/contents/0000086/86747/kinyuyoshi.docx" }
+  ],
+  "office": "岡山市 保健福祉局 障害・生活福祉部 障害福祉課（電話 086-803-1235、ファックス 086-803-1755）"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "kitakyushu-shogai8",
+  "added": "2026-12-19",
+  "level": "市区町村",
+  "pref": "福岡県",
+  "city": "北九州市",
+  "field": "障害福祉",
+  "name": "（次期）北九州市障害福祉計画・障害児福祉計画（素案）",
+  "short": "障害福祉計画（次の期）の案",
+  "start": "2026-12-21",
+  "end": "2027-01-20",
+  "page": "https://www.city.kitakyushu.lg.jp/contents/17600467.html",
+  "quote": ["令和8年12月21日（月曜日）から令和9年1月20日（水曜日）まで"],
+  "who": "市民の意見を募集しています。",
+  "need": "氏名、住所、意見。様式は自由です（市の「意見提出様式」も使えます）。",
+  "ways": [
+    { "kind": "メール", "text": "ho-shougaikikaku@city.kitakyushu.lg.jp", "url": "mailto:ho-shougaikikaku@city.kitakyushu.lg.jp", "fill": "氏名、住所" },
+    { "kind": "フォーム", "text": "北九州市の電子申請フォームを開く", "url": "https://ttzk.graffer.jp/city-kitakyushu/smart-apply/apply-procedure-alias/shougaihukushi", "note": "開くと、「新規登録またはログインして申請」というボタンが出ます。その先の画面は見ていません。" },
+    { "kind": "ファックス", "text": "093-582-2425（北九州市 保健福祉局 障害福祉企画課「企画調整係」あて）" },
+    { "kind": "郵便", "text": "〒803-8501 北九州市小倉北区城内1番1号 北九州市 保健福祉局 障害福祉企画課「企画調整係」あて" },
+    { "kind": "持参", "text": "保健福祉局 障害福祉企画課（市役所8階）、総務市民局 みんなの声課（市役所1階）、各区役所の総務企画課・保健福祉課" }
+  ],
+  "alt": "点字の資料は、保健福祉局 障害福祉企画課と、東部・西部障害者福祉会館で読めます。1つ1つの意見への返事は、ありません。",
+  "docs": [
+    { "text": "素案（12月21日から、公式ページで公開されます）", "url": "https://www.city.kitakyushu.lg.jp/contents/17600467.html" },
+    { "text": "意見提出様式（PDF）", "url": "https://www.city.kitakyushu.lg.jp/files/001241972.pdf" },
+    { "text": "意見提出様式（Word）", "url": "https://www.city.kitakyushu.lg.jp/files/001241973.docx" }
+  ],
+  "office": "北九州市 保健福祉局 障害福祉部 障害福祉企画課（電話 093-582-2453、ファックス 093-582-2425）"
+}

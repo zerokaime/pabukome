@@ -1,0 +1,28 @@
+{
+  "id": "miyazaki-shogai8",
+  "added": "2026-12-18",
+  "level": "都道府県",
+  "pref": "宮崎県",
+  "city": "",
+  "field": "障害福祉",
+  "name": "第8期宮崎県障がい福祉計画（第4期宮崎県障がい児福祉計画）（素案）",
+  "short": "障がい福祉計画（第8期）の案",
+  "start": "2026-12-16",
+  "end": "2027-01-15",
+  "page": "https://www.pref.miyazaki.lg.jp/shogaifukushi/press/2026/12/20261209145821.html",
+  "quote": ["令和8年12月16日(水曜日)から令和9年1月15日(金曜日)まで"],
+  "who": "県民の意見を募集しています。",
+  "need": "県の「御意見記入用紙」に書きます。住所、氏名、電話番号かメールアドレスは、必ず書きます（用紙に、そう書いてあります）。書いた個人情報は、公表されません。",
+  "ways": [
+    { "kind": "メール", "text": "shogaifukushi@pref.miyazaki.lg.jp。「御意見記入用紙」に書いて、メールに添付して送ります（用紙に、そう書いてあります）。" },
+    { "kind": "ファックス", "text": "0985-26-7340" },
+    { "kind": "郵便", "text": "〒880-8501 宮崎県 福祉保健部 障がい福祉課（住所は書かなくても届きます）" }
+  ],
+  "docs": [
+    { "text": "素案（PDF）", "url": "https://www.pref.miyazaki.lg.jp/documents/114858/114858_20261211154836-1.pdf" },
+    { "text": "素案の概要版（PDF）", "url": "https://www.pref.miyazaki.lg.jp/documents/114858/114858_20261211154821-1.pdf" },
+    { "text": "御意見記入用紙（Word）", "url": "https://www.pref.miyazaki.lg.jp/documents/114858/114858_20261211154915-1.doc" },
+    { "text": "御意見記入用紙（PDF）", "url": "https://www.pref.miyazaki.lg.jp/documents/114858/114858_20261211154927-1.pdf" }
+  ],
+  "office": "宮崎県 障がい福祉課（電話 0985-26-7068、ファックス 0985-26-7340）"
+}

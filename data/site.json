@@ -1,0 +1,11 @@
+{
+  "name": "できる！パブコメくん",
+  "description": "役所の計画に、意見を出すのを手伝うサイトです。書くための要約と、下書きの骨組み。ログインはありません。",
+  "baseUrl": "https://zerokaime.github.io/pabukome/",
+  "repoUrl": "https://github.com/zerokaime/pabukome",
+  "contactText": "まちがいを知らせる（フォーム）",
+  "contactUrl": "https://forms.gle/DjpTBFoLuM3Eh8pt7",
+  "counterUrl": "https://pabukome-count.zerokaime.workers.dev",
+  "counterBy": "Cloudflare という会社のコンピューター",
+  "fields": ["障害福祉", "介護・高齢", "医療・健康", "子ども・教育", "人権・共生", "防災", "環境", "まちづくり・文化", "そのほか"]
+}

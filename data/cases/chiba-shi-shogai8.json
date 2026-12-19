@@ -1,0 +1,30 @@
+{
+  "id": "chiba-shi-shogai8",
+  "added": "2026-12-19",
+  "level": "市区町村",
+  "pref": "千葉県",
+  "city": "千葉市",
+  "field": "障害福祉",
+  "name": "第7次千葉市障害者計画・第8期千葉市障害福祉計画・第4期千葉市障害児福祉計画（案）",
+  "short": "障害者計画と障害福祉計画（第8期）の案",
+  "start": "2026-12-16",
+  "end": "2027-01-15",
+  "endNote": "郵便は、1月15日の消印まで有効です（案内文のPDFに書いてあります）。",
+  "page": "https://www.city.chiba.jp/hokenfukushi/koreishogai/jiritsu/r8zikikeikaku.html",
+  "quote": ["令和8年12月16日（水曜日）～令和9年1月15日（金曜日）"],
+  "who": "住んでいる所の決まりは、公式ページに書かれていません。",
+  "need": "「第7次千葉市障害者計画・第8期千葉市障害福祉計画・第4期千葉市障害児福祉計画（案）に対する意見」と書きます。住所、氏名、ふりがな（団体は、所在地、団体名、代表者名、ふりがな）。電話番号やメールアドレスは、書かなくてもかまいません。住所、氏名などは、公表されません。",
+  "ways": [
+    { "kind": "メール", "text": "shogaijiritsu.HWS@city.chiba.lg.jp", "url": "mailto:shogaijiritsu.HWS@city.chiba.lg.jp", "subject": "第7次千葉市障害者計画・第8期千葉市障害福祉計画・第4期千葉市障害児福祉計画（案）に対する意見", "fill": "住所、氏名、ふりがな" },
+    { "kind": "ファックス", "text": "043-245-5549" },
+    { "kind": "郵便", "text": "〒260-8722 千葉市中央区千葉港1-1 千葉市役所 障害者自立支援課" },
+    { "kind": "持参", "text": "障害者自立支援課（市役所高層棟9階）か、各区役所の総務課" }
+  ],
+  "alt": "障害などで、この方法で出すのがむずかしいときは、前もって、障害者自立支援課に相談できます（案内文のPDFに書いてあります）。",
+  "docs": [
+    { "text": "計画（案）（PDF）", "url": "https://www.city.chiba.jp/hokenfukushi/koreishogai/jiritsu/documents/keikakuhonpen.pdf" },
+    { "text": "計画（案）の概要（PDF）", "url": "https://www.city.chiba.jp/hokenfukushi/koreishogai/jiritsu/documents/keikakunogaiyo.pdf" },
+    { "text": "パブリックコメント手続案内文（PDF）", "url": "https://www.city.chiba.jp/hokenfukushi/koreishogai/jiritsu/documents/shiminnmukeannnaibun.pdf" }
+  ],
+  "office": "千葉市 保健福祉局 高齢障害部 障害者自立支援課（電話 043-245-5175、ファックス 043-245-5549）"
+}

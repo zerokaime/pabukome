@@ -1,0 +1,34 @@
+{
+  "id": "sagamihara-shogai-plan2",
+  "added": "2026-12-19",
+  "level": "市区町村",
+  "pref": "神奈川県",
+  "city": "相模原市",
+  "field": "障害福祉",
+  "name": "第2期共にささえあい生きる社会さがみはら障害者プラン改定版（案）",
+  "short": "障害者プラン（第2期）の改定版の案",
+  "start": "2026-12-15",
+  "end": "2027-01-21",
+  "endNote": "どの方法でも、1月21日までに届くことが必要です。",
+  "page": "https://www.city.sagamihara.kanagawa.jp/shisei/1026875/shisei_sanka/pubcome/1036788.html",
+  "quote": ["令和8年12月15日（火曜日）～令和9年1月21日（木曜日）", "令和9年1月21日（木曜日）＜必着＞"],
+  "who": "市民の意見を募集しています。",
+  "need": "住所、氏名、電話番号を書きます。だれが出したかわからない意見は、無効になります。書き方は自由です（市の「意見提出書」の参考様式もあります）。参考様式とフォームでは、計画（案）のどこへの意見かも書きます。住所などは、意見募集のほかの目的には使われません。",
+  "ways": [
+    { "kind": "フォーム", "text": "相模原市の意見提出フォームを開く", "url": "https://logoform.jp/form/oWjU/1941089", "split": true, "need": "氏名、住所（郵便番号、都道府県、市区町村、番地）、電話番号、計画（案）のどこへの意見か（「P○ 施策○○の◇◇事業」の形）、意見など。", "note": "意見を書く所は3つです。3つより多いときは、3つごとに、新しいフォームで出してほしいと書いてあります。" },
+    { "kind": "フォーム（ひらがな版）", "text": "ひらがな版の意見提出フォームを開く", "url": "https://logoform.jp/form/oWjU/1941093" },
+    { "kind": "メール", "text": "houkatsucare@city.sagamihara.kanagawa.jp", "url": "mailto:houkatsucare@city.sagamihara.kanagawa.jp", "fill": "住所、氏名、電話番号" },
+    { "kind": "ファックス", "text": "042-759-4395" },
+    { "kind": "郵便", "text": "〒252-5277 相模原市中央区中央2-11-15 相模原市 地域包括ケア推進課" },
+    { "kind": "持参", "text": "市役所 本館4階 地域包括ケア推進課（平日の午前8時30分から午後5時15分まで。12月29日から1月3日は除く）" }
+  ],
+  "alt": "書面で出すのがむずかしいときは、地域包括ケア推進課に相談できます。",
+  "docs": [
+    { "text": "改定版（案）（PDF）", "url": "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/036/788/02_plan.pdf" },
+    { "text": "改定版（案）の概要版（PDF）", "url": "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/036/788/03_plangaiyou.pdf" },
+    { "text": "募集概要（PDF）", "url": "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/036/788/01_gaiyou.pdf" },
+    { "text": "意見提出書（参考様式）（Word）", "url": "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/036/788/05_iken.doc" },
+    { "text": "意見提出書（参考様式）（PDF）", "url": "https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/036/788/06_iken.pdf" }
+  ],
+  "office": "相模原市 地域包括ケア推進課（電話 042-769-9222、ファックス 042-759-4395）"
+}

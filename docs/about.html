@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>このサイトについて | できる！パブコメくん</title>
+<meta name="description" content="役所の計画に、意見を出すのを手伝うサイトです。書くための要約と、下書きの骨組み。ログインはありません。">
+<meta property="og:title" content="このサイトについて | できる！パブコメくん">
+<meta property="og:description" content="役所の計画に、意見を出すのを手伝うサイトです。書くための要約と、下書きの骨組み。ログインはありません。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="できる！パブコメくん">
+<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://zerokaime.github.io/pabukome/about.html">
+<link rel="alternate" type="application/rss+xml" title="できる！パブコメくん" href="feed.xml">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=420bc709">
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="wrap wide">
+<a class="name" href="index.html">できる！パブコメくん</a>
+<nav aria-label="サイトの中"><ul role="list"><li><a href="index.html">一覧</a></li><li><a href="kakikata.html">書き方</a></li><li><a href="machi.html">町がないとき</a></li><li><a href="about.html" aria-current="page">このサイト</a></li></ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<h1>このサイトについて</h1>
+<p>障害のある本人が、いちばん少ない手間で、役所の計画に意見を出せるようにするための道具です。</p>
+<p>意見を言いたくても、ひとりだと面倒で、出しても変わらない気がして、出せないことがあります。その手間を小さくします。家族や支援する人も使えますが、要約も質問も、本人が書きやすいように作っています。</p>
+<p>個人が作っています。役所のサイトではありません。</p>
+<h2>あなたの情報</h2>
+<ul><li>ログインはありません。メールアドレスも聞きません。</li><li>書いたことは、あなたの端末（ブラウザ）の中だけに残ります。書いた文も、押した項目も、このサイトは送りません。</li><li>「下書きを見る」を押すと、「下書きが1回作られた」という合図と、どの案件のページかだけが、回数を数える場所（Cloudflare という会社のコンピューター）に送られます。同じ端末の同じ案件は、1回だけです。そのとき、回数を数える場所には、あなたのIPアドレスが見えます。このサイトのプログラムは、IPアドレスを残しません。</li><li>「町がないとき」のページなどで、あなたがAIに貼り付けた文章は、あなたが使うAIの会社に送られます。</li><li>このサイトは GitHub Pages という場所に置いています。GitHub は、見に来た人のIPアドレスを記録します（<a href="https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages">GitHubの説明</a>）。</li><li>家族やヘルパーと同じ端末を使っているときは、書いたことを見られることがあります。下のボタンで消せます。</li></ul>
+<button type="button" id="erase-all" hidden>この端末に残した下書きを、ぜんぶ消す</button>
+<div id="erase-ask" class="warn" hidden><p>ぜんぶの案件の下書きと、えらんだ町を消します。元にもどせません。</p><div class="row"><button type="button" id="erase-no">消さない</button><button type="button" id="erase-yes">消す</button></div></div>
+<p id="erased" class="status" role="status"></p>
+<h2>要約について</h2>
+<p>要約は、AI（Claude）が作っています。書いてある数字や言葉が、原文のそのページに本当にあるかを、プログラムで照らし合わせています。それでも、まちがうことがあります。人が原文と見くらべたかどうかは、要約のいちばん上に書いています。</p>
+<h2>載せている案件</h2>
+<p>AIが週に1回さがして、見つけた案件です。全国のぜんぶではなく、見落としもあります。障害福祉の計画を主として、締め切りの近い順に載せています。</p>
+<p>週に1回、締め切りと出し方を、公式ページと照らし合わせます。最後に確かめた日は、2026年12月19日（土）です。</p>
+<p>資料は、それぞれの役所のものです。このサイトには写さず、公式ページにリンクしています。</p>
+<h2>新しい案件を知る</h2>
+<p>新しい案件を載せたら、RSSで知らせます。RSSリーダー（お知らせを集めるアプリ）に、下のアドレスを入れてください。ブラウザで開くものでは、ありません。</p>
+<p>https://zerokaime.github.io/pabukome/feed.xml</p>
+<h2>まちがいを見つけたら</h2><p><a href="https://forms.gle/DjpTBFoLuM3Eh8pt7">まちがいを知らせる（フォーム）</a></p>
+<h2>この道具を使いたい人へ</h2>
+<p>プログラムは、MITライセンスで公開しています。だれでも、自分の町のために作り変えて使えます。<a href="https://github.com/zerokaime/pabukome">GitHubで見る</a></p>
+</main>
+<footer class="foot"><div class="wrap wide">
+<p>個人が作っているサイトです。役所のサイトではありません。</p>
+<p>最終チェック日: 2026年12月19日（土）。この日に、載せている締め切りを公式ページで確かめました。</p>
+<p><a href="https://forms.gle/DjpTBFoLuM3Eh8pt7">まちがいを知らせる（フォーム）</a> <a href="https://github.com/zerokaime/pabukome">GitHub</a></p>
+</div></footer>
+
+<script src="common.js?v=420bc709" defer></script>
+<script src="about.js?v=420bc709" defer></script>
+</body>
+</html>

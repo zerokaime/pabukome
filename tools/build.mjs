@@ -1,0 +1,500 @@
+// data のJSONから、公開するページ（docs）を作る。
+// 使い方: node tools/build.mjs
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { at, jaDate, loadCases, readJson, readJsonIf, todayJst } from './lib.mjs';
+
+const site = readJson('data/site.json');
+const AREAS = readJson('data/areas.json'); // 暮らしに近い順。押すだけで使える文も、ここにある
+const log = readJsonIf('data/check-log.json', { date: '', results: {} });
+// 下書きが作られた回数（count.mjs が書く）。site.json の counterUrl が空なら、数えないし、見せないし、ページはどこにも通信しない
+const COUNTER = site.counterUrl && site.baseUrl ? new URL(site.counterUrl).origin : '';
+const HOME = site.baseUrl ? new URL(site.baseUrl).origin : '';
+const counts = readJsonIf('data/counts.json', { date: '', cases: {} });
+const today = todayJst();
+const LEVELS = ['国', '都道府県', '市区町村'];
+const PREFS = '北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
+
+// ---- 文字をページに入れるとき、必ず安全な形にする ----
+class Html { constructor(s) { this.s = s; } }
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const put = (v) => (v == null || v === false ? '' : Array.isArray(v) ? v.map(put).join('') : v instanceof Html ? v.s : esc(v));
+const html = (s, ...v) => new Html(s.map((x, i) => x + (i < v.length ? put(v[i]) : '')).join(''));
+const link = (url, text) => html`<a href="${url}">${text}</a>`;
+const ul = (items) => html`<ul>${items.map((x) => html`<li>${x}</li>`)}</ul>`;
+
+// ---- データの確かめ ----
+const stop = []; // あれば、ページを作らずに止まる
+const ask = [];  // 公開の前に決めること、直すこと
+const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'docs', 'office', 'result', 'prev', 'summary', 'hidden'];
+const isDay = (s) => /^\d{4}-\d\d-\d\d$/.test(s ?? '') && !Number.isNaN(Date.parse(s));
+// hidden のある案件は、一覧にも、ページにも、お知らせにも出さない（ファイルは消さない）
+const cases = loadCases().filter((c) => !c.hidden);
+// 要約の中の項目に、その分野の名前と、押すだけで使える文を足して、暮らしに近い順にならべる
+const rank = (id) => (AREAS.findIndex((a) => a.id === id) + 1) || 99;
+const topicsOf = (c) => (c.summary?.topics ?? []).map((t) => ({ ...AREAS.find((a) => a.id === t.id), ...t })).sort((a, b) => rank(a.id) - rank(b.id));
+for (const c of cases) {
+  const bad = (why) => stop.push(`${c.file}: ${why}`);
+  for (const k of Object.keys(c)) if (!KEYS.includes(k)) bad(`知らない項目「${k}」`);
+  for (const k of ['added', 'level', 'field', 'name', 'short', 'page', 'quote', 'office']) if (!c[k]?.length) bad(`「${k}」がない`);
+  if (`${c.id}.json` !== c.file || !/^[a-z0-9-]+$/.test(c.id)) bad('id とファイル名がちがう、または使えない文字がある');
+  if (!LEVELS.includes(c.level)) bad(`level は ${LEVELS.join('・')} のどれか`);
+  if (c.prev && !(c.prev.text && c.prev.url && c.prev.from)) bad('prev には text、url、from が要る');
+  if (c.level !== '国' && !PREFS.includes(c.pref)) bad('pref が都道府県の名前でない');
+  if (c.level === '市区町村' && !c.city) bad('city がない');
+  if (!site.fields.includes(c.field)) bad(`field「${c.field}」が site.json の fields にない`);
+  if (c.when ? c.start || c.end : !(isDay(c.start) && isDay(c.end) && c.start <= c.end)) bad('when だけ、または start と end を正しい日付で書く');
+  if (!c.when) for (const k of ['who', 'need', 'ways', 'docs']) if (!c[k]?.length) bad(`「${k}」がない`);
+  for (const u of [c.page, ...(c.docs ?? []).map((d) => d.url), ...(c.ways ?? []).map((w) => w.url).filter(Boolean)]) if (!/^(https:\/\/|mailto:)/.test(u ?? '')) bad(`アドレスが https でない: ${u}`);
+  const ids = (c.summary?.topics ?? []).map((t) => t.id);
+  if (new Set(ids).size !== ids.length || ids.includes('other')) bad('topics の id が重なっている');
+  if (ids.length > 11) bad('topics は11まで（読む量をふやさない）');
+  for (const t of topicsOf(c)) {
+    for (const k of ['area', 'title', 'point', 'facts', 'stances', 'exps']) if (!t[k]?.length) bad(`${t.id} に「${k}」がない`);
+    if (t.facts?.length > 3) bad(`${t.id} の facts は3つまで`);
+    if (!(t.stances?.length >= 2 && t.stances.length <= 3 && t.stances.every((x) => x.label && x.ask))) bad(`${t.id} の stances は2つか3つで、label と ask がいる`);
+    if (t.stances?.some((x, i, a) => /よい$/.test(x.label) !== (i === a.length - 1))) bad(`${t.id} の stances は、最後の1つだけを「〜よい」（この案でよい）にする`);
+    if (t.you && !t.you.t) bad(`${t.id} の you に t がない`);
+  }
+  if (!log.results[c.id] && !(c.end < today)) ask.push(`${c.id}: 締め切りをまだ確かめていない（node tools/check.mjs）`);
+  else if (log.results[c.id]?.ok === false) ask.push(`${c.id}: 締め切りの書き方が、公式ページと合わない（${log.results[c.id].note}）`);
+  if (log.results[c.id]?.look) ask.push(`${c.id}: 公式ページに見つからないもの: ${log.results[c.id].look.join('、')}`);
+  if (c.summary && !c.summary.readOn) ask.push(`${c.id}: 要約に、まだ人が目を通していない（通したら summary.readOn に日付を書く）`);
+}
+if (stop.length) { console.error(`直すところがあるので、ページを作りませんでした。\n- ${stop.join('\n- ')}`); process.exit(1); }
+cases.sort((a, b) => (a.end ?? '9').localeCompare(b.end ?? '9') || a.id.localeCompare(b.id));
+
+// ---- 共通の形 ----
+const placeOf = (c) => [c.pref, c.city].filter(Boolean).join(' ') || '国';
+const NAV = [['index.html', '一覧'], ['kakikata.html', '書き方'], ['machi.html', '町がないとき'], ['about.html', 'このサイト']];
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
+
+// 「ほかにも書いている人がいる」とわかるように、下書きが作られた回数を見せる。0回のときは、出さない
+// 役所が発表した、前回の意見の数。少ない数も、そのまま出す（運営者の考え）。見つからなかった案件には、prev がない
+const prevLine = (c) => c.prev && html`<p class="small when-open">${c.prev.text}（${link(c.prev.url, c.prev.from)}）</p>`;
+const countAll = cases.reduce((n, c) => n + (counts.cases[c.id] || 0), 0);
+const countLine = (c) => COUNTER && countAll > 0 && html`<p class="small when-open">${jaDate(counts.date)}までに、このサイトで${countAll}回、下書きが作られました${counts.cases[c.id] > 0 && `（このページでは${counts.cases[c.id]}回）`}。役所に出された数ではありません。</p>`;
+
+// 見た目やプログラムを直したら、この印が変わる。見る人の端末に古いものが残っていても、新しいほうが使われる
+const VER = readdirSync(at('tools/page')).sort().reduce((h, f) => h.update(readFileSync(at(`tools/page/${f}`))), createHash('sha256')).digest('hex').slice(0, 8);
+
+// connect は、そのページが通信してよい、ただ1つの相手（回数を数える場所）。ふつうは空で、どこにも通信できない
+function page(path, { title, description = site.description, scripts = [], data, body, connect }) {
+  const up = path.includes('/') ? '../' : '';
+  const full = title ? `${title} | ${site.name}` : site.name;
+  const out = html`<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${new Html(CSP + (connect ? `; connect-src ${connect}` : ''))}">
+<meta name="referrer" content="no-referrer">
+<title>${full}</title>
+<meta name="description" content="${description}">
+<meta property="og:title" content="${full}">
+<meta property="og:description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${site.name}">
+<meta name="twitter:card" content="summary">
+${site.baseUrl && html`<meta property="og:url" content="${site.baseUrl}${path === 'index.html' ? '' : path}">
+<link rel="alternate" type="application/rss+xml" title="${site.name}" href="${up}feed.xml">`}
+<link rel="icon" href="${up}icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${up}style.css?v=${VER}">
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<header class="top"><div class="wrap wide">
+<a class="name" href="${up}index.html">${site.name}</a>
+<nav aria-label="サイトの中"><ul role="list">${NAV.map(([href, text]) => html`<li><a href="${up}${href}"${href === path && new Html(' aria-current="page"')}>${text}</a></li>`)}</ul></nav>
+</div></header>
+<main id="main" class="wrap${path === 'index.html' && ' wide'}">
+${body}
+</main>
+<footer class="foot"><div class="wrap wide">
+<p>個人が作っているサイトです。役所のサイトではありません。</p>
+<p>最終チェック日: ${log.date ? jaDate(log.date) : 'まだ'}。この日に、載せている締め切りを公式ページで確かめました。</p>
+${(site.contactUrl || site.repoUrl) && html`<p>${site.contactUrl && link(site.contactUrl, site.contactText || 'まちがいを知らせる')} ${site.repoUrl && link(site.repoUrl, 'GitHub')}</p>`}
+</div></footer>
+${data && html`<script type="application/json" id="case-data">${new Html(JSON.stringify(data).replace(/</g, '\\u003c'))}</script>`}
+${['common.js', ...scripts].map((s) => html`<script src="${up}${s}?v=${VER}" defer></script>\n`)}</body>
+</html>
+`;
+  writeFileSync(at(`docs/${path}`), out.s);
+}
+
+// ---- 一覧 ----
+const card = (c) => html`<li class="case" data-level="${c.level}" data-pref="${c.pref}" data-city="${c.city}" data-field="${c.field}" data-start="${c.start}" data-end="${c.end}">
+<div class="when">${c.end
+    ? html`<span>しめきり</span><b>${jaDate(c.end, false).replace(/（.*/, '')}</b><span class="left">受付中</span>`
+    : html`<span>しめきり</span><b>まだ</b><span class="left">これから</span>`}</div>
+<div class="what"><h3><a href="cases/${c.id}.html"><span>${placeOf(c)}</span>${c.short}</a></h3>
+<p>${c.when ?? `${c.field}${c.summary ? '　押すだけで書けます' : '　要約はまだです'}`}</p></div>
+</li>`;
+const FUKUCHIYAMA = 'https://www.city.fukuchiyama.lg.jp/uploaded/life/62985_104782_misc.docx';
+const openNow = cases.filter((c) => c.end && c.end >= today);
+const later = cases.filter((c) => !c.end);
+const done = cases.filter((c) => c.end && c.end < today);
+const list = (id, items) => html`<ul class="cases" id="${id}" role="list">${items.map(card)}</ul>`;
+// 分野が1つしかないときは、分野をえらぶ欄を出さない
+const FIELDS_USED = site.fields.filter((f) => cases.some((c) => c.field === f));
+
+function indexPage() {
+  page('index.html', {
+    scripts: ['list.js'],
+    body: html`<div class="hero">
+<h1>1つの質問で、町の計画の数字が直りました。</h1>
+<p>京都府福知山市の、前回の障害福祉計画の話です。「手話通訳などの派遣の見込みが、減っていくのはなぜですか」という意見が出て、市は、減らない数に直しました（${link(FUKUCHIYAMA, '市の発表')}の1-6）。直らない意見も多いです。それでも、調べた5つの市は、どこも答えを返しています。</p>
+<p>いま、多くの町が、2027年4月から3年間の計画を作っています。次の機会は、3年後です。</p>
+<p><a class="button first" href="#now-h">町をえらんで書く</a></p>
+<p>思うことを押すと、意見の形になります。文字を打たなくても書けます。このサイトは、障害のある本人が、いちばん少ない手間で意見を出せるように作っています。</p>
+<p>ログインはありません。書いたことは、あなたの端末の中だけに残ります。</p>
+</div>
+<h2 id="now-h" tabindex="-1">いま出せる意見</h2>
+<form id="filters" class="filters" hidden>
+<div><label for="pref">都道府県・国</label><select id="pref"><option value="">全て</option><option>国</option>${PREFS.map((p) => html`<option>${p}</option>`)}</select></div>
+<div><label for="city">市区町村</label><select id="city" disabled><option value="">ぜんぶ</option></select></div>
+<div${FIELDS_USED.length < 2 && new Html(' hidden')}><label for="field">分野</label><select id="field"><option value="">ぜんぶ</option>${FIELDS_USED.map((f) => html`<option>${f}</option>`)}</select></div>
+</form>
+<p id="count" role="status" class="small">締め切りの近い順にならんでいます。</p>
+<div id="by-state">
+${list('open', openNow)}
+<p id="none" class="note" hidden>この分野で、いま出せる案件は、まだ載せていません。${link('machi.html', '自分でさがす方法')}があります。</p>
+<div id="later-box"${!later.length && new Html(' hidden')}><h2>これから始まる</h2>${list('later', later)}</div>
+</div>
+<div id="by-level" class="columns" hidden>
+${LEVELS.toReversed().map((l) => html`<section aria-labelledby="h-${l}"><h3 id="h-${l}">${l === '国' ? '国' : html`<span id="${l === '都道府県' ? 'pref-name' : 'city-name'}">${l}</span>`}</h3>
+<ul class="cases" id="level-${l}" role="list"></ul>
+<p class="note" id="empty-${l}" hidden>${l === '国'
+    ? html`いま載せている国の案件は、ありません。国の意見募集は ${link('https://public-comment.e-gov.go.jp/pcm/list', 'e-Gov')} にあります。`
+    : html`まだ載せていません。${link('machi.html', '載っていない町で意見を出す方法')}があります。`}</p></section>`)}
+</div>
+<div id="done-box"${!done.length && new Html(' hidden')}><h2>受付が終わった</h2>${list('done', done)}</div>
+<h2>町が見つからないとき</h2>
+<p>載っているのは、全国のぜんぶではありません。載っていない町でも、自分で案件をさがして、あなたが使うAIに手伝ってもらいながら書けます。</p>
+<p><a class="button" href="machi.html">載っていない町で意見を出す</a></p>`,
+  });
+}
+
+// ---- 案件のページ ----
+// 「当てはまるもの」の最初にならべる文
+const WHO = ['私は、障害のある本人です。', '私は、病気のある本人です。'];
+const WHO_TOWN = ['この町に住んでいます。', 'この町で働いています。', 'この町の学校に通っています。', '子育てをしています。'];
+const whoOf = (c) => (c.field === '障害福祉' ? WHO : [...WHO, ...WHO_TOWN]);
+const LAW = 'https://www8.cao.go.jp/shougai/suishin/txt/law_h25-65.txt';
+const TSUNAGU = 'https://www8.cao.go.jp/shougai/suishin/sabekai_tsunagu.html';
+// さがしても見つからなかった、という文は、さがした範囲（35〜75ページ）も見せる
+const pageOf = (f) => {
+  if (!(f.range?.[1] > f.range?.[0])) return f.p;
+  return f.q ? `${f.p}ページ、さがしたのは${f.range.join('〜')}` : f.range.join('〜');
+};
+// 表紙など、ページ番号のない所は、p を0より小さくしておく
+const pageText = (f) => (f.p < 1 ? 'の表紙' : `${pageOf(f)}ページ`);
+// 原文がPDFなら、そのページを開く。Wordや、押すと保存される形（アドレスが .pdf で終わらない）は、ページを指して開けないので、番号だけを見せる
+const src = (s, f) => (/\.pdf$/i.test(s.url)
+  ? html`<a class="src" href="${s.url}#page=${f.p + s.offset}">原文${pageText(f)}</a>`
+  : html`<span class="src">原文${pageText(f)}</span>`);
+const facts = (s, items) => ul(items.map((f) => html`${f.t} ${src(s, f)}`));
+
+const summaryPart = (c) => {
+  const s = c.summary;
+  if (!s) return html`<h2>書くための要約</h2>
+<p class="note">要約はまだです。要約がなくても、下で下書きを作れます。計画の中身は、${link(c.docs[0].url, c.docs[0].text)}で読めます。</p>`;
+  return html`<h2>書くための要約</h2>
+<div class="note"><p>AIの要約です。${c.field === '障害福祉' && '障害のある本人が意見を書きやすいように、まとめています。'}原文はこちら: ${link(s.source.url, c.docs.find((d) => d.url === s.source.url)?.text ?? s.source.text)}</p>
+<p>${s.readOn ? `運営者が${jaDate(s.readOn)}に、原文と見くらべました。` : '運営者は、まだ原文と見くらべていません。'}大事な数字は、出す前に原文で確かめてください。</p></div>
+<h3>何が書いてあるか</h3>${facts(s.source, s.what)}
+<h3>何が変わるか</h3>${facts(s.source, s.change)}`;
+};
+
+// 「思うこと」を押すと、その下に出る所。当てはまるもの、自分の言葉。other は、要約にないことを書く所
+const ANY = ['足りない。もっと書いてほしい', '変えてほしい', 'よいと思う。進めてほしい', 'わかりにくい'];
+const choice = (type, name, value) => html`<label class="choice"><input type="${type}" name="${name}" value="${value}"><span>${value}</span></label>`;
+const morePart = (id, exps, other) => html`<div class="more" id="more-${id}" hidden>
+${other && html`<div class="field"><label for="place-${id}">計画の、どこについてですか</label>
+<p class="small" id="place-hint-${id}">ページ番号や、項目の名前。わからなければ「移動のこと」のような言葉でもかまいません。</p>
+<input type="text" id="place-${id}" aria-describedby="place-hint-${id}"></div>
+<fieldset><legend>どう思いますか</legend>${ANY.map((x) => choice('radio', `any-${id}`, x))}</fieldset>`}
+${exps.length > 0 && html`<fieldset><legend>当てはまるものを押してください</legend>
+<p class="small">いくつでもえらべます。なければ、そのままで大丈夫です。</p>${exps.map((x) => choice('checkbox', `exps-${id}`, x))}</fieldset>`}
+<div class="field"><label for="exp-${id}">自分の言葉で足す（なくてもかまいません）</label>
+<p class="small" id="exp-hint-${id}">いつ、どこで、何に困ったか。ひとことでも、あなたの言葉が入ると強くなります。音声入力の話し言葉のままで大丈夫です。</p>
+<textarea id="exp-${id}" rows="3" aria-describedby="exp-hint-${id}"></textarea></div>
+<div class="field" id="wish-box-${id}"><label for="wish-${id}">どうしてほしいですか</label><textarea id="wish-${id}" rows="3"></textarea></div></div>`;
+
+// AIに読んでもらう資料
+const docsOf = (c) => c.docs.filter((d) => !/用紙|様式|意見書|動画|案内|要領/.test(d.text));
+
+// 要約のない案件だけに出す。AIの役目は、資料を読んで、関係するページをさがすこと。下書きの添削は頼まない
+const aiPart = (c) => html`<details class="topic"><summary><span class="area">あなたが使うAIに、関係するページをさがしてもらう</span><span class="ttl">使いたい人だけ。ページ番号が入ると、役所が直す所を見つけやすくなります。</span></summary>
+<div class="in">
+<p>あなたの文は、変わりません。AIがさがした文だけを、下書きに足します。</p>
+<p class="warn">渡した文章は、あなたが使うAIの会社に送られます。名前と住所は、書かないでください。病院や施設の名前は、書くと、あなたのことだとわかりやすくなります。</p>
+<ol class="steps">
+<li>AIに渡す文章をコピーします。<br><button type="button" id="copy-prompt">AIに渡す文章をコピー</button><span class="status" id="prompt-status" role="status"></span></li>
+<li>使っているAIを開きます。無料のままで使えます。<br><span class="row">${AIS()}</span></li>
+<li>入力する所に貼り付けて、送ります。「資料が読めません」と言われたら、資料を端末に保存して、いっしょに送ってください: ${docsOf(c).map((d, i) => html`${i > 0 && '、'}${link(d.url, d.text)}`)}</li>
+<li><label for="reply">AIの返事をぜんぶコピーして、ここに貼り付けます。さがした文だけが、上の「下書き」に入ります。</label>
+<textarea id="reply" rows="3"></textarea>
+<p id="reply-why" role="status"></p></li>
+</ol>
+<details class="topic"><summary><span class="ttl">AIに渡す文章を見る</span></summary><div class="in"><label for="prompt">AIに渡す文章</label><textarea id="prompt" rows="16" readonly></textarea></div></details>
+</div></details>`;
+
+const formPart = (c) => html`<noscript><p class="warn">下書き作りは、ブラウザのJavaScriptを使います。いまは止まっているので、動きません。</p></noscript>
+<p id="erased" class="note" tabindex="-1" hidden>書いたことを、この端末から消しました。</p>
+<h2 id="topics" tabindex="-1">${c.summary ? '意見を書けるところ' : '下書きを作る'}</h2>
+<form id="draft-form" autocomplete="off">
+<fieldset class="js" hidden><legend>あなたのことで、当てはまるものを押してください</legend>
+<p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。</p>${whoOf(c).map((x) => choice('checkbox', 'who', x))}</fieldset>
+${c.summary && html`<p>暮らしに近いものを開いてください。<span class="js" hidden>思うことを押すと、下書きに入ります。いくつでもえらべます。</span></p>
+${topicsOf(c).map((t) => html`<details class="topic" id="t-${t.id}"><summary><span class="area">${t.area}</span><span class="ttl">${t.title}</span><span class="chosen" hidden>えらんでいます</span></summary>
+<div class="in">${t.gloss && html`<p>${t.gloss}</p>`}
+<h3>書いてあること</h3>${facts(c.summary.source, t.facts)}
+${t.you && html`<p class="you"><b>暮らしで言うと</b><br>${t.you.t}${t.you.p && html` ${src(c.summary.source, t.you)}`}</p>`}
+<h3>どう思いますか</h3>
+<ul class="say" role="list">${t.stances.map((x) => html`<li data-topic="${t.id}">${x.label}</li>`)}<li class="js" data-topic="${t.id}" data-own hidden>自分の言葉で書く</li></ul>
+${morePart(t.id, t.exps)}</div></details>`)}
+<ul class="say js" role="list" hidden><li data-topic="other" data-own>ここにないことを書く</li></ul>`}
+${['other', 'other2', 'other3'].map((id) => morePart(id, [], true))}
+<button type="button" id="add-other" hidden>もう1つ、ほかのことを書く</button>
+<div class="bar" id="bar" hidden><p id="picked" role="status"></p><button type="submit" class="first">下書きを見る</button></div>
+<p class="small" id="saved" role="status"></p>
+<button type="button" id="erase" class="js" hidden>書いたことを消す</button>
+<div id="erase-ask" class="warn" hidden><p>この案件で書いたことを、この端末から消します。元にもどせません。</p>
+<div class="row"><button type="button" id="erase-no">消さない</button><button type="button" id="erase-yes">消す</button></div></div>
+</form>
+<section id="result" aria-labelledby="result-h" hidden>
+<h2 id="result-h" tabindex="-1">あなたの下書き</h2>
+<p>このまま出せます。直したい所があれば、自由に直してください。<a href="#topics">ほかの意見も足す</a></p>
+<p id="thin" class="note" hidden>「当てはまるもの」と「自分の言葉」が、まだ空いています。1つでも入ると強くなります。<a href="#topics">もどって足す</a></p>
+${!c.summary && html`<p id="from-ai" class="note" tabindex="-1" hidden>AIがさがした文を、下書きに足しました。資料のそのページを開いて、本当に書いてあるかを見てください。AIは、まちがえることがあります。</p>`}
+<label for="text">下書き</label>
+<textarea id="text" rows="14"></textarea>
+<p class="count" id="count"></p>
+<p id="kept" class="note" hidden>この文章は、上の答えとちがう所があります。自分で直した文章は、そのまま残してあります。</p>
+<div class="row"><button type="button" id="swap" hidden>いまの答えで作り直す</button><button type="button" id="undo" hidden>前の文章にもどす</button></div>
+<h3>出す</h3>
+<p>人の名前や病院の名前が、文章に入っていないかだけ、見てください。意見の中身は、あとで役所のページに載ることがあります。</p>
+<p><b>${formNeed(c) ? 'フォームに書くもの' : 'いっしょに書くもの'}:</b> ${formNeed(c) ?? c.need}</p>
+${c.ways.filter((w) => w.note).map((w) => html`<p class="note"><b>${w.kind}で出すとき:</b> ${w.note}</p>`)}
+<div class="row">${sendButtons(c)}<button type="button" id="copy-text">コピーだけする</button></div>
+<div id="pieces" hidden><p>1つずつ出すときは、こちらでコピーします。</p><div class="row"></div></div>
+<p class="status" id="copy-status" role="status"></p>
+<p class="small">下書きは、ボタンを押したときにコピーされます。役所のページで、意見を書く所を長押しして「貼り付け（ペースト）」をえらんでください。パソコンなら、Ctrl と V をいっしょに押します。<a href="#send-h">郵便やファックスなど、ほかの出し方</a></p>
+${!c.summary && aiPart(c)}
+</section>`;
+
+// 役所のフォームを開いて確かめた「書くもの」。公式ページの決まり（need）と、ちがうことがある
+const formNeed = (c) => c.ways.find((w) => w.kind === 'フォーム')?.need;
+
+// 下書きをコピーして、役所の受付を開くボタン。ways に書いた順で、はじめのものを目立たせる
+const sendButtons = (c) => {
+  const ways = c.ways.filter((w) => w.kind === 'フォーム' || /^mailto:/.test(w.url ?? ''));
+  if (!ways.length) return html`<a class="button first" data-send="page" href="${c.page}" target="_blank" rel="noopener">コピーして、公式ページを開く</a>`;
+  return ways.map((w, i) => (w.kind === 'フォーム'
+    ? html`<a class="button${!i && ' first'}" data-send="form"${w.split && new Html(' data-split')} href="${w.url}" target="_blank" rel="noopener">コピーして、役所のフォームを開く</a>`
+    : html`<a class="button${!i && ' first'}" data-send="mail" data-to="${w.url}" data-subject="${w.subject ?? `${c.name}への意見`}" data-fill="${w.fill}" href="${w.url}">メールを開く（下書き入り）</a>`));
+};
+
+const AIS = () => [['https://chatgpt.com/', 'ChatGPT'], ['https://gemini.google.com/app', 'Gemini'], ['https://claude.ai/new', 'Claude']].map(([u, t]) => html`<a class="button" href="${u}" target="_blank" rel="noopener">${t}</a> `);
+// 電話番号は、押せばかけられるようにする
+const office = (text) => new Html(esc(text).replace(/電話 ([\d-]+)/, (_, n) => `電話 <a href="tel:${n}">${n}</a>`));
+
+// 電話が使えない人のために、頼む所のファックス番号も見せる
+const faxOf = (c) => c.ways.find((w) => w.kind.includes('ファックス'))?.text.match(/\d{2,5}-\d{1,4}-\d{3,4}/)?.[0];
+
+function casePage(c) {
+  const open = Boolean(c.end);
+  const closed = open && c.end < today;
+  const trouble = log.results[c.id]?.ok === false;
+  page(`cases/${c.id}.html`, {
+    title: `${placeOf(c)} ${c.short}`,
+    description: open ? `${placeOf(c)}が意見を集めています。しめきりは${jaDate(c.end)}。書くための材料と、下書きの骨組み。` : `${placeOf(c)}の意見募集の予定。${c.when}`,
+    scripts: open && !closed ? ['text.js', ...(c.summary ? [] : ['prompt.js']), 'draft.js'] : [],
+    connect: open && !closed && COUNTER,
+    data: open && !closed && {
+      id: c.id, name: c.name, page: c.page, docs: docsOf(c), ...(COUNTER ? { counter: COUNTER, home: HOME } : {}),
+      topics: topicsOf(c).map(({ id, area, point, stances }) => ({ id, area, point, stances })),
+    },
+    body: html`${open
+      ? html`<div class="deadline"><p class="label">しめきり</p><p class="date">${jaDate(c.end)}</p><p class="left" data-left="${c.end}"></p>
+<p>${c.endNote ?? '郵便は、この日までに届くことが必要な場合があります。早めに出すと安心です。'}</p></div>
+<p class="warn${!closed && ' when-closed'}">受付は終わりました。</p>
+${!closed && c.start > today && html`<p class="warn" data-from="${c.start}">受付は、${jaDate(c.start)}からです。</p>`}`
+      : html`<div class="deadline later"><p class="label">まだ始まっていません</p><p class="date">${c.when}</p></div>`}
+${trouble && html`<p class="warn">最後に見に行ったとき、公式ページの書き方が変わっていました。締め切りは、${link(c.page, '公式ページ')}で確かめてください。</p>`}
+<h1><span>${placeOf(c)}</span>${c.short}</h1>
+<p class="small">正式な名前: ${c.name}</p>
+${open && html`<p><b>出せる人:</b> ${c.who}</p>
+${!closed && html`<p class="when-open"><a class="button first${!c.summary && ' js'}" href="#topics"${!c.summary && new Html(' hidden')}>すぐに書く</a></p>${prevLine(c)}${countLine(c)}`}`}
+${c.result && html`<h2>結果が出ました</h2><p>${c.result.text}</p><p>${link(c.result.url, '市の発表を見る')}</p>`}
+${open && html`${summaryPart(c)}
+${!closed && html`<div class="when-open">${formPart(c)}
+<h2 id="send-h" tabindex="-1">役所に出す</h2>
+<p>下書きをコピーして、次のどれかで出します。件名や時間などのくわしい決まりは、${link(c.page, '公式ページ')}にあります。</p>
+<p><b>いっしょに書くもの:</b> ${c.need}</p>
+<ul class="ways" role="list">${c.ways.map((w) => html`<li><b>${w.kind}</b>${w.url ? link(w.url, w.text) : w.text}${w.need && html`<br>書くもの: ${w.need}`}${w.note && html`<br>${w.note}`}</li>`)}</ul>
+<h2>書いて出すのが難しいとき</h2>
+${c.alt && html`<p>${c.alt}</p>`}
+<p>別の方法を、役所に頼めます。障害のある人から申し出があったとき、役所は、負担が重すぎない範囲で、必要な配慮をしなければならないと決まっています（${link(LAW, '障害者差別解消法 第7条2項')}）。このまま読むか、メールやファックスで送ってください。</p>
+<p class="note">「障害があって、書いて出すのが難しいです。音声で送る、代わりに書いてもらうなど、別の方法で意見を出せませんか。」</p>
+<p>${office(c.office)}${faxOf(c) && html`<br>ファックス ${faxOf(c)}`}</p>
+<p class="small">頼んでも断られて困ったときは、国の${link(TSUNAGU, 'つなぐ窓口')}に相談できます。年末年始は休みです。</p></div>`}
+<h2>資料</h2>
+${ul([...c.docs.map((d) => link(d.url, d.text)), link(c.page, '公式ページ')])}
+${c.level === '国' && html`<p class="small">出典: ${link(c.page, 'e-Govパブリック・コメント')}。このページの要約と説明は、その資料を、このサイトが加工して作ったものです。国が作ったものではありません。</p>`}`}
+${!open && html`<p>始まったら、このページに締め切りと資料を載せます。待つあいだに、困っていることをメモしておくと、すぐに書けます。</p><p>${link(c.page, '公式ページ')}</p>`}
+<div${open && !closed && new Html(' class="when-closed"')}><h2>聞きたいことがあるとき</h2>
+<p>${office(c.office)}</p></div>
+${log.results[c.id]?.ok && html`<p class="small">この案件の${open ? '締め切り' : '予定'}は、${jaDate(log.date)}に、公式ページで確かめました。</p>`}
+<p><a href="../index.html">一覧にもどる</a></p>`,
+  });
+}
+
+// ---- 町が見つからないとき ----
+function machiPage() {
+  page('machi.html', {
+    title: '町が見つからないとき',
+    description: 'どの町でも使える、意見の出し方。案件のさがし方、役所への聞き方、AIに渡す文章。',
+    scripts: ['prompt.js', 'machi.js'],
+    body: html`<h1>町が見つからないとき</h1>
+<p>このサイトに載っているのは、全国のぜんぶではありません。見落としもあります。載っていない町でも、募集していれば意見を出せます。このページでは、さがしたり、聞いたり、あなたが使うAIに手伝ってもらったりできます。</p>
+<noscript><p class="warn">このページは、ブラウザのJavaScriptを使います。いまは止まっているので、一部が動きません。</p></noscript>
+<form id="machi-form" class="js" hidden>
+<div class="field"><label for="town">町の名前</label><input type="text" id="town" placeholder="例: ◯◯市" autocomplete="off"></div>
+<div class="field"><label for="plan">どの計画ですか</label><select id="plan">${[['第8期 障害福祉計画', '障害福祉計画（第8期）'], ['第10期 介護保険事業計画', '高齢者と介護保険の計画（第10期）'], ['こども計画', 'こども・子育ての計画'], ['男女共同参画計画', '男女共同参画の計画'], ['総合計画', '町ぜんたいの計画（総合計画）'], ['', 'きめていない']].map(([v, t]) => html`<option value="${v}">${t}</option>`)}</select></div>
+</form>
+<h2>1. さがす</h2>
+<p>町の公式ページの「意見募集」や「パブリックコメント」に載ります。</p>
+<p class="js" hidden><a class="button" id="search" href="https://www.google.com/" target="_blank" rel="noopener">Googleでさがす</a></p>
+<h2>2. 役所に聞く</h2>
+<p>見つからないときは、電話やメールで聞いてください。このまま読めば伝わります。</p>
+<p class="note" id="call">「計画の案の意見募集は、いつからいつまでですか。資料は、どこで見られますか。」</p>
+<h2>3. あなたが使っているAIに手伝ってもらう</h2>
+<p>ChatGPT、Gemini、Claude など、あなたが使っているAIに渡す文章を用意しました。渡すと、AIが計画を短くまとめ、質問を1つずつして、最後に下書きを書きます。質問には、話し言葉で答えれば大丈夫です。</p>
+<p>このページでできるのは、文章を渡す所までです。そのあとは、AIの画面で進みます。</p>
+<h3>AIを開く前に</h3>
+<ul>
+<li><b>計画の案のPDFも、AIに送ります。</b>先に、端末に保存しておいてください。アドレスだけでは、読めないAIがあります。PDFは、AIの入力する所のそばの「＋」から送れます。</li>
+<li><b>AIが書いた下書きは、出す前に確かめます。</b>AIは、まちがえることがあります。数字とページ番号が、計画の案に本当にあるか。あなたが言っていないことが、足されていないか。締め切りと出し方は、役所のページで見てください。AIに「ほかには？」と聞くと、確かめたほうがよい所を教えてくれます。</li>
+</ul>
+<p class="warn">渡した文章と答えは、あなたが使うAIの会社に送られます。名前と住所は、書かないでください。病院や施設の名前は、書くと、あなたのことだとわかりやすくなります。</p>
+<h3>AIに渡す</h3>
+<div class="js" hidden>
+<div class="field"><label for="url">資料のアドレス（わかれば）</label><input type="text" inputmode="url" id="url" placeholder="https://" autocomplete="off"></div>
+<ol class="steps">
+<li>AIに渡す文章をコピーします。<br><button type="button" class="first" id="copy-prompt">AIに渡す文章をコピー</button><span class="status" id="prompt-status" role="status"></span>
+<details class="topic"><summary><span class="ttl">AIに渡す文章を見る</span></summary><div class="in"><label for="prompt">AIに渡す文章</label><textarea id="prompt" rows="20" readonly></textarea></div></details></li>
+<li>あなたが使っているAIを開きます。無料のままで使えます。開いたら、入力する所を長押しして「貼り付け（ペースト）」をえらび、PDFをつけて送ります。<br><span class="row">${AIS()}</span></li>
+</ol>
+</div>`,
+  });
+}
+
+// ---- 届きやすい書き方 ----
+const FUJI = 'https://www.city.fuji.shizuoka.jp/documents/5432/f1e59900000037r2.pdf';
+const FUNABASHI = 'https://www.city.funabashi.lg.jp/shisei/kouchou/004/23/p123393.html';
+const TOYOOKA = 'https://www.city.toyooka.lg.jp/_res/projects/default_project/_page_/001/028/952/2024bosyuukekka.pdf';
+const SAKAI = 'https://www.city.sakai.lg.jp/kenko/fukushikaigo/shogaifukushi/77760720240318091718202.html';
+function kakikataPage() {
+  const pair = (who, url, said, then) => html`<div class="pair"><p><b>出した意見</b><br>${said}</p><p><b>どうなったか</b><br>${then}</p><p class="small">${link(url, who)}</p></div>`;
+  page('kakikata.html', {
+    title: '届きやすい書き方',
+    description: '前回の障害福祉計画で、計画が直った意見は、どう書かれていたか。市の発表から集めました。',
+    body: html`<h1>届きやすい書き方</h1>
+<p>3年前の障害福祉計画の意見募集で、何が起きたか。5つの市の発表を読みました。どの市も、意見に答えを返しています。</p>
+<div class="scroll"><table><thead><tr><th scope="col">市</th><th scope="col">出した人</th><th scope="col">意見</th><th scope="col">計画が直った数</th></tr></thead><tbody>
+<tr><th scope="row">${link(FUKUCHIYAMA, '福知山市')}</th><td class="n">3人</td><td class="n">10件</td><td class="n">8件</td></tr>
+<tr><th scope="row">${link(FUJI, '富士市')}</th><td class="n">9人</td><td class="n">32件</td><td class="n">6件</td></tr>
+<tr><th scope="row">${link(FUNABASHI, '船橋市')}</th><td class="n">4人</td><td class="n">4件</td><td class="n">1件</td></tr>
+<tr><th scope="row">${link(TOYOOKA, '豊岡市')}</th><td>書いていない</td><td class="n">3件</td><td>見つからない</td></tr>
+<tr><th scope="row">${link(SAKAI, '堺市')}</th><td class="n">96人</td><td class="n">206件</td><td class="n">11か所</td></tr>
+</tbody></table></div>
+<p>出した人が多いほど、たくさん直るわけではありませんでした。</p>
+<p class="small">福知山市の8件は、番号の付け方から見て、1人の意見のようです。中身が変わったのは3件で、あとの5件は、言葉づかい、書きまちがい、図の形の直しでした。富士市の6件は、一部だけ反映したものもふくみます。堺市の11か所は、市が「ご意見等をふまえた修正点」として発表した数です。</p>
+<h2>計画が直った意見</h2>
+<p>長いものは、短くまとめています。</p>
+${pair('富士市の発表 No.24', FUJI, '計画に「福祉避難所」という言葉が出てこない。アンケートでは、避難所で過ごすのが難しいという人がいちばん多い。身近な所に福祉避難所を増やすことと、ひとりひとりの避難の計画を作ることを、書いてほしい。', '福祉避難所のことと、避難の計画を作る取り組みを、計画に書き足すことになりました。')}
+${pair('福知山市の発表 1-6', FUKUCHIYAMA, '77ページの表。手話通訳などの派遣の見込みが、減っていくのはなぜですか。', '市が見込みを見直して、3年間とも年249件に直しました。質問の形でも、数字が動きました。')}
+${pair('富士市の発表 No.5', FUJI, '38ページの、差別をなくす法律の講演会。福祉の事業所だけでなく、企業にも向けてほしい。', '講演会の相手として、企業も書かれることになりました。')}
+${pair('船橋市の発表 ④', FUNABASHI, '気づかれにくい発達障害のことも、計画に書いてほしい。', 'いまも、これからも対応していくことが、書き足されました。')}
+<p>計画は直らなくても、市のやり方が変わることがあります。福知山市では、目に障害のある人が、この意見募集を課の新着情報にも載せてほしいと書きました。市は、これからは載せるように気をつける、と答えています（${link(FUKUCHIYAMA, '市の発表')}の3-1）。</p>
+<h2>書き方のこつ</h2>
+<p>要約のある町のページで「思うこと」を押すと、下の1と2は、はじめから下書きに入ります。「当てはまるもの」を押すと、5も入ります。</p>
+<ol class="steps">
+<li><b>ページ番号か、項目の名前から書く。</b><br>福知山市、富士市、船橋市で計画が直った15件は、どれも、ページ番号か項目の名前から始まっていました。役所の人が、直す所をすぐ見つけられます。</li>
+<li><b>「ここを、こう変えてほしい」まで書く。</b><br>困ったことだけを書くと、答えは返ってきても、計画は直りにくいようです。経験のあとに「だから、ここをこう変えてほしい」と、1文足してください。</li>
+<li><b>書いていないことは「書いていない」と言ってよい。</b><br>富士市の福祉避難所は、この形の意見でした。</li>
+<li><b>わからないことは、聞いてよい。</b><br>「なぜ減るのですか」と聞いた意見で、数字が直った例があります。</li>
+<li><b>自分の経験を入れる。</b><br>困ったこと、助かったことは、あなたにしか書けません。短くてもかまいません。</li>
+</ol>
+<p class="note">5つの市の例です。こう書けば必ず直る、という意味ではありません。</p>
+<p><a class="button first" href="index.html">いま出せる意見を見る</a></p>`,
+  });
+}
+
+// ---- このサイトについて ----
+function aboutPage() {
+  page('about.html', {
+    title: 'このサイトについて',
+    scripts: ['about.js'],
+    body: html`<h1>このサイトについて</h1>
+<p>障害のある本人が、いちばん少ない手間で、役所の計画に意見を出せるようにするための道具です。</p>
+<p>意見を言いたくても、ひとりだと面倒で、出しても変わらない気がして、出せないことがあります。その手間を小さくします。家族や支援する人も使えますが、要約も質問も、本人が書きやすいように作っています。</p>
+<p>個人が作っています。役所のサイトではありません。</p>
+<h2>あなたの情報</h2>
+${ul([
+      'ログインはありません。メールアドレスも聞きません。',
+      COUNTER
+        ? '書いたことは、あなたの端末（ブラウザ）の中だけに残ります。書いた文も、押した項目も、このサイトは送りません。'
+        : '書いたことは、あなたの端末（ブラウザ）の中だけに残ります。このサイトには、送るしくみを入れていません。',
+      COUNTER && `「下書きを見る」を押すと、「下書きが1回作られた」という合図と、どの案件のページかだけが、回数を数える場所（${site.counterBy || 'このサイトとは別のコンピューター'}）に送られます。同じ端末の同じ案件は、1回だけです。そのとき、回数を数える場所には、あなたのIPアドレスが見えます。このサイトのプログラムは、IPアドレスを残しません。`,
+      '「町がないとき」のページなどで、あなたがAIに貼り付けた文章は、あなたが使うAIの会社に送られます。',
+      html`このサイトは GitHub Pages という場所に置いています。GitHub は、見に来た人のIPアドレスを記録します（${link('https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages', 'GitHubの説明')}）。`,
+      '家族やヘルパーと同じ端末を使っているときは、書いたことを見られることがあります。下のボタンで消せます。',
+    ].filter(Boolean))}
+<button type="button" id="erase-all" hidden>この端末に残した下書きを、ぜんぶ消す</button>
+<div id="erase-ask" class="warn" hidden><p>ぜんぶの案件の下書きと、えらんだ町を消します。元にもどせません。</p><div class="row"><button type="button" id="erase-no">消さない</button><button type="button" id="erase-yes">消す</button></div></div>
+<p id="erased" class="status" role="status"></p>
+<h2>要約について</h2>
+<p>要約は、AI（Claude）が作っています。書いてある数字や言葉が、原文のそのページに本当にあるかを、プログラムで照らし合わせています。それでも、まちがうことがあります。人が原文と見くらべたかどうかは、要約のいちばん上に書いています。</p>
+<h2>載せている案件</h2>
+<p>AIが週に1回さがして、見つけた案件です。全国のぜんぶではなく、見落としもあります。障害福祉の計画を主として、締め切りの近い順に載せています。</p>
+<p>週に1回、締め切りと出し方を、公式ページと照らし合わせます。最後に確かめた日は、${log.date ? jaDate(log.date) : 'まだありません'}です。</p>
+<p>資料は、それぞれの役所のものです。このサイトには写さず、公式ページにリンクしています。</p>
+${site.baseUrl && html`<h2>新しい案件を知る</h2>
+<p>新しい案件を載せたら、RSSで知らせます。RSSリーダー（お知らせを集めるアプリ）に、下のアドレスを入れてください。ブラウザで開くものでは、ありません。</p>
+<p>${site.baseUrl}feed.xml</p>
+`}${site.contactUrl && html`<h2>まちがいを見つけたら</h2><p>${link(site.contactUrl, site.contactText || 'こちらへ知らせてください')}</p>`}
+<h2>この道具を使いたい人へ</h2>
+<p>プログラムは、MITライセンスで公開しています。だれでも、自分の町のために作り変えて使えます。${site.repoUrl && link(site.repoUrl, 'GitHubで見る')}</p>`,
+  });
+}
+
+// ---- 新しい案件のお知らせ（RSS） ----
+function feed() {
+  const items = [...cases].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 30);
+  writeFileSync(at('docs/feed.xml'), html`${new Html('<?xml version="1.0" encoding="UTF-8"?>')}
+<rss version="2.0"><channel><title>${site.name}</title><link>${site.baseUrl}</link><description>${site.description}</description><language>ja</language>
+${items.map((c) => html`<item><title>${placeOf(c)} ${c.short}${c.end && `（${jaDate(c.end, false)}まで）`}</title><link>${site.baseUrl}cases/${c.id}.html</link><guid>${site.baseUrl}cases/${c.id}.html</guid><pubDate>${new Date(`${c.added}T09:00:00+09:00`).toUTCString()}</pubDate><description>${c.when ?? `しめきりは${jaDate(c.end)}です。`}</description></item>
+`)}</channel></rss>
+`.s);
+}
+
+// ---- 書き出し ----
+mkdirSync(at('docs/cases'), { recursive: true });
+for (const f of readdirSync(at('tools/page'))) copyFileSync(at(`tools/page/${f}`), at(`docs/${f}`));
+writeFileSync(at('docs/.nojekyll'), '');
+indexPage(); machiPage(); kakikataPage(); aboutPage();
+cases.forEach(casePage);
+if (site.baseUrl) feed();
+
+// 公開の前に決めること
+if (/仮/.test(site.name)) ask.push('サイトの名前が仮のまま（data/site.json の name）');
+if (!site.baseUrl) ask.push('公開するアドレスが空（data/site.json の baseUrl。お知らせのRSSは、これが入ると作られる）');
+if (!site.contactUrl) ask.push('まちがいを知らせてもらう連絡先が空（data/site.json の contactUrl）');
+if (!existsSync(at('LICENSE')) || /【/.test(readFileSync(at('LICENSE'), 'utf8'))) ask.push('LICENSE に入れる名前が、まだ決まっていない');
+const stale = readdirSync(at('docs/cases')).filter((f) => !cases.some((c) => `${c.id}.html` === f));
+if (stale.length) ask.push(`一覧から外した案件か、data にない案件のページが、docs に残っている（上げるファイルには入らない。消すかどうかは人が決める）: ${stale.join(', ')}`);
+console.log(`ページを作りました。案件 ${cases.length}件（いま出せる ${openNow.length}、これから ${later.length}、終わった ${done.length}）。要約つきは ${cases.filter((c) => c.summary).length}件。`);
+if (ask.length) console.log(`\n公開の前に見るもの:\n- ${ask.join('\n- ')}`);

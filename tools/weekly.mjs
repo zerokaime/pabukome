@@ -1,0 +1,226 @@
+// 毎週の自動の仕組み（GitHub Actions が、毎週金曜の午前1時に動かす。.github/workflows/weekly.yml）
+// 順に: 1 見る（watch）→ 2 さがす（scout）→ 3 案件を作る（intake）→ 4 締め切りと出し方の確かめ（check.mjs）
+//       → 5 要約をつける案件をえらぶ（pick）→ 6 要約（summarize）。最後に、プルリクエストの本文を書く。
+// 使い方: node tools/weekly.mjs [本文を書くファイル]
+// 環境変数:
+//   ANTHROPIC_API_KEY   APIのキー（GitHub の Secrets から。ファイルに書かない）
+//   PABUKOME_SUMMARIES  要約をつける数（ふつう5）
+//   PABUKOME_MAX_USD    1回で使ってよいドル（ふつう25）
+//   PABUKOME_DRY=1      試しだけ。AIを使わず、見る と えらぶ だけをして、本文を書く。記録も案件も書かない
+//   PABUKOME_MINUTES    この分数をすぎたら、新しい要約を始めない（ふつう240）
+//   PABUKOME_MAX_NEW    1回で作る新しい案件の上限（ふつう10）
+//   PABUKOME_MAX_NEW_FIRST  初回（前の週の記録がないとき）の上限（ふつう30。いま募集中で、まだ載せていない案件を、真っ先に拾うため）
+//   初回は、要約をえらぶときも、締め切りまで14日より短い案件を外さない（2026-12-19、運営者が決めた）
+//   PABUKOME_TODAY      日付を決めて動かす（試し用）
+//   PABUKOME_MOCK       APIを呼ばずに、まねの答えを使う（試し用。ai.mjs を見る）
+// 終わりの番号: APIのエラーで止まったときは 1（本文は書いてから）。GitHub が、失敗をメールで知らせる。
+import { spawnSync } from 'node:child_process';
+import { rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { ledger, ledgerText, MAX_USD, StopError } from './ai.mjs';
+import { intake } from './intake.mjs';
+import { at, jaDate, loadCases, readJsonIf, ROOT, todayJst } from './lib.mjs';
+import { MIN_DAYS, pick } from './pick.mjs';
+import { scoutPage, sift } from './scout.mjs';
+import { summarize } from './summarize.mjs';
+import { saveState, watch, watchLines } from './watch.mjs';
+
+const t0 = Date.now();
+const today = process.env.PABUKOME_TODAY || todayJst();
+const bodyFile = process.argv[2] || process.env.PABUKOME_PR_BODY || join(tmpdir(), 'pabukome-pr-body.md');
+const dry = process.env.PABUKOME_DRY === '1';
+const MAX_NEW = Number(process.env.PABUKOME_MAX_NEW || 10);
+const MINUTES = Number(process.env.PABUKOME_MINUTES || 240);
+const COUNT = Number(process.env.PABUKOME_SUMMARIES || 5);
+const log = (s) => console.log(s);
+const minutes = () => Math.round((Date.now() - t0) / 60000);
+const placeOf = (c) => (c.level === '国' ? '国' : [c.pref, c.city].filter(Boolean).join(' '));
+const short = (s, n = 160) => (s.length > n ? `${s.slice(0, n)}…` : s);
+
+const R = { stop: null, errors: [], scouted: 0, dup: [], ended: [], created: [], hidden: [], skipped: [], checkBad: [], checkNote: '', done: [], failed: [], waiting: [] };
+
+// ---- 1 見る ----
+log(`# 1 見る（${today}）`);
+const w = await watch({ log, today });
+const ws = watchLines(w);
+log(ws.head);
+// 初回: 前の週の記録がない（試しだけの実行は記録を書かないので、初回のまま）
+const first = !Object.keys(w.old.pages ?? {}).length;
+const maxNew = first ? Number(process.env.PABUKOME_MAX_NEW_FIRST || 30) : MAX_NEW;
+const minDays = first ? 0 : MIN_DAYS;
+if (first) log(`初回なので、新しい案件は${maxNew}件まで作る。要約は、締め切りまでの日数で外さずにえらぶ`);
+
+// ---- 2 さがす ----
+const done = new Set();
+const seen = {};
+const items = [];
+if (!dry) {
+  log('# 2 さがす');
+  for (const pg of w.pages.filter((p) => p.fresh?.length)) {
+    if (R.stop) break;
+    try {
+      const found = await scoutPage(pg, { today });
+      items.push(...found);
+      done.add(pg.page.url);
+      R.scouted++;
+      if (found.length) log(`  ${pg.source.name}: ${found.map((x) => `${x.title}（${x.status}）`).join('、')}`);
+    } catch (e) {
+      if (e instanceof StopError) R.stop = e;
+      else R.errors.push(`さがす: ${pg.source.name} ${pg.page.url}: ${e.message}`);
+    }
+  }
+}
+
+// ---- 3 案件を作る ----
+const s = sift(items, { today, cases: loadCases(), seen: w.old.seen ?? {} });
+R.dup = s.dup;
+R.ended = s.ended;
+if (!dry && !R.stop) log(`# 3 案件を作る（候補 ${s.fresh.length}）`);
+// 締め切りの近い順に作る（上限をこえて次の週に回るのは、締め切りの遠いもの）。日付のないものは最後
+const fresh = [...s.fresh].sort((a, b) => (a.end || '9999').localeCompare(b.end || '9999'));
+for (const [i, cand] of fresh.entries()) {
+  // 作れなかったものは、見つけたページを「読んだ」にしない（次の週に、もう一度さがす）
+  if (dry) break;
+  if (R.stop || i >= maxNew) { done.delete(cand.from.url); continue; }
+  try {
+    const r = await intake(cand, { today });
+    if (r.skip) {
+      R.skipped.push({ cand, reason: r.skip });
+      if (cand.url) seen[cand.url] = { date: today, why: short(r.skip, 100) };
+    } else if (r.hidden) {
+      R.hidden.push({ c: r.c, file: r.file, reason: r.hidden });
+    } else {
+      R.created.push({ c: r.c, file: r.file, cand });
+    }
+    log(`  ${cand.title}: ${r.skip ? `作らない（${r.skip}）` : r.hidden ? `外した（${r.hidden}）` : `作った ${r.file}`}`);
+  } catch (e) {
+    done.delete(cand.from.url);
+    if (e instanceof StopError) R.stop = e;
+    else R.errors.push(`案件づくり: ${cand.title} ${cand.url}: ${e.message}`);
+  }
+}
+
+// ---- 4 締め切りと出し方の確かめ（check.mjs。すでにある案件も、ぜんぶ見る） ----
+if (!dry) {
+  log('# 4 締め切りと出し方の確かめ');
+  const ck = spawnSync(process.execPath, [join(ROOT, 'tools/check.mjs')], { cwd: ROOT, encoding: 'utf8' });
+  const res = readJsonIf('data/check-log.json', { results: {} });
+  if (ck.error || (ck.status !== 0 && /Error|エラー/.test(ck.stderr ?? ''))) R.checkNote = `check.mjs が動かなかった（${ck.error?.message ?? ck.stderr?.slice(0, 200)}）`;
+  for (const x of [...R.created]) {
+    const r = res.results?.[x.c.id];
+    if (r && !r.ok) {
+      R.created.splice(R.created.indexOf(x), 1);
+      R.hidden.push({ c: x.c, file: x.file, reason: `${today}に、自動で作ったが外した（check.mjs で×: ${r.note}）` });
+    } else if (r?.look) x.look = r.look;
+  }
+  const fresh = new Set([...R.created, ...R.hidden].map((x) => x.c.id));
+  for (const [id, r] of Object.entries(res.results ?? {})) if (!r.ok && !fresh.has(id)) R.checkBad.push(`${id}: ${r.note}`);
+  // 外した案件のファイルは、入れない（hidden のファイルは GitHub に置かない決まり）。中身は、本文に書く
+  for (const x of R.hidden) {
+    if (x.c.page) seen[x.c.page] = { date: today, why: short(x.reason, 100) };
+    rmSync(at(x.file), { force: true });
+  }
+}
+
+// ---- 5 えらぶ、6 要約 ----
+const { chosen, rest, near } = pick({ today, count: COUNT, cases: loadCases(), minDays });
+R.waiting = rest;
+R.near = near;
+log(`# 5 えらぶ: ${chosen.map(({ c }) => c.id).join('、') || 'なし'}`);
+for (const { c } of chosen) {
+  if (dry) { R.failed.push({ c, reason: '試しだけの実行なので、要約は作っていない' }); continue; }
+  if (R.stop) { R.failed.push({ c, reason: `とちゅうで止めた（${R.stop.message}）` }); continue; }
+  if (minutes() > MINUTES) { R.failed.push({ c, reason: `時間切れ（${MINUTES}分をすぎた）。次の週に回す` }); continue; }
+  log(`# 6 要約: ${c.id}`);
+  try {
+    const r = await summarize(c, { today, log });
+    (r.ok ? R.done : R.failed).push({ c, ...r });
+    log(`  ${r.ok ? `できた。${r.verify}` : `できなかった: ${r.reason}`}（${r.usd.toFixed(2)}ドル）`);
+  } catch (e) {
+    if (e instanceof StopError) { R.stop = e; R.failed.push({ c, reason: `とちゅうで止めた（${e.message}）` }); }
+    else R.failed.push({ c, reason: e.message });
+  }
+}
+
+// ---- 記録を書く ----
+if (!dry) saveState(w, done, seen);
+
+// ---- プルリクエストの本文 ----
+const L = [];
+// 1つの項目は「- 」で始まる。2行目からは、呼ぶ側で、空白2つで字下げしておく
+const sec = (title, items, empty) => {
+  L.push('', `## ${title}`);
+  if (items.length) L.push(...items.map((l) => (l.startsWith('  ') ? l : `- ${l}`)));
+  else if (empty) L.push(empty);
+};
+const indent = (s) => s.split('\n').map((l) => (l ? `  ${l}` : l)).join('\n');
+L.push(dry ? `毎週の自動の確認の、試しです（${jaDate(today)}）。AIは使わず、記録も案件も書いていません。プルリクエストも作りません。` : `毎週の自動の確認です（${jaDate(today)}）。マージすると、公開されます。マージの前に、いちばん下の「運営者が見ること」を読んでください。`);
+sec('見たページ', [ws.head, `AIに読ませたページ ${R.scouted}（障害や福祉の言葉がある行が、新しく出たページだけ）`]);
+sec(`開けずにとばしたページ（${ws.failed.length}）`, ws.failed, 'なし');
+sec(
+  `新しく拾った案件（${R.created.length}。公開する）`,
+  R.created.flatMap(({ c, file, cand, look }) => [
+    `**${placeOf(c)} ${c.short}**（${c.end ? `締め切り ${c.end}` : 'これから'}）${c.page} → \`${file}\``,
+    ...(cand.replaces ? [`  - 「これから」の案件 \`${cand.replaces}\` が始まったものです。古いファイルをどうするか、決めてください。`] : []),
+    ...(look ? [`  - 公式ページで見つからなかったもの（${look}）。たしかめてください。`] : []),
+  ]),
+  'なし',
+);
+sec(
+  `外した案件（${R.hidden.length}。公開しない。ファイルは入れていない）`,
+  R.hidden.map(({ c, reason }) =>
+    [
+      `${placeOf(c)} ${c.name} ${c.page}: ${reason}`,
+      indent(['<details><summary>作ったデータ（直して足すときに使う）</summary>', '', '```json', JSON.stringify({ ...c, hidden: undefined }, null, 2), '```', '</details>'].join('\n')),
+    ].join('\n'),
+  ),
+  'なし',
+);
+sec('拾ったが、作らなかったもの', [
+  ...(R.dup.length ? [`もう載せている案件と同じ、または前の週に外したもの: ${R.dup.length}件（${[...new Set(R.dup.map((x) => x.have))].join('、')}）`] : []),
+  ...(R.ended.length ? [`受付が終わったもの、日付がわからないもの: ${R.ended.length}件`] : []),
+  ...R.skipped.map(({ cand, reason }) => `${cand.source.name}「${cand.title}」${cand.url}: ${reason}`),
+  ...(s.fresh.length > maxNew ? [`1回で作る上限（${maxNew}件）をこえた ${s.fresh.length - maxNew}件は、次の週に回した（締め切りの遠いものから）`] : []),
+], 'なし');
+sec(
+  `要約をつけた案件（${R.done.length}）`,
+  R.done.map(({ c, doc, pages, topics, issues, verify, usd }) => `**${placeOf(c)} ${c.short}**: 原文「${doc.text}」${pages}枚、話題 ${topics}。意味の確かめで ${issues}件の指摘（直した）。${verify}（${usd.toFixed(2)}ドル）`),
+  'なし',
+);
+sec(`要約をつけられなかった案件（${R.failed.length}）`, R.failed.map(({ c, reason, usd }) => `${placeOf(c)} ${c.short}（${c.id}）: ${reason}${usd ? `（${usd.toFixed(2)}ドル）` : ''}`), 'なし');
+// 受付中で、要約をつけなかった案件（今週の5件からもれたもの）。運営者が手で足す候補
+const newIds = new Set(R.created.map((x) => x.c.id));
+const popText = (pop) => (pop === Infinity ? '国' : pop ? `人口 ${pop.toLocaleString('ja-JP')}` : '人口 わからない');
+const cand = ({ c, pop, left }) => `  - ${newIds.has(c.id) ? '【今週拾った】' : ''}${placeOf(c)} ${c.short}（締め切り ${c.end}、あと${left}日、${popText(pop)}）${c.page} \`${c.id}\``;
+sec(
+  `受付中で、要約をつけなかった案件（${R.waiting.length + R.near.length}。手で足す候補）`,
+  [
+    ...(R.waiting.length ? [first ? `5件の枠からもれたもの（初回なので、締め切りまでの日数では外していない。人口の多い順。来週からは、締め切りまで${MIN_DAYS}日以上のものだけが候補）:` : `5件の枠からもれたもの（締め切りまで${MIN_DAYS}日以上。人口の多い順。来週の候補）:`, ...R.waiting.map(cand)] : []),
+    ...(R.near.length ? [`締め切りまで${minDays}日より短いもの（締め切りの近い順。自動では要約をつけない）:`, ...R.near.map(cand)] : []),
+  ],
+  'なし',
+);
+sec('締め切りと出し方の確かめ（check.mjs）', dry ? ['試しだけなので、動かしていない'] : [...(R.checkNote ? [R.checkNote] : []), ...R.checkBad.map((x) => `×（すでにある案件）${x}`)], '×はありません。');
+sec('AIの利用', [
+  ...ledgerText(),
+  `1回の上限 ${MAX_USD}ドル（PABUKOME_MAX_USD で変えられる）。金額は、使ったトークンに、表の値段をかけた見込みです。本当の金額は Console で見てください。`,
+  ...(R.stop ? [`**止まった理由: ${R.stop.message}**${R.stop.kind === 'budget' ? '' : '（この実行は「失敗」になり、GitHub からメールが届きます）'}`] : []),
+  ...R.errors.map((e) => `エラー: ${e}`),
+  `かかった時間 ${minutes()}分`,
+]);
+sec('運営者が見ること', [
+  '新しい案件は、AIが公式ページから作りました。フォームの書くもの（ways の need）は、まだ見ていません。フォームを開いて、必須の欄を見て、足してください（決まり4）。',
+  '新しい案件の前回の意見の数（prev）は、さがしていません。',
+  '要約は、AIが書き、プログラムで言葉と数字を照らし合わせ、別の呼び出しのAIが意味を確かめました。人は、まだ原文と見くらべていません（ページに、そう出ます）。',
+  '外した案件は、このプルリクエストに入っていません。載せたいときは、上のデータを直して、手で足してください。',
+  'マージすると、公開されます。直したいときは、このブランチに直してから、マージしてください。',
+]);
+let body = L.join('\n').trim();
+if (body.length > 60000) body = `${body.slice(0, 60000)}\n\n（長すぎるので、ここで切りました。くわしくは、Actions の記録を見てください）`;
+const title = `毎週の確認 ${today}（新しい案件 ${R.created.length}、要約 ${R.done.length}${R.stop?.kind === 'api' ? '、とちゅうで止まった' : ''}）`;
+writeFileSync(bodyFile, `${body}\n`);
+writeFileSync(join(dirname(bodyFile), 'pr-title.txt'), `${title}\n`);
+if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `# ${title}\n\n${body}\n`, { flag: 'a' });
+log(`\n${title}\n本文: ${bodyFile}`);
+process.exitCode = (R.stop && R.stop.kind !== 'budget') || ledger.errors.length ? 1 : 0;

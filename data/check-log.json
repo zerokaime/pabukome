@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-19",
+  "results": {
+    "ashikita-shogai8": {
+      "ok": true
+    },
+    "chiba-shi-shogai8": {
+      "ok": true
+    },
+    "gifu-shogai-plan5": {
+      "ok": true
+    },
+    "hino-shogai8": {
+      "ok": true
+    },
+    "hiroshima-shi-shogai8": {
+      "ok": true,
+      "look": [
+        "jiritsu@city.hiroshima.lg.jp"
+      ]
+    },
+    "hokkaido-shogai-plan1": {
+      "ok": true
+    },
+    "kagawa-shogai-plan8": {
+      "ok": true
+    },
+    "kagoshima-ken-shogai8": {
+      "ok": true
+    },
+    "kagoshima-shogai8": {
+      "ok": true
+    },
+    "kawasaki-shogai-plan6": {
+      "ok": true
+    },
+    "kimitsu-shogai8": {
+      "ok": true
+    },
+    "kitakyushu-shogai8": {
+      "ok": true
+    },
+    "kizugawa-shogai8": {
+      "ok": true
+    },
+    "kobe-shogai-plan": {
+      "ok": true
+    },
+    "kuni-ryoyo-kaigo": {
+      "ok": true
+    },
+    "kuni-service-kijun": {
+      "ok": true
+    },
+    "kuni-shisetsu-kijun": {
+      "ok": true
+    },
+    "kuni-shogaiji-kijun": {
+      "ok": true
+    },
+    "kyotanabe-shogai8": {
+      "ok": true
+    },
+    "kyoto-shogai-sogo": {
+      "ok": true
+    },
+    "miyagi-shogai8": {
+      "ok": true
+    },
+    "miyazaki-shogai8": {
+      "ok": true
+    },
+    "nagasaki-shogai8": {
+      "ok": true
+    },
+    "noshiro-shogai8": {
+      "ok": true
+    },
+    "oita-shogai-minaoshi": {
+      "ok": true
+    },
+    "okayama-shi-shogai8": {
+      "ok": true
+    },
+    "osaka-shogai6": {
+      "ok": true
+    },
+    "saga-shogai-plan6": {
+      "ok": true
+    },
+    "sagamihara-shogai-plan2": {
+      "ok": true
+    },
+    "sapporo-shogai-plan": {
+      "ok": true
+    },
+    "sendai-shogai8": {
+      "ok": true
+    },
+    "shimane-shogai8": {
+      "ok": true
+    },
+    "taito-shogai8": {
+      "ok": true
+    }
+  }
+}

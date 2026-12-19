@@ -1,0 +1,109 @@
+# 毎週の自動の仕組み。毎週金曜の午前1時（日本時間）に動く。
+# 見に行く先（data/sources.json）から、障害福祉の計画と決まりの意見募集をさがし、要約をつけて、プルリクエストにする。
+# 運営者がマージすると、公開される（マージしなければ、何も公開されない）。
+# 使うもの: Secrets の ANTHROPIC_API_KEY。Settings → Actions → General で「Allow GitHub Actions to create and approve pull requests」に印。
+name: weekly
+
+on:
+  schedule:
+    - cron: "0 16 * * 4" # UTC の木曜16時 = 日本時間の金曜1時（GitHub が混んでいると、おくれることがある）
+  workflow_dispatch:
+    inputs:
+      summaries:
+        description: 要約をつける数
+        default: "5"
+      max_usd:
+        description: この回で使ってよいドル（こえそうなら、そこで止める）
+        default: "25"
+      dry_run:
+        description: 試しだけ（AIを使わない。見る と えらぶ だけ。プルリクエストも作らない）
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      # 中間証明書を送ってこない役所（秋田県）のために、SECOM の公開の証明書を足す。確かめは切らない。中身と出どころは、そのファイルの頭に書いた
+      NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/tools/certs/secom.pem
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: PDFの道具を入れる
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils qpdf
+
+      # 前の週のプルリクエストが、まだマージも閉じもされていないときは、動かない（同じ案件を二重に作って、お金を使わないため）
+      - name: 前の週のプルリクエストを見る
+        id: open
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("weekly/"))] | length' || echo 0)
+          echo "busy=$([ "$n" -gt 0 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+
+      - name: 案件をさがして、要約をつける
+        id: weekly
+        if: ${{ steps.open.outputs.busy != '1' }}
+        continue-on-error: true
+        timeout-minutes: 320
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PABUKOME_SUMMARIES: ${{ inputs.summaries || '5' }}
+          PABUKOME_MAX_USD: ${{ inputs.max_usd || '25' }}
+          PABUKOME_DRY: ${{ inputs.dry_run && '1' || '0' }}
+        run: node tools/weekly.mjs "$RUNNER_TEMP/pr-body.md"
+
+      - name: 下書きの回数を取ってくる
+        if: ${{ !inputs.dry_run && steps.open.outputs.busy != '1' }}
+        run: node tools/count.mjs || echo "回数を取れなかったので、前の数のまま"
+
+      - name: ページを作る
+        id: build
+        if: ${{ !inputs.dry_run && steps.open.outputs.busy != '1' }}
+        continue-on-error: true
+        run: node tools/build.mjs
+
+      - name: プルリクエストを作る
+        if: ${{ always() && !inputs.dry_run && steps.open.outputs.busy != '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ steps.build.outcome }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          body="$RUNNER_TEMP/pr-body.md"
+          title="$RUNNER_TEMP/pr-title.txt"
+          [ -f "$body" ] || echo "weekly.mjs が、とちゅうで止まりました。Actions の記録を見てください。" > "$body"
+          [ -f "$title" ] || echo "毎週の確認（とちゅうで止まった）" > "$title"
+          [ "$BUILD" = "success" ] || printf '\n\n**ページを作る所（build.mjs）で止まりました。docs は古いままです。Actions の記録を見てください。**\n' >> "$body"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="weekly/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$GITHUB_RUN_NUMBER"
+          git switch -c "$branch"
+          git add -A data docs
+          if git diff --cached --quiet; then echo "変わったものがないので、プルリクエストは作らない"; exit 0; fi
+          git commit -q -m "$(head -n1 "$title")"
+          git push -q origin "$branch"
+          gh pr create --base "$BASE" --head "$branch" --title "$(head -n1 "$title")" --body-file "$body"
+
+      # ここで「失敗」にすると、GitHub がメールで知らせる
+      - name: 失敗を知らせる
+        if: ${{ always() && (steps.open.outputs.busy == '1' || steps.weekly.outcome == 'failure' || steps.build.outcome == 'failure') }}
+        run: |
+          if [ "${{ steps.open.outputs.busy }}" = "1" ]; then echo "::error::前の週のプルリクエストが、まだ開いています。マージするか閉じてから、もう一度動かしてください。"; fi
+          if [ "${{ steps.weekly.outcome }}" = "failure" ]; then echo "::error::weekly.mjs が失敗しました（APIのエラー、残高の不足など）。そこまでの結果は、プルリクエストにしました。"; fi
+          if [ "${{ steps.build.outcome }}" = "failure" ]; then echo "::error::build.mjs が失敗しました。"; fi
+          exit 1

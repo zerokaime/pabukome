@@ -1,0 +1,28 @@
+{
+  "id": "oita-shogai-minaoshi",
+  "added": "2026-12-18",
+  "level": "都道府県",
+  "pref": "大分県",
+  "city": "",
+  "field": "障害福祉",
+  "name": "大分県障がい者計画（第2期）の中間見直し（素案）",
+  "short": "障がい者計画（第2期）の中間見直しの案",
+  "start": "2026-12-14",
+  "end": "2027-01-14",
+  "page": "https://www.pref.oita.jp/site/public-comment/r8tyukannminaosi.html",
+  "quote": ["令和８年１２月１４日（月曜日）～令和９年１月１４日（木曜日）"],
+  "who": "県民の意見を募集しています。",
+  "need": "住所、氏名、電話番号（住所と氏名がないと、受け付けてもらえません）。県の意見募集用紙を使うこともできます。",
+  "ways": [
+    { "kind": "メール", "text": "a12500@pref.oita.lg.jp", "url": "mailto:a12500@pref.oita.lg.jp", "fill": "住所、氏名、電話番号" },
+    { "kind": "ファックス", "text": "097-506-1740（大分県 福祉保健部 障害福祉課 管理・計画班）" },
+    { "kind": "郵便", "text": "〒870-8501 大分市大手町3丁目1-1 大分県 福祉保健部 障害福祉課 管理・計画班" }
+  ],
+  "docs": [
+    { "text": "素案（PDF）", "url": "https://www.pref.oita.jp/uploaded/life/2363727_4899265_misc.pdf" },
+    { "text": "中間見直しの概要（PDF）", "url": "https://www.pref.oita.jp/uploaded/life/2363727_4899264_misc.pdf" },
+    { "text": "意見募集用紙（Word）", "url": "https://www.pref.oita.jp/uploaded/life/2363727_4899436_misc.doc" },
+    { "text": "意見募集用紙（PDF）", "url": "https://www.pref.oita.jp/uploaded/life/2363727_4899437_misc.pdf" }
+  ],
+  "office": "大分県 障害福祉課 管理・計画班（電話 097-506-2723、ファックス 097-506-1740）"
+}

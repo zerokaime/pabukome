@@ -1,0 +1,31 @@
+{
+  "id": "kyoto-shogai-sogo",
+  "added": "2026-12-18",
+  "level": "都道府県",
+  "pref": "京都府",
+  "city": "",
+  "field": "障害福祉",
+  "name": "京都府障害者・障害児総合計画（中間案）",
+  "short": "障害者・障害児総合計画の中間案",
+  "start": "2026-12-16",
+  "end": "2027-01-06",
+  "endNote": "どの方法でも、1月6日までに届くことが必要です。",
+  "page": "https://www.pref.kyoto.jp/shogaishien/news/r8-shogaikeikaku.html",
+  "quote": ["令和8年12月16日(水曜日)から令和9年1月6日(水曜日)まで【必着】"],
+  "who": "府民の意見を募集しています。",
+  "need": "書き方は自由です。府が中身を確かめることがあるので、差し支えなければ、住所、氏名、電話番号なども書きます。",
+  "ways": [
+    { "kind": "フォーム", "text": "京都府電子申請サービスを開く", "url": "https://apply.e-tumo.jp/pref-kyoto-u/offer/offerList_detail?tempSeq=3847" },
+    { "kind": "メール", "text": "shogaishien@pref.kyoto.lg.jp", "url": "mailto:shogaishien@pref.kyoto.lg.jp", "fill": "住所、氏名、電話番号" },
+    { "kind": "郵便", "text": "〒602-8570 京都府 健康福祉部 障害者支援課（住所は書かなくても届きます）" },
+    { "kind": "ファックス", "text": "075-414-4597" }
+  ],
+  "alt": "電話では出せません。",
+  "docs": [
+    { "text": "中間案（PDF）", "url": "https://www.pref.kyoto.jp/shogaishien/news/documents/04tyuukanann.pdf" },
+    { "text": "中間案の概要（PDF）", "url": "https://www.pref.kyoto.jp/shogaishien/news/documents/03gaiyou.pdf" },
+    { "text": "中間案・ふりがなつき（PDF）", "url": "https://www.pref.kyoto.jp/shogaishien/news/documents/07tyuukannannhurigana.pdf" },
+    { "text": "中間案・音声読み上げ版（Word）", "url": "https://www.pref.kyoto.jp/shogaishien/news/documents/13tyuukanannyomiage.docx" }
+  ],
+  "office": "京都府 障害者支援課（電話 075-414-4611、ファックス 075-414-4597）"
+}
