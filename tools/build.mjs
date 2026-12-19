@@ -138,10 +138,16 @@ function page(path, { title, description = site.description, scripts = [], data,
 <meta property="og:description" content="${description}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${site.name}">
-<meta name="twitter:card" content="summary">
-${site.baseUrl && html`<meta property="og:url" content="${site.baseUrl}${path === 'index.html' ? '' : path}">
-<link rel="alternate" type="application/rss+xml" title="${site.name}" href="${up}feed.xml">`}
+${site.baseUrl ? html`<meta property="og:url" content="${site.baseUrl}${path === 'index.html' ? '' : path}">
+<meta property="og:image" content="${site.baseUrl}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${site.name}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${site.baseUrl}og.png">
+<link rel="alternate" type="application/rss+xml" title="${site.name}" href="${up}feed.xml">` : html`<meta name="twitter:card" content="summary">`}
 <link rel="icon" href="${up}icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
 <link rel="stylesheet" href="${up}style.css?v=${VER}">
 </head>
 <body>
