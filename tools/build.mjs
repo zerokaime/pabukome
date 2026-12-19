@@ -142,9 +142,10 @@ ${site.baseUrl ? html`<meta property="og:url" content="${site.baseUrl}${path ===
 <meta property="og:image" content="${site.baseUrl}og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${site.name}">
+<meta property="og:image:alt" content="${site.name}のロゴ">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${site.baseUrl}og.png">
+<meta name="twitter:image:alt" content="${site.name}のロゴ">
 <link rel="alternate" type="application/rss+xml" title="${site.name}" href="${up}feed.xml">` : html`<meta name="twitter:card" content="summary">`}
 <link rel="icon" href="${up}icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
