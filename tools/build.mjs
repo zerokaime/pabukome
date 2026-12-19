@@ -127,7 +127,7 @@ const card = (c) => html`<li class="case" data-level="${c.level}" data-pref="${c
 <div class="when">${c.end
     ? html`<span>しめきり</span><b>${jaDate(c.end, false).replace(/（.*/, '')}</b><span class="left">受付中</span>`
     : html`<span>しめきり</span><b>まだ</b><span class="left">これから</span>`}</div>
-<div class="what"><h3><a href="cases/${c.id}.html"><span>${placeOf(c)}</span>${c.short}</a></h3>
+<div class="what"><h3><a href="cases/${c.id}.html"><span>${placeOf(c)}</span> ${c.short}</a></h3>
 <p>${c.when ?? `${c.field}${c.summary ? '　押すだけで書けます' : '　要約はまだです'}`}</p></div>
 </li>`;
 const FUKUCHIYAMA = 'https://www.city.fukuchiyama.lg.jp/uploaded/life/62985_104782_misc.docx';
@@ -247,11 +247,11 @@ const formPart = (c) => html`<noscript><p class="warn">下書き作りは、ブ�
 <fieldset class="js" hidden><legend>あなたのことで、当てはまるものを押してください</legend>
 <p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。</p>${whoOf(c).map((x) => choice('checkbox', 'who', x))}</fieldset>
 ${c.summary && html`<p>暮らしに近いものを開いてください。<span class="js" hidden>思うことを押すと、下書きに入ります。いくつでもえらべます。</span></p>
-${topicsOf(c).map((t) => html`<details class="topic" id="t-${t.id}"><summary><span class="area">${t.area}</span><span class="ttl">${t.title}</span><span class="chosen" hidden>えらんでいます</span></summary>
+${topicsOf(c).map((t) => html`<details class="topic" id="t-${t.id}"><summary><h3 class="topic-h"><span class="area">${t.area}</span> <span class="ttl">${t.title}</span> <span class="chosen" hidden>えらんでいます</span></h3></summary>
 <div class="in">${t.gloss && html`<p>${t.gloss}</p>`}
-<h3>書いてあること</h3>${facts(c.summary.source, t.facts)}
+<h4>書いてあること</h4>${facts(c.summary.source, t.facts)}
 ${t.you && html`<p class="you"><b>暮らしで言うと</b><br>${t.you.t}${t.you.p && html` ${src(c.summary.source, t.you)}`}</p>`}
-<h3>どう思いますか</h3>
+<h4>どう思いますか</h4>
 <ul class="say" role="list">${t.stances.map((x) => html`<li data-topic="${t.id}">${x.label}</li>`)}<li class="js" data-topic="${t.id}" data-own hidden>自分の言葉で書く</li></ul>
 ${morePart(t.id, t.exps)}</div></details>`)}
 <ul class="say js" role="list" hidden><li data-topic="other" data-own>ここにないことを書く</li></ul>`}
@@ -290,13 +290,13 @@ const formNeed = (c) => c.ways.find((w) => w.kind === 'フォーム')?.need;
 // 下書きをコピーして、役所の受付を開くボタン。ways に書いた順で、はじめのものを目立たせる
 const sendButtons = (c) => {
   const ways = c.ways.filter((w) => w.kind === 'フォーム' || /^mailto:/.test(w.url ?? ''));
-  if (!ways.length) return html`<a class="button first" data-send="page" href="${c.page}" target="_blank" rel="noopener">コピーして、公式ページを開く</a>`;
+  if (!ways.length) return html`<a class="button first" data-send="page" href="${c.page}" target="_blank" rel="noopener">コピーして、公式ページを開く（新しいタブ）</a>`;
   return ways.map((w, i) => (w.kind === 'フォーム'
-    ? html`<a class="button${!i && ' first'}" data-send="form"${w.split && new Html(' data-split')} href="${w.url}" target="_blank" rel="noopener">コピーして、役所のフォームを開く</a>`
+    ? html`<a class="button${!i && ' first'}" data-send="form"${w.split && new Html(' data-split')} href="${w.url}" target="_blank" rel="noopener">コピーして、役所のフォームを開く（新しいタブ）</a>`
     : html`<a class="button${!i && ' first'}" data-send="mail" data-to="${w.url}" data-subject="${w.subject ?? `${c.name}への意見`}" data-fill="${w.fill}" href="${w.url}">メールを開く（下書き入り）</a>`));
 };
 
-const AIS = () => [['https://chatgpt.com/', 'ChatGPT'], ['https://gemini.google.com/app', 'Gemini'], ['https://claude.ai/new', 'Claude']].map(([u, t]) => html`<a class="button" href="${u}" target="_blank" rel="noopener">${t}</a> `);
+const AIS = () => [['https://chatgpt.com/', 'ChatGPT'], ['https://gemini.google.com/app', 'Gemini'], ['https://claude.ai/new', 'Claude']].map(([u, t]) => html`<a class="button" href="${u}" target="_blank" rel="noopener">${t}（新しいタブ）</a> `);
 // 電話番号は、押せばかけられるようにする
 const office = (text) => new Html(esc(text).replace(/電話 ([\d-]+)/, (_, n) => `電話 <a href="tel:${n}">${n}</a>`));
 
@@ -323,7 +323,7 @@ function casePage(c) {
 ${!closed && c.start > today && html`<p class="warn" data-from="${c.start}">受付は、${jaDate(c.start)}からです。</p>`}`
       : html`<div class="deadline later"><p class="label">まだ始まっていません</p><p class="date">${c.when}</p></div>`}
 ${trouble && html`<p class="warn">最後に見に行ったとき、公式ページの書き方が変わっていました。締め切りは、${link(c.page, '公式ページ')}で確かめてください。</p>`}
-<h1><span>${placeOf(c)}</span>${c.short}</h1>
+<h1><span>${placeOf(c)}</span> ${c.short}</h1>
 <p class="small">正式な名前: ${c.name}</p>
 ${open && html`<p><b>出せる人:</b> ${c.who}</p>
 ${!closed && html`<p class="when-open"><a class="button first${!c.summary && ' js'}" href="#topics"${!c.summary && new Html(' hidden')}>すぐに書く</a></p>${prevLine(c)}${countLine(c)}`}`}
@@ -366,7 +366,7 @@ function machiPage() {
 </form>
 <h2>1. さがす</h2>
 <p>町の公式ページの「意見募集」や「パブリックコメント」に載ります。</p>
-<p class="js" hidden><a class="button" id="search" href="https://www.google.com/" target="_blank" rel="noopener">Googleでさがす</a></p>
+<p class="js" hidden><a class="button" id="search" href="https://www.google.com/" target="_blank" rel="noopener">Googleでさがす（新しいタブ）</a></p>
 <h2>2. 役所に聞く</h2>
 <p>見つからないときは、電話やメールで聞いてください。このまま読めば伝わります。</p>
 <p class="note" id="call">「計画の案の意見募集は、いつからいつまでですか。資料は、どこで見られますか。」</p>

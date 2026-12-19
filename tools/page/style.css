@@ -148,7 +148,9 @@ details.topic > summary:hover .area, details.topic > summary:hover .ttl { text-d
 .area { display: block; font-weight: 700; font-size: 1.2rem; }
 .ttl { word-break: auto-phrase; }
 .in { padding: .2rem 1rem 1.1rem; }
-.in h3 { margin: 1.2em 0 .4em; font-size: 1.05rem; }
+.in h3, .in h4 { margin: 1.2em 0 .4em; font-size: 1.05rem; }
+/* 話題の名前は、読み上げで見出しとしてとべるように h3 にしてある。見た目は、前の summary のまま */
+.topic-h { margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; text-wrap: wrap; }
 .you { background: var(--ground); border-radius: .5rem; padding: .7rem .9rem; }
 .say li { margin-bottom: .6rem; }
 .say button { width: 100%; justify-content: flex-start; text-align: left; padding: .7rem 1rem; }

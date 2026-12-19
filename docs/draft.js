@@ -36,6 +36,9 @@
   for (const li of says) {
     const topic = li.dataset.topic, say = li.dataset.say = 'own' in li.dataset ? '' : li.textContent;
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: li.textContent });
+    // 読み上げで、どの話題のボタンかがわかるように、話題の名前を名前の後ろにつける（見た目は変わらない）
+    const area = c.topics.find((t) => t.id === topic)?.area;
+    if (area) b.setAttribute('aria-label', `${li.textContent}（${area}）`);
     b.addEventListener('click', () => {
       if (has(topic, say)) picked = picked.filter((p) => p.topic !== topic || p.say !== say);
       else picked = [...picked.filter((p) => p.topic !== topic || !p.say || !say || agree(p.say) === agree(say)), { topic, say }];
@@ -121,7 +124,7 @@
     }
     $('copy-text').textContent = pieces.length ? 'ぜんぶコピーする' : 'コピーだけする';
     // 意見の欄が1つずつに分かれているフォームは、(1) だけを持って開く
-    for (const a of document.querySelectorAll('[data-split]')) a.textContent = pieces.length ? '(1)をコピーして、役所のフォームを開く' : 'コピーして、役所のフォームを開く';
+    for (const a of document.querySelectorAll('[data-split]')) a.textContent = pieces.length ? '(1)をコピーして、役所のフォームを開く（新しいタブ）' : 'コピーして、役所のフォームを開く（新しいタブ）';
   }
 
   // follow: まだ自分で直していない骨組みを、答えに合わせて作り直すか
