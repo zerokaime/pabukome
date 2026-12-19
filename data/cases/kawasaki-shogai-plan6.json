@@ -840,5 +840,9 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-19", "end": "2026-12-25", "form": ["https://logoform.jp/form/FUQz/1899523"] },
+    { "on": "2026-12-19", "topic": "gaishutsu", "fp": "8230d49a4231" }
+  ]
 }

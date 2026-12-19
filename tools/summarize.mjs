@@ -214,7 +214,7 @@ ${pageRule(T, offset)}
 ${qRule}
 - 「書かれていない」と書くときは、none と range を使います。range も p の数え方です。計画ぜんぶ（${1 - offset}〜${T.n - offset}）をさがします。
 - what は1つか2つ。change は3つまで。topics は11まで（少なくてもよい）。id は12の分野から、1つずつ。
-- 返すのは、\`\`\`json で囲んだ JSON 1つだけです。形: {"what":[…],"change":[…],"topics":[…]}。made、readOn、source は書きません（プログラムが入れます）。`;
+- 返すのは、\`\`\`json で囲んだ JSON 1つだけです。形: {"what":[…],"change":[…],"topics":[…]}。made と source は書きません（プログラムが入れます）。`;
 }
 
 function fixTask(T, offset, sum, problems, why) {
@@ -357,7 +357,7 @@ export async function summarize(c, { today = todayJst(), log = () => {} } = {}) 
       if (s.problems.length) return done({ ok: false, reason: `意味の確かめのあと、照らし合わせで合わない所が残った: ${s.problems.slice(0, 3).join(' / ')}` });
     }
 
-    const summary = { made: today, readOn: '', source: { text: strip(doc.text), url: doc.url, offset }, ...clean(s.sum) };
+    const summary = { made: today, source: { text: strip(doc.text), url: doc.url, offset }, ...clean(s.sum) };
     const file = at(`data/cases/${c.file ?? `${c.id}.json`}`);
     const before = appendKey(file, 'summary', summary);
     const v = spawnSync(process.execPath, [join(ROOT, 'tools/verify.mjs'), c.id, pdf], { cwd: ROOT, encoding: 'utf8' });

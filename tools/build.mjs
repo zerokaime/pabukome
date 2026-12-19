@@ -2,7 +2,7 @@
 // 使い方: node tools/build.mjs
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { at, jaDate, loadCases, readJson, readJsonIf, todayJst } from './lib.mjs';
+import { at, formsOf, jaDate, loadCases, mailsOf, readJson, readJsonIf, todayJst, topicPrint } from './lib.mjs';
 
 const site = readJson('data/site.json');
 const AREAS = readJson('data/areas.json'); // 暮らしに近い順。押すだけで使える文も、ここにある
@@ -26,13 +26,39 @@ const ul = (items) => html`<ul>${items.map((x) => html`<li>${x}</li>`)}</ul>`;
 // ---- データの確かめ ----
 const stop = []; // あれば、ページを作らずに止まる
 const ask = [];  // 公開の前に決めること、直すこと
-const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'docs', 'office', 'result', 'prev', 'summary', 'hidden'];
+const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'docs', 'office', 'result', 'prev', 'summary', 'hidden', 'checked'];
 const isDay = (s) => /^\d{4}-\d\d-\d\d$/.test(s ?? '') && !Number.isNaN(Date.parse(s));
 // hidden のある案件は、一覧にも、ページにも、お知らせにも出さない（ファイルは消さない）
 const cases = loadCases().filter((c) => !c.hidden);
 // 要約の中の項目に、その分野の名前と、押すだけで使える文を足して、暮らしに近い順にならべる
 const rank = (id) => (AREAS.findIndex((a) => a.id === id) + 1) || 99;
 const topicsOf = (c) => (c.summary?.topics ?? []).map((t) => ({ ...AREAS.find((a) => a.id === t.id), ...t })).sort((a, b) => rank(a.id) - rank(b.id));
+// 運営者が原文と確かめた所（checked）。確かめたときの中身が、いまの中身と同じものだけを返す。外れたものは gone に入れる
+const MARK = { end: '締め切りの日', mail: 'メールアドレス', form: 'フォームが開くこと' };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const marksOf = (c) => {
+  const ok = [];
+  const gone = [];
+  for (const r of Array.isArray(c.checked) ? c.checked : []) {
+    if (r.topic) {
+      const t = topicsOf(c).find((x) => x.id === r.topic);
+      if (t && r.fp === topicPrint(c, r.topic, AREAS)) ok.push({ on: r.on, topic: r.topic, label: `「${t.area}」の要約の一部と、押すだけの下書き` });
+      else gone.push(`${r.on} の話題「${r.topic}」`);
+      continue;
+    }
+    for (const k of Object.keys(MARK).filter((x) => r[x] !== undefined)) {
+      if (k === 'end' ? r.end === c.end : same(r[k], k === 'mail' ? mailsOf(c) : formsOf(c))) ok.push({ on: r.on, label: MARK[k] });
+      else gone.push(`${r.on} の${MARK[k]}`);
+    }
+  }
+  return { ok, gone };
+};
+// 12月20日 の形（年と曜日を入れない。かっこの中に入れるため）
+const md = (iso) => `${Number(iso.slice(5, 7))}月${Number(iso.slice(8, 10))}日`;
+// 確かめた日ごとに、項目をまとめる。「締め切りの日、フォームが開くこと（12月20日）」
+// 同じ日の中は、基本の確認（締め切り、出す先）を先に、話題をあとにする
+const markText = (ok) => [...[...ok].sort((a, b) => Boolean(a.topic) - Boolean(b.topic)).reduce((m, x) => m.set(x.on, [...(m.get(x.on) ?? []), x.label]), new Map())]
+  .sort(([a], [b]) => a.localeCompare(b)).map(([on, ls]) => `${ls.join('、')}（${md(on)}）`).join('。');
 for (const c of cases) {
   const bad = (why) => stop.push(`${c.file}: ${why}`);
   for (const k of Object.keys(c)) if (!KEYS.includes(k)) bad(`知らない項目「${k}」`);
@@ -59,7 +85,16 @@ for (const c of cases) {
   if (!log.results[c.id] && !(c.end < today)) ask.push(`${c.id}: 締め切りをまだ確かめていない（node tools/check.mjs）`);
   else if (log.results[c.id]?.ok === false) ask.push(`${c.id}: 締め切りの書き方が、公式ページと合わない（${log.results[c.id].note}）`);
   if (log.results[c.id]?.look) ask.push(`${c.id}: 公式ページに見つからないもの: ${log.results[c.id].look.join('、')}`);
-  if (c.summary && !c.summary.readOn) ask.push(`${c.id}: 要約に、まだ人が目を通していない（通したら summary.readOn に日付を書く）`);
+  if (c.checked !== undefined) {
+    if (!Array.isArray(c.checked)) bad('checked は [ … ] の形で書く');
+    else for (const r of c.checked) {
+      const ks = Object.keys(r ?? {});
+      if (!isDay(r?.on) || r.on > today) bad('checked の on は、確かめた日（今日より先は書けない）');
+      if (r?.topic ? !(r.fp && ks.every((k) => ['on', 'topic', 'fp'].includes(k))) : !(ks.length > 1 && ks.every((k) => ['on', ...Object.keys(MARK)].includes(k)))) bad('checked の形がちがう（node tools/mark.mjs で書く）');
+    }
+    const { gone } = marksOf(c);
+    if (gone.length) ask.push(`${c.id}: 中身が変わったので、運営者の印を外した（${gone.join('、')}）。見直したら、node tools/mark.mjs で書き直す`);
+  }
 }
 if (stop.length) { console.error(`直すところがあるので、ページを作りませんでした。\n- ${stop.join('\n- ')}`); process.exit(1); }
 cases.sort((a, b) => (a.end ?? '9').localeCompare(b.end ?? '9') || a.id.localeCompare(b.id));
@@ -197,13 +232,22 @@ const facts = (s, items) => ul(items.map((f) => html`${f.t} ${src(s, f)}`));
 
 const summaryPart = (c) => {
   const s = c.summary;
+  const { ok } = marksOf(c);
   if (!s) return html`<h2>書くための要約</h2>
-<p class="note">要約はまだです。要約がなくても、下で下書きを作れます。計画の中身は、${link(c.docs[0].url, c.docs[0].text)}で読めます。</p>`;
+<div class="note"><p>要約はまだです。要約がなくても、下で下書きを作れます。計画の中身は、${link(c.docs[0].url, c.docs[0].text)}で読めます。</p>${ok.length > 0 && html`
+<p>運営者が公式ページと確かめた所: ${markText(ok)}。</p>`}</div>`;
   return html`<h2>書くための要約</h2>
 <div class="note"><p>AIの要約です。${c.field === '障害福祉' && '障害のある本人が意見を書きやすいように、まとめています。'}原文はこちら: ${link(s.source.url, c.docs.find((d) => d.url === s.source.url)?.text ?? s.source.text)}</p>
-<p>${s.readOn ? `運営者が${jaDate(s.readOn)}に、原文と見くらべました。` : '運営者は、まだ原文と見くらべていません。'}大事な数字は、出す前に原文で確かめてください。</p></div>
+<p>${ok.length ? `運営者が原文と確かめた所: ${markText(ok)}。ほかの所は、運営者はまだ見ていません。` : '運営者は、まだ原文と見くらべていません。'}大事な数字は、出す前に原文で確かめてください。</p></div>
 <h3>何が書いてあるか</h3>${facts(s.source, s.what)}
 <h3>何が変わるか</h3>${facts(s.source, s.change)}`;
+};
+
+// 確かめた話題を開くと、いちばん上に出る
+const topicMark = (c, id) => {
+  const days = marksOf(c).ok.filter((x) => x.topic === id).map((x) => md(x.on));
+  return days.length > 0 && html`<p class="note">この話題は、要約の一部と、押すだけの下書きを、運営者が原文と確かめました（${days.join('、')}）。</p>
+`;
 };
 
 // 「思うこと」を押すと、その下に出る所。当てはまるもの、自分の言葉。other は、要約にないことを書く所
@@ -248,7 +292,7 @@ const formPart = (c) => html`<noscript><p class="warn">下書き作りは、ブ�
 <p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。</p>${whoOf(c).map((x) => choice('checkbox', 'who', x))}</fieldset>
 ${c.summary && html`<p>暮らしに近いものを開いてください。<span class="js" hidden>思うことを押すと、下書きに入ります。いくつでもえらべます。</span></p>
 ${topicsOf(c).map((t) => html`<details class="topic" id="t-${t.id}"><summary><h3 class="topic-h"><span class="area">${t.area}</span> <span class="ttl">${t.title}</span> <span class="chosen" hidden>えらんでいます</span></h3></summary>
-<div class="in">${t.gloss && html`<p>${t.gloss}</p>`}
+<div class="in">${topicMark(c, t.id)}${t.gloss && html`<p>${t.gloss}</p>`}
 <h4>書いてあること</h4>${facts(c.summary.source, t.facts)}
 ${t.you && html`<p class="you"><b>暮らしで言うと</b><br>${t.you.t}${t.you.p && html` ${src(c.summary.source, t.you)}`}</p>`}
 <h4>どう思いますか</h4>
@@ -457,7 +501,20 @@ ${ul([
 <div id="erase-ask" class="warn" hidden><p>ぜんぶの案件の下書きと、えらんだ町を消します。元にもどせません。</p><div class="row"><button type="button" id="erase-no">消さない</button><button type="button" id="erase-yes">消す</button></div></div>
 <p id="erased" class="status" role="status"></p>
 <h2>要約について</h2>
-<p>要約は、AI（Claude）が作っています。書いてある数字や言葉が、原文のそのページに本当にあるかを、プログラムで照らし合わせています。それでも、まちがうことがあります。人が原文と見くらべたかどうかは、要約のいちばん上に書いています。</p>
+<p>要約は、AI（Claude）が作っています。書いてある数字や言葉が、原文のそのページに本当にあるかを、プログラムで照らし合わせています。それでも、まちがうことがあります。</p>
+<h2>運営者が確かめていること</h2>
+<p>運営者は、案件ごとに、決まった所だけを、原文と見くらべています。毎回するのは、基本の確認です。元気な日は、追加の確認もします。</p>
+<h3>基本の確認</h3>
+${ul([
+      '締め切りの日: 公式ページの日付と、このサイトの表示が合っているか。',
+      '出す先: メールアドレスを1字ずつ見る。フォームのリンクが開くか。',
+    ])}
+<h3>追加の確認</h3>
+${ul([
+      '要約の話題を1つえらび、3〜4文を、ページ番号から原文と見くらべる。えらぶのは、数字（見込みの量、人数、年度、か所数など）が多く出てくる話題です。まちがっていたときに、読む人がいちばん困る所だからです。',
+      '同じ話題で、押すだけの下書きを1つ作って読む。原文の中身が頭に入っているので、下書きの数字や言い方が原文と合っているかを、確かめやすいからです。',
+    ])}
+<p>確かめた所と日付は、案件のページの「書くための要約」のいちばん上に出ます。出ていない所は、運営者が見ていない所です。要約のぜんぶを確かめたわけではないので、出す前に、原文も見てください。締め切りや出し方を直したときと、要約を作り直したときは、その所の印を外します。</p>
 <h2>載せている案件</h2>
 <p>AIが週に1回さがして、見つけた案件です。全国のぜんぶではなく、見落としもあります。障害福祉の計画を主として、締め切りの近い順に載せています。</p>
 <p>週に1回、締め切りと出し方を、公式ページと照らし合わせます。最後に確かめた日は、${log.date ? jaDate(log.date) : 'まだありません'}です。</p>
