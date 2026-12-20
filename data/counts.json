@@ -1,6 +1,11 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-21",
   "cases": {
-    "kuni-service-kijun": 1
+    "hokkaido-shogai-plan1": 2,
+    "kawasaki-shogai-plan6": 1,
+    "kuni-ryoyo-kaigo": 1,
+    "kuni-service-kijun": 2,
+    "miyagi-shogai8": 1,
+    "sendai-shogai8": 2
   }
 }
