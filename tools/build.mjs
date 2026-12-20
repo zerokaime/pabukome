@@ -240,10 +240,32 @@ const pageOf = (f) => {
 // 表紙など、ページ番号のない所は、p を0より小さくしておく
 const pageText = (f) => (f.p < 1 ? 'の表紙' : `${pageOf(f)}ページ`);
 // 原文がPDFなら、そのページを開く。Wordや、押すと保存される形（アドレスが .pdf で終わらない）は、ページを指して開けないので、番号だけを見せる
-const src = (s, f) => (/\.pdf$/i.test(s.url)
-  ? html`<a class="src" href="${s.url}#page=${f.p + s.offset}">原文${pageText(f)}</a>`
-  : html`<span class="src">原文${pageText(f)}</span>`);
-const facts = (s, items) => ul(items.map((f) => html`${f.t} ${src(s, f)}`));
+const isPdf = (s) => /\.pdf$/i.test(s.url);
+// 文の中の「（24ページ）」「（31、44ページ）」も、原文のそのページを開くリンクにする（12月20日。文の終わりのリンクだけだと、ぜんぶがそのページにあるように見えるため）。
+// 「〜」の範囲（さがした範囲や、表の続き）と、すぐ前が別の資料の名前のもの（「仙台市の計画の中間案（26ページ）」など）は、ちがうページを開かないように、文字のままにする
+const IN_PAGE = /（(\d+(?:[・、]\d+)*)ページ(?=[）、。])/g;
+const OTHER_DOC = /(案|概要|資料|版|PDF|ＰＤＦ)$/;
+const inMatches = (f) => [...String(f.t ?? '').matchAll(IN_PAGE)].filter((m) => !OTHER_DOC.test(f.t.slice(0, m.index)));
+const inPages = (f) => [...new Set(inMatches(f).flatMap((m) => m[1].split(/[・、]/).map(Number)))].filter((n) => n !== f.p);
+const pageLink = (s, n, text) => (isPdf(s) ? html`<a href="${s.url}#page=${n + s.offset}">${text}</a>` : text);
+const linkPages = (s, f) => {
+  const out = [];
+  let at0 = 0;
+  for (const m of inMatches(f)) {
+    out.push(f.t.slice(at0, m.index), '（', m[1].split(/([・、])/).map((x) => (/^\d+$/.test(x) ? pageLink(s, Number(x), x) : x)), 'ページ');
+    at0 = m.index + m[0].length;
+  }
+  out.push(f.t.slice(at0));
+  return html`${out}`;
+};
+// 文の終わりのリンク。文の中に、ほかのページの話があるときは、そのページもならべる（「原文22ページ・24ページ」）
+const src = (s, f) => {
+  const more = inPages(f).map((n) => html`・${pageLink(s, n, `${n}ページ`)}`);
+  return isPdf(s)
+    ? html`<span class="src"><a href="${s.url}#page=${f.p + s.offset}">原文${pageText(f)}</a>${more}</span>`
+    : html`<span class="src">原文${pageText(f)}${more}</span>`;
+};
+const facts = (s, items) => ul(items.map((f) => html`${linkPages(s, f)} ${src(s, f)}`));
 
 const summaryPart = (c) => {
   const s = c.summary;
@@ -310,7 +332,7 @@ ${c.summary && html`<p>暮らしに近いものを開いてください。<span 
 ${topicsOf(c).map((t) => html`<details class="topic" id="t-${t.id}"><summary><h3 class="topic-h"><span class="area">${t.area}</span> <span class="ttl">${t.title}</span> <span class="chosen" hidden>えらんでいます</span></h3></summary>
 <div class="in">${topicMark(c, t.id)}${t.gloss && html`<p>${t.gloss}</p>`}
 <h4>書いてあること</h4>${facts(c.summary.source, t.facts)}
-${t.you && html`<p class="you"><b>暮らしで言うと</b><br>${t.you.t}${t.you.p && html` ${src(c.summary.source, t.you)}`}</p>`}
+${t.you && html`<p class="you"><b>暮らしで言うと</b><br>${linkPages(c.summary.source, t.you)}${t.you.p && html` ${src(c.summary.source, t.you)}`}</p>`}
 <h4>どう思いますか</h4>
 <ul class="say" role="list">${t.stances.map((x) => html`<li data-topic="${t.id}">${x.label}</li>`)}<li class="js" data-topic="${t.id}" data-own hidden>自分の言葉で書く</li></ul>
 ${morePart(t.id, t.exps)}</div></details>`)}

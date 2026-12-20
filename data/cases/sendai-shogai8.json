@@ -696,5 +696,9 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-20", "end": "2026-12-28", "form": ["https://logoform.jp/form/3PrJ/syougaiplan2027"], "mail": ["mailto:fuk005330@city.sendai.jp"] },
+    { "on": "2026-12-20", "topic": "kaijo", "fp": "503ae9bd77bc" }
+  ]
 }
