@@ -22,7 +22,7 @@
 <link rel="alternate" type="application/rss+xml" title="できる！パブコメくん" href="feed.xml">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=c39d984b">
+<link rel="stylesheet" href="style.css?v=47f12bf5">
 </head>
 <body>
 <a class="skip" href="#main">本文へ</a>
@@ -46,22 +46,17 @@
 <p>見つからないときは、電話やメールで聞いてください。このまま読めば伝わります。</p>
 <p class="note" id="call">「計画の案の意見募集は、いつからいつまでですか。資料は、どこで見られますか。」</p>
 <h2>3. あなたが使っているAIに手伝ってもらう</h2>
-<p>ChatGPT、Gemini、Claude など、あなたが使っているAIに渡す文章を用意しました。渡すと、AIが計画を短くまとめ、質問を1つずつして、最後に下書きを書きます。質問には、話し言葉で答えれば大丈夫です。</p>
+<p>ChatGPT、Gemini、Claude など、あなたが使っているAIに渡す文章を用意しました。コピーして、いつものようにAIに貼り付けてください。AIが計画をさがして短くまとめ、質問を1つずつして、最後に下書きを書きます。質問には、話し言葉で答えれば大丈夫です。計画の案のPDFがあれば、いっしょに送ると、より確かです。</p>
 <p>このページでできるのは、文章を渡す所までです。そのあとは、AIの画面で進みます。</p>
-<h3>AIを開く前に</h3>
+<h3>気をつけること</h3>
 <ul>
-<li><b>計画の案のPDFも、AIに送ります。</b>先に、端末に保存しておいてください。アドレスだけでは、読めないAIがあります。PDFは、AIの入力する所のそばの「＋」から送れます。</li>
-<li><b>AIが書いた下書きは、出す前に確かめます。</b>AIは、まちがえることがあります。数字とページ番号が、計画の案に本当にあるか。あなたが言っていないことが、足されていないか。締め切りと出し方は、役所のページで見てください。AIに「ほかには？」と聞くと、確かめたほうがよい所を教えてくれます。</li>
+<li><b>AIが書いた下書きは、出す前に確かめます。</b>AIは、まちがえることがあります。AIが見つけた資料が、役所のページの計画の案と同じか。数字とページ番号が、計画の案に本当にあるか。あなたが言っていないことが、足されていないか。締め切りと出し方は、役所のページで見てください。AIに「ほかには？」と聞くと、確かめたほうがよい所を教えてくれます。</li>
 </ul>
 <p class="warn">渡した文章と答えは、あなたが使うAIの会社に送られます。名前と住所は、書かないでください。病院や施設の名前は、書くと、あなたのことだとわかりやすくなります。</p>
 <h3>AIに渡す</h3>
 <div class="js" hidden>
-<div class="field"><label for="url">資料のアドレス（わかれば）</label><input type="text" inputmode="url" id="url" placeholder="https://" autocomplete="off"></div>
-<ol class="steps">
-<li>AIに渡す文章をコピーします。<br><button type="button" class="first" id="copy-prompt">AIに渡す文章をコピー</button><span class="status" id="prompt-status" role="status"></span>
-<details class="topic"><summary><span class="ttl">AIに渡す文章を見る</span></summary><div class="in"><label for="prompt">AIに渡す文章</label><textarea id="prompt" rows="20" readonly></textarea></div></details></li>
-<li>あなたが使っているAIを開きます。無料のままで使えます。開いたら、入力する所を長押しして「貼り付け（ペースト）」をえらび、PDFをつけて送ります。<br><span class="row"><a class="button" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT（新しいタブ）</a> <a class="button" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini（新しいタブ）</a> <a class="button" href="https://claude.ai/new" target="_blank" rel="noopener">Claude（新しいタブ）</a> </span></li>
-</ol>
+<p><button type="button" class="first" id="copy-prompt">AIに渡す文章をコピー</button><span class="status" id="prompt-status" role="status"></span></p>
+<details class="topic"><summary><span class="ttl">AIに渡す文章を見る</span></summary><div class="in"><label for="prompt">AIに渡す文章</label><textarea id="prompt" rows="20" readonly></textarea></div></details>
 </div>
 </main>
 <footer class="foot"><div class="wrap wide">
@@ -70,8 +65,8 @@
 <p><a href="https://forms.gle/DjpTBFoLuM3Eh8pt7">まちがいを知らせる（フォーム）</a> <a href="https://github.com/zerokaime/pabukome">GitHub</a></p>
 </div></footer>
 
-<script src="common.js?v=c39d984b" defer></script>
-<script src="prompt.js?v=c39d984b" defer></script>
-<script src="machi.js?v=c39d984b" defer></script>
+<script src="common.js?v=47f12bf5" defer></script>
+<script src="prompt.js?v=47f12bf5" defer></script>
+<script src="machi.js?v=47f12bf5" defer></script>
 </body>
 </html>

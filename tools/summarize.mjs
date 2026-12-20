@@ -114,13 +114,13 @@ export function check(sum, T, offset, soft = []) {
   const facts = [];
   if (!Array.isArray(sum.what) || !sum.what.length || sum.what.length > 3) out.push('what は1つか2つ');
   if (!Array.isArray(sum.change) || sum.change.length > 3) out.push('change は3つまで（配列）');
-  if (!Array.isArray(sum.topics) || !sum.topics.length || sum.topics.length > 11) out.push('topics は1つから11まで');
+  if (!Array.isArray(sum.topics) || !sum.topics.length || sum.topics.length > 13) out.push('topics は1つから13まで');
   (sum.what ?? []).forEach((f, i) => facts.push([`what[${i}]`, f]));
   (sum.change ?? []).forEach((f, i) => facts.push([`change[${i}]`, f]));
   const ids = new Set();
   (sum.topics ?? []).forEach((t, i) => {
     const w = `topics[${i}]（${t?.id}）`;
-    if (!AREAS.some((a) => a.id === t?.id)) out.push(`${w}: id は12の分野のどれか（${AREAS.map((a) => a.id).join('、')}）`);
+    if (!AREAS.some((a) => a.id === t?.id)) out.push(`${w}: id は13の分野のどれか（${AREAS.map((a) => a.id).join('、')}）`);
     if (ids.has(t?.id)) out.push(`${w}: id が重なっている`);
     ids.add(t?.id);
     for (const k of ['title', 'point']) if (!isStr(t?.[k])) out.push(`${w}: ${k} がない`);
@@ -187,7 +187,7 @@ function systemBlocks() {
 # 決まり（tools/rules/summary.md）
 ${rules}
 
-# 12の分野（topics の id）
+# 13の分野（topics の id）
 ${AREAS.map((a) => `- ${a.id}: ${a.area}（当てはまるものの例: ${a.exps.join(' / ')}）`).join('\n')}
 
 # 手本（宮城県の障害福祉計画の中間案の summary。offset は 3）
@@ -212,7 +212,7 @@ function writeTask(c, doc, T, offset, chunks) {
 ${pageRule(T, offset)}
 ${qRule}
 - 「書かれていない」と書くときは、none と range を使います。range も p の数え方です。計画ぜんぶ（${1 - offset}〜${T.n - offset}）をさがします。
-- what は1つか2つ。change は3つまで。topics は11まで（少なくてもよい）。id は12の分野から、1つずつ。
+- what は1つか2つ。change は3つまで。topics は13まで（少なくてもよい。書いてあることが少ない分野は入れない）。id は13の分野から、1つずつ。
 - 返すのは、\`\`\`json で囲んだ JSON 1つだけです。形: {"what":[…],"change":[…],"topics":[…]}。made と source は書きません（プログラムが入れます）。`;
 }
 

@@ -54,7 +54,7 @@
       const m = inArea ? others.filter(([p]) => p === pref.value).length : 0;
       op.hidden = !m;
       $('others-pref-n').textContent = m;
-      op.querySelector('a').href = `others.html?pref=${encodeURIComponent(pref.value)}`;
+      op.dataset.pref = pref.value;
     }
     store.set('pabukome:area', { pref: pref.value, city: city.value, field: field.value });
   }
@@ -68,6 +68,10 @@
   pref.addEventListener('change', () => { drawCities(); draw(); });
   city.addEventListener('change', draw);
   field.addEventListener('change', draw);
+  // 「この県のほかのまちの募集」: 県の名前は、アドレスにつけず、この端末の中に書いてから開く
+  $('others-pref')?.querySelector('a').addEventListener('click', () => store.set('pabukome:others', { pref: $('others-pref').dataset.pref ?? '' }));
+  // 「ここにないまちの募集も」（県をえらぶ前の入口）は、全国の一覧を開く
+  for (const a of document.querySelectorAll('.others-link a')) a.addEventListener('click', () => store.set('pabukome:others', { pref: '' }));
   $('filters').hidden = false;
   draw();
 })();

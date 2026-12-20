@@ -47,7 +47,9 @@ for (const item of items) copy(join(root, item), join(out, item));
 
 const files = readdirSync(out, { recursive: true }).filter((f) => f.split(sep)[0] !== '.git').map((f) => join(out, f)).filter((f) => statSync(f).isFile());
 const secret = /[\w.+-]+@gmail\.com|[A-Z]:[\\/]+Users[\\/]/i;
-const found = files.filter((f) => secret.test(readFileSync(f, 'utf8')));
+// 公開しない人の名前（手伝ってくれた人など）。private/names.txt に1行に1つ。このファイルは上げない（items に入れていない）
+const names = existsSync(join(root, 'private', 'names.txt')) ? readFileSync(join(root, 'private', 'names.txt'), 'utf8').split(/\r?\n/).map((x) => x.trim()).filter((x) => x && !x.startsWith('#')) : [];
+const found = files.filter((f) => { const t = readFileSync(f, 'utf8'); return secret.test(t) || names.some((n) => t.includes(n)); });
 if (found.length) {
   clear();
   console.error(`個人の情報らしいものがあるので、作るのをやめた:\n${found.join('\n')}`);

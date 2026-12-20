@@ -22,7 +22,7 @@
 <link rel="alternate" type="application/rss+xml" title="できる！パブコメくん" href="../feed.xml">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../style.css?v=c39d984b">
+<link rel="stylesheet" href="../style.css?v=47f12bf5">
 </head>
 <body>
 <a class="skip" href="#main">本文へ</a>
@@ -48,7 +48,7 @@
 <h2 id="topics" tabindex="-1">下書きを作る</h2>
 <form id="draft-form" autocomplete="off">
 <fieldset class="js" hidden><legend>あなたのことで、当てはまるものを押してください</legend>
-<p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。</p><label class="choice"><input type="checkbox" name="who" value="私は、障害のある本人です。"><span>私は、障害のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、病気のある本人です。"><span>私は、病気のある本人です。</span></label></fieldset>
+<p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。家族、ヘルパー、事業所の職員などは、「支援者」をえらんでください。</p><label class="choice"><input type="checkbox" name="who" value="私は、障害のある本人です。"><span>私は、障害のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、病気のある本人です。"><span>私は、病気のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、障害のある人の支援者です。"><span>私は、障害のある人の支援者です。</span></label></fieldset>
 
 <div class="more" id="more-other" hidden>
 <div class="field"><label for="place-other">計画の、どこについてですか</label>
@@ -99,6 +99,7 @@
 <p>人の名前や病院の名前が、文章に入っていないかだけ、見てください。意見の中身は、あとで役所のページに載ることがあります。</p>
 <p><b>フォームに書くもの:</b> 氏名、住所（郵便番号、都道府県、市区町村、番地）、電話番号、計画（案）のどこへの意見か（「P○ 施策○○の◇◇事業」の形）、意見など。</p>
 <p class="note"><b>フォームで出すとき:</b> 意見を書く所は3つです。3つより多いときは、3つごとに、新しいフォームで出してほしいと書いてあります。</p>
+<p class="warn">出す前に、「コピーだけする」を押して、メモアプリなどに貼り付けて、残しておいてください。役所のフォームは、前の画面にもどると、書いたことが消えることがあります。</p>
 <div class="row"><a class="button first" data-send="form" data-split href="https://logoform.jp/form/oWjU/1941089" target="_blank" rel="noopener">コピーして、役所のフォームを開く（新しいタブ）</a><a class="button" data-send="mail" data-to="mailto:houkatsucare@city.sagamihara.kanagawa.jp" data-subject="第2期共にささえあい生きる社会さがみはら障害者プラン改定版（案）への意見" data-fill="住所、氏名、電話番号" href="mailto:houkatsucare@city.sagamihara.kanagawa.jp">メールを開く（下書き入り）</a><button type="button" id="copy-text">コピーだけする</button></div>
 <div id="pieces" hidden><p>1つずつ出すときは、こちらでコピーします。</p><div class="row"></div></div>
 <p class="status" id="copy-status" role="status"></p>
@@ -124,7 +125,7 @@
 <ul class="ways" role="list"><li><b>フォーム</b><a href="https://logoform.jp/form/oWjU/1941089">相模原市の意見提出フォームを開く</a><br>書くもの: 氏名、住所（郵便番号、都道府県、市区町村、番地）、電話番号、計画（案）のどこへの意見か（「P○ 施策○○の◇◇事業」の形）、意見など。<br>意見を書く所は3つです。3つより多いときは、3つごとに、新しいフォームで出してほしいと書いてあります。</li><li><b>フォーム（ひらがな版）</b><a href="https://logoform.jp/form/oWjU/1941093">ひらがな版の意見提出フォームを開く</a></li><li><b>メール</b><a href="mailto:houkatsucare@city.sagamihara.kanagawa.jp">houkatsucare@city.sagamihara.kanagawa.jp</a></li><li><b>ファックス</b>042-759-4395</li><li><b>郵便</b>〒252-5277 相模原市中央区中央2-11-15 相模原市 地域包括ケア推進課</li><li><b>持参</b>市役所 本館4階 地域包括ケア推進課（平日の午前8時30分から午後5時15分まで。12月29日から1月3日は除く）</li></ul>
 <h2>書いて出すのが難しいとき</h2>
 <p>書面で出すのがむずかしいときは、地域包括ケア推進課に相談できます。</p>
-<p>別の方法を、役所に頼めます。障害のある人から申し出があったとき、役所は、負担が重すぎない範囲で、必要な配慮をしなければならないと決まっています（<a href="https://www8.cao.go.jp/shougai/suishin/txt/law_h25-65.txt">障害者差別解消法 第7条2項</a>）。このまま読むか、メールやファックスで送ってください。</p>
+<p>別の方法を、役所に頼めます。障害のある人から申し出があったとき、役所は、負担が重すぎない範囲で、必要な配慮をしなければならないと決まっています（<a href="https://laws.e-gov.go.jp/law/425AC0000000065#Mp-Ch_3-At_7-Pr_2">障害者差別解消法 第7条2項</a>）。このまま読むか、メールやファックスで送ってください。</p>
 <p class="note">「障害があって、書いて出すのが難しいです。音声で送る、代わりに書いてもらうなど、別の方法で意見を出せませんか。」</p>
 <p>相模原市 地域包括ケア推進課（電話 <a href="tel:042-769-9222">042-769-9222</a>、ファックス 042-759-4395）<br>ファックス 042-759-4395</p>
 <p class="small">頼んでも断られて困ったときは、国の<a href="https://www8.cao.go.jp/shougai/suishin/sabekai_tsunagu.html">つなぐ窓口</a>に相談できます。年末年始は休みです。</p></div>
@@ -143,9 +144,9 @@
 <p><a href="https://forms.gle/DjpTBFoLuM3Eh8pt7">まちがいを知らせる（フォーム）</a> <a href="https://github.com/zerokaime/pabukome">GitHub</a></p>
 </div></footer>
 <script type="application/json" id="case-data">{"id":"sagamihara-shogai-plan2","name":"第2期共にささえあい生きる社会さがみはら障害者プラン改定版（案）","page":"https://www.city.sagamihara.kanagawa.jp/shisei/1026875/shisei_sanka/pubcome/1036788.html","docs":[{"text":"改定版（案）（PDF）","url":"https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/036/788/02_plan.pdf"},{"text":"改定版（案）の概要版（PDF）","url":"https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/036/788/03_plangaiyou.pdf"},{"text":"募集概要（PDF）","url":"https://www.city.sagamihara.kanagawa.jp/_res/projects/default_project/_page_/001/036/788/01_gaiyou.pdf"}],"counter":"https://pabukome-count.zerokaime.workers.dev","home":"https://zerokaime.github.io","topics":[]}</script>
-<script src="../common.js?v=c39d984b" defer></script>
-<script src="../text.js?v=c39d984b" defer></script>
-<script src="../prompt.js?v=c39d984b" defer></script>
-<script src="../draft.js?v=c39d984b" defer></script>
+<script src="../common.js?v=47f12bf5" defer></script>
+<script src="../text.js?v=47f12bf5" defer></script>
+<script src="../prompt.js?v=47f12bf5" defer></script>
+<script src="../draft.js?v=47f12bf5" defer></script>
 </body>
 </html>

@@ -22,7 +22,7 @@
 <link rel="alternate" type="application/rss+xml" title="できる！パブコメくん" href="../feed.xml">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../style.css?v=c39d984b">
+<link rel="stylesheet" href="../style.css?v=47f12bf5">
 </head>
 <body>
 <a class="skip" href="#main">本文へ</a>
@@ -48,7 +48,7 @@
 <h2 id="topics" tabindex="-1">下書きを作る</h2>
 <form id="draft-form" autocomplete="off">
 <fieldset class="js" hidden><legend>あなたのことで、当てはまるものを押してください</legend>
-<p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。</p><label class="choice"><input type="checkbox" name="who" value="私は、障害のある本人です。"><span>私は、障害のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、病気のある本人です。"><span>私は、病気のある本人です。</span></label></fieldset>
+<p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。家族、ヘルパー、事業所の職員などは、「支援者」をえらんでください。</p><label class="choice"><input type="checkbox" name="who" value="私は、障害のある本人です。"><span>私は、障害のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、病気のある本人です。"><span>私は、病気のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、障害のある人の支援者です。"><span>私は、障害のある人の支援者です。</span></label></fieldset>
 
 <div class="more" id="more-other" hidden>
 <div class="field"><label for="place-other">計画の、どこについてですか</label>
@@ -99,6 +99,7 @@
 <p>人の名前や病院の名前が、文章に入っていないかだけ、見てください。意見の中身は、あとで役所のページに載ることがあります。</p>
 <p><b>いっしょに書くもの:</b> 名前（団体は団体名）、住所、電話番号を、できるだけ書きます（県の意見提出様式に、そう書いてあります）。名前など、だれの意見かがわかることは、公表されません。</p>
 <p class="note"><b>メールで出すとき:</b> 賛成か反対かだけの意見には、県の考えが示されないことがあります。理由も、ひとこと書いてください。</p>
+
 <div class="row"><a class="button first" data-send="mail" data-to="mailto:syougai@pref.shimane.lg.jp" data-subject="障がい福祉計画・障がい児福祉計画" data-fill="名前、住所、電話番号" href="mailto:syougai@pref.shimane.lg.jp">メールを開く（下書き入り）</a><button type="button" id="copy-text">コピーだけする</button></div>
 <div id="pieces" hidden><p>1つずつ出すときは、こちらでコピーします。</p><div class="row"></div></div>
 <p class="status" id="copy-status" role="status"></p>
@@ -124,7 +125,7 @@
 <ul class="ways" role="list"><li><b>メール</b><a href="mailto:syougai@pref.shimane.lg.jp">syougai@pref.shimane.lg.jp。件名に「障がい福祉計画・障がい児福祉計画」と、必ず書きます。</a><br>賛成か反対かだけの意見には、県の考えが示されないことがあります。理由も、ひとこと書いてください。</li><li><b>ファックス</b>0852-22-6687</li><li><b>郵便</b>〒690-8501 松江市殿町1番地 島根県 健康福祉部 障がい福祉課</li></ul>
 <h2>書いて出すのが難しいとき</h2>
 <p>電話では出せません。</p>
-<p>別の方法を、役所に頼めます。障害のある人から申し出があったとき、役所は、負担が重すぎない範囲で、必要な配慮をしなければならないと決まっています（<a href="https://www8.cao.go.jp/shougai/suishin/txt/law_h25-65.txt">障害者差別解消法 第7条2項</a>）。このまま読むか、メールやファックスで送ってください。</p>
+<p>別の方法を、役所に頼めます。障害のある人から申し出があったとき、役所は、負担が重すぎない範囲で、必要な配慮をしなければならないと決まっています（<a href="https://laws.e-gov.go.jp/law/425AC0000000065#Mp-Ch_3-At_7-Pr_2">障害者差別解消法 第7条2項</a>）。このまま読むか、メールやファックスで送ってください。</p>
 <p class="note">「障害があって、書いて出すのが難しいです。音声で送る、代わりに書いてもらうなど、別の方法で意見を出せませんか。」</p>
 <p>島根県 健康福祉部 障がい福祉課（電話番号は、係ごとに分かれています。公式ページで確かめてください）<br>ファックス 0852-22-6687</p>
 <p class="small">頼んでも断られて困ったときは、国の<a href="https://www8.cao.go.jp/shougai/suishin/sabekai_tsunagu.html">つなぐ窓口</a>に相談できます。年末年始は休みです。</p></div>
@@ -143,9 +144,9 @@
 <p><a href="https://forms.gle/DjpTBFoLuM3Eh8pt7">まちがいを知らせる（フォーム）</a> <a href="https://github.com/zerokaime/pabukome">GitHub</a></p>
 </div></footer>
 <script type="application/json" id="case-data">{"id":"shimane-shogai8","name":"第8期島根県障がい福祉計画・第4期島根県障がい児福祉計画（素案）","page":"https://www.pref.shimane.lg.jp/medical/fukushi/syougai/syougaisya_plan/shougaihukusikeikaku/dai8hukusikeikakupabukome.html","docs":[{"text":"素案（PDF）","url":"https://www.pref.shimane.lg.jp/medical/fukushi/syougai/syougaisya_plan/shougaihukusikeikaku/dai8hukusikeikakupabukome.data/01_keikaku_soan.pdf"},{"text":"素案・ふりがなつき（PDF）","url":"https://www.pref.shimane.lg.jp/medical/fukushi/syougai/syougaisya_plan/shougaihukusikeikaku/dai8hukusikeikakupabukome.data/01_keikaku_soan_furigana.pdf"},{"text":"素案（文字だけの版、テキスト）","url":"https://www.pref.shimane.lg.jp/medical/fukushi/syougai/syougaisya_plan/shougaihukusikeikaku/dai8hukusikeikakupabukome.data/01_keikaku_soan.txt"},{"text":"素案の概要（PDF）","url":"https://www.pref.shimane.lg.jp/medical/fukushi/syougai/syougaisya_plan/shougaihukusikeikaku/dai8hukusikeikakupabukome.data/02_keikaku_gaiyou.pdf"}],"counter":"https://pabukome-count.zerokaime.workers.dev","home":"https://zerokaime.github.io","topics":[]}</script>
-<script src="../common.js?v=c39d984b" defer></script>
-<script src="../text.js?v=c39d984b" defer></script>
-<script src="../prompt.js?v=c39d984b" defer></script>
-<script src="../draft.js?v=c39d984b" defer></script>
+<script src="../common.js?v=47f12bf5" defer></script>
+<script src="../text.js?v=47f12bf5" defer></script>
+<script src="../prompt.js?v=47f12bf5" defer></script>
+<script src="../draft.js?v=47f12bf5" defer></script>
 </body>
 </html>

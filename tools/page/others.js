@@ -1,5 +1,6 @@
 // ほかのまちの募集: 締め切りが過ぎた行を、見る人の端末の日付でかくす。都道府県でしぼる。
-// 一覧のページから「この県のほかのまち」で来たときは、その県をえらんだ形で開く（others.html?pref=千葉県）
+// えらんだ県は、この端末の中にだけ覚える（pabukome:others）。まちのページを開いてもどったときも、その県の一覧が出る。
+// 一覧のページの「この県のほかのまち」も、ここに県を書いてから開く。アドレスに県の名前はつけない（どこにも送らない）
 (() => {
   const $ = (id) => document.getElementById(id);
   const rows = [...document.querySelectorAll('table.others tbody tr')];
@@ -14,9 +15,10 @@
     $('o-count').textContent = `${n}件。締め切りの近い順にならんでいます。`;
     $('o-none').hidden = n > 0;
   };
-  const want = new URLSearchParams(location.search).get('pref');
-  if (want && [...pref.options].some((o) => o.value === want)) pref.value = want;
-  pref.addEventListener('change', draw);
+  const KEY = 'pabukome:others';
+  const want = PC.store.get(KEY)?.pref ?? '';
+  if ([...pref.options].some((o) => o.value === want)) pref.value = want;
+  pref.addEventListener('change', () => { PC.store.set(KEY, { pref: pref.value }); draw(); });
   $('o-filters').hidden = false;
   draw();
 })();

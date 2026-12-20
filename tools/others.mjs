@@ -58,6 +58,8 @@ const left = { 都道府県か一覧にある: 0, 締め切りが過ぎた: 0, �
 const missed = [];
 for (const c of cands) {
   if (!c.city || skip.has(key(c.pref, c.city))) { left.都道府県か一覧にある++; continue; }
+  // 名前が「市」「町」「村」「区」で終わらないものは、表が名前を切ってしまったもの（「つくばみ」）。同じまちが、正しい名前でも入っているので、のける
+  if (!/[市町村区]$/.test(String(c.city).replace(/[（(].*/, ''))) { left.名前が切れている = (left.名前が切れている ?? 0) + 1; continue; }
   const ends = (c.ends ?? []).filter((e) => /^\d{4}-\d\d-\d\d$/.test(e));
   if (ends.length && ends.every((e) => e < today)) { left.締め切りが過ぎた++; continue; }
   // まちのドメインらしいもの（lg.jp、city.、town.、vill.）を先に見る

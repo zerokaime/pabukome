@@ -22,7 +22,7 @@
 <link rel="alternate" type="application/rss+xml" title="できる！パブコメくん" href="../feed.xml">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../style.css?v=c39d984b">
+<link rel="stylesheet" href="../style.css?v=47f12bf5">
 </head>
 <body>
 <a class="skip" href="#main">本文へ</a>
@@ -48,7 +48,7 @@
 <h2 id="topics" tabindex="-1">下書きを作る</h2>
 <form id="draft-form" autocomplete="off">
 <fieldset class="js" hidden><legend>あなたのことで、当てはまるものを押してください</legend>
-<p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。</p><label class="choice"><input type="checkbox" name="who" value="私は、障害のある本人です。"><span>私は、障害のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、病気のある本人です。"><span>私は、病気のある本人です。</span></label></fieldset>
+<p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。家族、ヘルパー、事業所の職員などは、「支援者」をえらんでください。</p><label class="choice"><input type="checkbox" name="who" value="私は、障害のある本人です。"><span>私は、障害のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、病気のある本人です。"><span>私は、病気のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、障害のある人の支援者です。"><span>私は、障害のある人の支援者です。</span></label></fieldset>
 
 <div class="more" id="more-other" hidden>
 <div class="field"><label for="place-other">計画の、どこについてですか</label>
@@ -99,6 +99,7 @@
 <p>人の名前や病院の名前が、文章に入っていないかだけ、見てください。意見の中身は、あとで役所のページに載ることがあります。</p>
 <p><b>フォームに書くもの:</b> 氏名（団体は、名称と代表者の氏名）、住所、意見など。</p>
 
+<p class="warn">出す前に、「コピーだけする」を押して、メモアプリなどに貼り付けて、残しておいてください。役所のフォームは、前の画面にもどると、書いたことが消えることがあります。</p>
 <div class="row"><a class="button first" data-send="form" href="https://www.city.kobe.lg.jp/a97737/syogaiplan.html" target="_blank" rel="noopener">コピーして、役所のフォームを開く（新しいタブ）</a><a class="button" data-send="mail" data-to="mailto:syogai_chosei@city.kobe.lg.jp" data-subject="意見募集（プラン）" data-fill="住所、氏名" href="mailto:syogai_chosei@city.kobe.lg.jp">メールを開く（下書き入り）</a><button type="button" id="copy-text">コピーだけする</button></div>
 <div id="pieces" hidden><p>1つずつ出すときは、こちらでコピーします。</p><div class="row"></div></div>
 <p class="status" id="copy-status" role="status"></p>
@@ -124,7 +125,7 @@
 <ul class="ways" role="list"><li><b>フォーム</b><a href="https://www.city.kobe.lg.jp/a97737/syogaiplan.html">神戸市の意見送信フォームを開く</a><br>書くもの: 氏名（団体は、名称と代表者の氏名）、住所、意見など。</li><li><b>メール</b><a href="mailto:syogai_chosei@city.kobe.lg.jp">syogai_chosei@city.kobe.lg.jp。件名は「意見募集（プラン）」にします（意見募集のページには「意見募集」、記者発表の資料には「意見募集（プラン）」と書いてあります）。意見はメールの本文に書き、ファイルは添付しません。</a></li><li><b>郵便</b>〒650-8570 神戸市 福祉局 障害福祉課 意見募集宛（プラン）（住所は書かなくても届きます）</li><li><b>持参</b>市役所1号館5階 福祉局 障害福祉課（8時45分から12時と、13時から17時30分まで。土日祝と、12月29日から1月3日は除く）</li></ul>
 <h2>書いて出すのが難しいとき</h2>
 <p>電話など、口で話して出すことはできません。記者発表の資料（12月8日）には、ファックス（078-322-6044、神戸市障害福祉課 意見募集宛（プラン））でも出せると書いてあります。意見募集のページには、ファックスは書かれていません。</p>
-<p>別の方法を、役所に頼めます。障害のある人から申し出があったとき、役所は、負担が重すぎない範囲で、必要な配慮をしなければならないと決まっています（<a href="https://www8.cao.go.jp/shougai/suishin/txt/law_h25-65.txt">障害者差別解消法 第7条2項</a>）。このまま読むか、メールやファックスで送ってください。</p>
+<p>別の方法を、役所に頼めます。障害のある人から申し出があったとき、役所は、負担が重すぎない範囲で、必要な配慮をしなければならないと決まっています（<a href="https://laws.e-gov.go.jp/law/425AC0000000065#Mp-Ch_3-At_7-Pr_2">障害者差別解消法 第7条2項</a>）。このまま読むか、メールやファックスで送ってください。</p>
 <p class="note">「障害があって、書いて出すのが難しいです。音声で送る、代わりに書いてもらうなど、別の方法で意見を出せませんか。」</p>
 <p>神戸市 福祉局 障害福祉課（市役所1号館5階。電話番号は、公式ページに書かれていません）</p>
 <p class="small">頼んでも断られて困ったときは、国の<a href="https://www8.cao.go.jp/shougai/suishin/sabekai_tsunagu.html">つなぐ窓口</a>に相談できます。年末年始は休みです。</p></div>
@@ -143,9 +144,9 @@
 <p><a href="https://forms.gle/DjpTBFoLuM3Eh8pt7">まちがいを知らせる（フォーム）</a> <a href="https://github.com/zerokaime/pabukome">GitHub</a></p>
 </div></footer>
 <script type="application/json" id="case-data">{"id":"kobe-shogai-plan","name":"神戸市障がい者プラン（案）","page":"https://www.city.kobe.lg.jp/a97737/planiken.html","docs":[{"text":"プラン（案）（PDF）","url":"https://www.city.kobe.lg.jp/documents/87517/hp_syogaiplan.pdf"}],"counter":"https://pabukome-count.zerokaime.workers.dev","home":"https://zerokaime.github.io","topics":[]}</script>
-<script src="../common.js?v=c39d984b" defer></script>
-<script src="../text.js?v=c39d984b" defer></script>
-<script src="../prompt.js?v=c39d984b" defer></script>
-<script src="../draft.js?v=c39d984b" defer></script>
+<script src="../common.js?v=47f12bf5" defer></script>
+<script src="../text.js?v=47f12bf5" defer></script>
+<script src="../prompt.js?v=47f12bf5" defer></script>
+<script src="../draft.js?v=47f12bf5" defer></script>
 </body>
 </html>

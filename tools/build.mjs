@@ -86,7 +86,7 @@ for (const c of cases) {
   for (const u of [c.page, ...(c.docs ?? []).map((d) => d.url), ...(c.ways ?? []).map((w) => w.url).filter(Boolean)]) if (!/^(https:\/\/|mailto:)/.test(u ?? '')) bad(`アドレスが https でない: ${u}`);
   const ids = (c.summary?.topics ?? []).map((t) => t.id);
   if (new Set(ids).size !== ids.length || ids.includes('other')) bad('topics の id が重なっている');
-  if (ids.length > 11) bad('topics は11まで（読む量をふやさない）');
+  if (ids.length > 13) bad('topics は13まで（分野の数）');
   for (const t of topicsOf(c)) {
     for (const k of ['area', 'title', 'point', 'facts', 'stances', 'exps']) if (!t[k]?.length) bad(`${t.id} に「${k}」がない`);
     if (t.facts?.length > 3) bad(`${t.id} の facts は3つまで`);
@@ -184,7 +184,8 @@ const card = (c) => html`<li class="case" data-level="${c.level}" data-pref="${c
 <div class="what"><h3><a href="cases/${c.id}.html"><span>${placeOf(c)}</span> ${c.short}</a></h3>
 <p>${c.when ?? `${c.field}${c.summary ? '　押すだけで書けます' : '　要約はまだです'}`}</p></div>
 </li>`;
-const FUKUCHIYAMA = 'https://www.city.fukuchiyama.lg.jp/uploaded/life/62985_104782_misc.docx';
+// 市の結果のページ。発表そのものはWordファイルで、スマホで押すと保存になり、開けないことがある（12月20日、運営者が気づいた）。だから、ファイルではなく、ファイルがのっているページにリンクする
+const FUKUCHIYAMA = 'https://www.city.fukuchiyama.lg.jp/soshiki/14/62985.html';
 const openNow = cases.filter((c) => c.end && c.end >= today);
 const later = cases.filter((c) => !c.end);
 const done = cases.filter((c) => c.end && c.end < today);
@@ -203,10 +204,10 @@ function indexPage() {
     scripts: ['list.js'],
     body: html`<div class="hero">
 <h1>1つの質問で、まちの計画の数字が直りました。</h1>
-<p>京都府福知山市の、前回の障害福祉計画の話です。「手話通訳などの派遣の見込みが、減っていくのはなぜですか」という意見が出て、市は、減らない数に直しました（${link(FUKUCHIYAMA, '市の発表')}の1-6）。直らない意見も多いです。それでも、調べた5つの市は、どこも答えを返しています。</p>
+<p>京都府福知山市の、前回の障害福祉計画の話です。「手話通訳などの派遣の見込みが、減っていくのはなぜですか」という意見が出て、市は、減らない数に直しました（${link(FUKUCHIYAMA, '市の発表のページ')}にあるWordファイルの1-6）。直らない意見も多いです。それでも、調べた5つの市は、どこも答えを返しています。</p>
 <p>いま、多くのまちが、2027年4月から3年間の計画を作っています。次の機会は、3年後です。</p>
 <p><a class="button first" href="#now-h">まちをえらんで書く</a></p>
-<p>思うことを押すと、意見の形になります。文字を打たなくても書けます。このサイトは、障害のある本人が、いちばん少ない手間で意見を出せるように作っています。</p>
+<p>思うことを押すと、意見の形になります。文字を打たなくても書けます。このサイトは、障害のある本人が、いちばん少ない手間で意見を出せるように作っています。家族、ヘルパー、事業所の人など、支える人も使えます。</p>
 <p>ログインはありません。書いたことは、あなたの端末の中だけに残ります。</p>
 </div>
 <h2 id="now-h" tabindex="-1">いま出せる意見</h2>
@@ -240,10 +241,13 @@ ${othersLink()}
 
 // ---- 案件のページ ----
 // 「当てはまるもの」の最初にならべる文
-const WHO = ['私は、障害のある本人です。', '私は、病気のある本人です。'];
+// 「支援者」は、家族、ヘルパー、事業所の職員などを1つにまとめる（12月20日、運営者が決めた）
+const SUPPORTER = '私は、障害のある人の支援者です。';
+const WHO = ['私は、障害のある本人です。', '私は、病気のある本人です。', SUPPORTER];
 const WHO_TOWN = ['このまちに住んでいます。', 'このまちで働いています。', 'このまちの学校に通っています。', '子育てをしています。'];
 const whoOf = (c) => (c.field === '障害福祉' ? WHO : [...WHO, ...WHO_TOWN]);
-const LAW = 'https://www8.cao.go.jp/shougai/suishin/txt/law_h25-65.txt';
+// 国の法令のページ（e-Gov法令検索）の第7条2項。前は内閣府の文字だけのファイルで、スマホで文字化けすることがあった
+const LAW = 'https://laws.e-gov.go.jp/law/425AC0000000065#Mp-Ch_3-At_7-Pr_2';
 const TSUNAGU = 'https://www8.cao.go.jp/shougai/suishin/sabekai_tsunagu.html';
 // さがしても見つからなかった、という文は、さがした範囲（35〜75ページ）も見せる
 const pageOf = (f) => {
@@ -295,7 +299,7 @@ const summaryPart = (c) => {
 <div class="note"><p>要約はまだです。要約がなくても、下で下書きを作れます。計画の中身は、${link(c.docs[0].url, c.docs[0].text)}で読めます。</p>${ok.length > 0 && html`
 <p>運営者が公式ページと確かめた所: ${markText(ok)}。</p>`}</div>`;
   return html`<h2>書くための要約</h2>
-<div class="note"><p>AIの要約です。${c.field === '障害福祉' && '障害のある本人が意見を書きやすいように、まとめています。'}原文はこちら: ${link(s.source.url, c.docs.find((d) => d.url === s.source.url)?.text ?? s.source.text)}</p>
+<div class="note"><p>AIの要約です。${c.field === '障害福祉' && '障害のある本人の暮らしの目で、まとめています。'}原文はこちら: ${link(s.source.url, c.docs.find((d) => d.url === s.source.url)?.text ?? s.source.text)}</p>
 ${ok.length > 0 && html`${markList(ok)}
 `}<p>${ok.length ? 'ほかの所は、運営者はまだ見ていません。' : '運営者は、まだ原文と見くらべていません。'}大事な数字は、出す前に原文で確かめてください。</p></div>
 <h3>何が書いてあるか</h3>${facts(s.source, s.what)}
@@ -348,7 +352,7 @@ const formPart = (c) => html`<noscript><p class="warn">下書き作りは、ブ�
 <h2 id="topics" tabindex="-1">${c.summary ? '意見を書けるところ' : '下書きを作る'}</h2>
 <form id="draft-form" autocomplete="off">
 <fieldset class="js" hidden><legend>あなたのことで、当てはまるものを押してください</legend>
-<p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。</p>${whoOf(c).map((x) => choice('checkbox', 'who', x))}</fieldset>
+<p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。家族、ヘルパー、事業所の職員などは、「支援者」をえらんでください。</p>${whoOf(c).map((x) => choice('checkbox', 'who', x))}</fieldset>
 ${c.summary && html`<p>暮らしに近いものを開いてください。<span class="js" hidden>思うことを押すと、下書きに入ります。いくつでもえらべます。</span></p>
 ${topicsOf(c).map((t) => html`<details class="topic" id="t-${t.id}"><summary><h3 class="topic-h"><span class="area">${t.area}</span> <span class="ttl">${t.title}</span> <span class="chosen" hidden>えらんでいます</span></h3></summary>
 <div class="in">${topicMark(c, t.id)}${t.gloss && html`<p>${linkPages(c.summary.source, { t: t.gloss })}</p>`}
@@ -380,6 +384,7 @@ ${!c.summary && html`<p id="from-ai" class="note" tabindex="-1" hidden>AIがさ�
 <p>人の名前や病院の名前が、文章に入っていないかだけ、見てください。意見の中身は、あとで役所のページに載ることがあります。</p>
 <p><b>${formNeed(c) ? 'フォームに書くもの' : 'いっしょに書くもの'}:</b> ${formNeed(c) ?? c.need}</p>
 ${c.ways.filter((w) => w.note).map((w) => html`<p class="note"><b>${w.kind}で出すとき:</b> ${w.note}</p>`)}
+${c.ways.some((w) => w.kind === 'フォーム') && html`<p class="warn">出す前に、「コピーだけする」を押して、メモアプリなどに貼り付けて、残しておいてください。役所のフォームは、前の画面にもどると、書いたことが消えることがあります。</p>`}
 <div class="row">${sendButtons(c)}<button type="button" id="copy-text">コピーだけする</button></div>
 <div id="pieces" hidden><p>1つずつ出すときは、こちらでコピーします。</p><div class="row"></div></div>
 <p class="status" id="copy-status" role="status"></p>
@@ -395,7 +400,7 @@ const sendButtons = (c) => {
   const ways = c.ways.filter((w) => w.kind === 'フォーム' || /^mailto:/.test(w.url ?? ''));
   if (!ways.length) return html`<a class="button first" data-send="page" href="${c.page}" target="_blank" rel="noopener">コピーして、公式ページを開く（新しいタブ）</a>`;
   return ways.map((w, i) => (w.kind === 'フォーム'
-    ? html`<a class="button${!i && ' first'}" data-send="form"${w.split && new Html(' data-split')} href="${w.url}" target="_blank" rel="noopener">コピーして、役所のフォームを開く（新しいタブ）</a>`
+    ? html`<a class="button${!i && ' first'}" data-send="form"${w.split && new Html(' data-split')} href="${w.url}" target="_blank" rel="noopener">${w.url === c.page ? 'コピーして、公式ページを開く（新しいタブ）' : 'コピーして、役所のフォームを開く（新しいタブ）'}</a>`
     : html`<a class="button${!i && ' first'}" data-send="mail" data-to="${w.url}" data-subject="${w.subject ?? `${c.name}への意見`}" data-fill="${w.fill}" href="${w.url}">メールを開く（下書き入り）</a>`));
 };
 
@@ -475,22 +480,17 @@ ${others.length > 0 && html`<p>${link('others.html', 'ほかのまちの募集')
 <p>見つからないときは、電話やメールで聞いてください。このまま読めば伝わります。</p>
 <p class="note" id="call">「計画の案の意見募集は、いつからいつまでですか。資料は、どこで見られますか。」</p>
 <h2>3. あなたが使っているAIに手伝ってもらう</h2>
-<p>ChatGPT、Gemini、Claude など、あなたが使っているAIに渡す文章を用意しました。渡すと、AIが計画を短くまとめ、質問を1つずつして、最後に下書きを書きます。質問には、話し言葉で答えれば大丈夫です。</p>
+<p>ChatGPT、Gemini、Claude など、あなたが使っているAIに渡す文章を用意しました。コピーして、いつものようにAIに貼り付けてください。AIが計画をさがして短くまとめ、質問を1つずつして、最後に下書きを書きます。質問には、話し言葉で答えれば大丈夫です。計画の案のPDFがあれば、いっしょに送ると、より確かです。</p>
 <p>このページでできるのは、文章を渡す所までです。そのあとは、AIの画面で進みます。</p>
-<h3>AIを開く前に</h3>
+<h3>気をつけること</h3>
 <ul>
-<li><b>計画の案のPDFも、AIに送ります。</b>先に、端末に保存しておいてください。アドレスだけでは、読めないAIがあります。PDFは、AIの入力する所のそばの「＋」から送れます。</li>
-<li><b>AIが書いた下書きは、出す前に確かめます。</b>AIは、まちがえることがあります。数字とページ番号が、計画の案に本当にあるか。あなたが言っていないことが、足されていないか。締め切りと出し方は、役所のページで見てください。AIに「ほかには？」と聞くと、確かめたほうがよい所を教えてくれます。</li>
+<li><b>AIが書いた下書きは、出す前に確かめます。</b>AIは、まちがえることがあります。AIが見つけた資料が、役所のページの計画の案と同じか。数字とページ番号が、計画の案に本当にあるか。あなたが言っていないことが、足されていないか。締め切りと出し方は、役所のページで見てください。AIに「ほかには？」と聞くと、確かめたほうがよい所を教えてくれます。</li>
 </ul>
 <p class="warn">渡した文章と答えは、あなたが使うAIの会社に送られます。名前と住所は、書かないでください。病院や施設の名前は、書くと、あなたのことだとわかりやすくなります。</p>
 <h3>AIに渡す</h3>
 <div class="js" hidden>
-<div class="field"><label for="url">資料のアドレス（わかれば）</label><input type="text" inputmode="url" id="url" placeholder="https://" autocomplete="off"></div>
-<ol class="steps">
-<li>AIに渡す文章をコピーします。<br><button type="button" class="first" id="copy-prompt">AIに渡す文章をコピー</button><span class="status" id="prompt-status" role="status"></span>
-<details class="topic"><summary><span class="ttl">AIに渡す文章を見る</span></summary><div class="in"><label for="prompt">AIに渡す文章</label><textarea id="prompt" rows="20" readonly></textarea></div></details></li>
-<li>あなたが使っているAIを開きます。無料のままで使えます。開いたら、入力する所を長押しして「貼り付け（ペースト）」をえらび、PDFをつけて送ります。<br><span class="row">${AIS()}</span></li>
-</ol>
+<p><button type="button" class="first" id="copy-prompt">AIに渡す文章をコピー</button><span class="status" id="prompt-status" role="status"></span></p>
+<details class="topic"><summary><span class="ttl">AIに渡す文章を見る</span></summary><div class="in"><label for="prompt">AIに渡す文章</label><textarea id="prompt" rows="20" readonly></textarea></div></details>
 </div>`,
   });
 }
@@ -519,10 +519,10 @@ function kakikataPage() {
 <h2>計画が直った意見</h2>
 <p>長いものは、短くまとめています。</p>
 ${pair('富士市の発表 No.24', FUJI, '計画に「福祉避難所」という言葉が出てこない。アンケートでは、避難所で過ごすのが難しいという人がいちばん多い。身近な所に福祉避難所を増やすことと、ひとりひとりの避難の計画を作ることを、書いてほしい。', '福祉避難所のことと、避難の計画を作る取り組みを、計画に書き足すことになりました。')}
-${pair('福知山市の発表 1-6', FUKUCHIYAMA, '77ページの表。手話通訳などの派遣の見込みが、減っていくのはなぜですか。', '市が見込みを見直して、3年間とも年249件に直しました。質問の形でも、数字が動きました。')}
+${pair('福知山市の発表のページ（Wordファイルの1-6）', FUKUCHIYAMA, '77ページの表。手話通訳などの派遣の見込みが、減っていくのはなぜですか。', '市が見込みを見直して、3年間とも年249件に直しました。質問の形でも、数字が動きました。')}
 ${pair('富士市の発表 No.5', FUJI, '38ページの、差別をなくす法律の講演会。福祉の事業所だけでなく、企業にも向けてほしい。', '講演会の相手として、企業も書かれることになりました。')}
 ${pair('船橋市の発表 ④', FUNABASHI, '気づかれにくい発達障害のことも、計画に書いてほしい。', 'いまも、これからも対応していくことが、書き足されました。')}
-<p>計画は直らなくても、市のやり方が変わることがあります。福知山市では、目に障害のある人が、この意見募集を課の新着情報にも載せてほしいと書きました。市は、これからは載せるように気をつける、と答えています（${link(FUKUCHIYAMA, '市の発表')}の3-1）。</p>
+<p>計画は直らなくても、市のやり方が変わることがあります。福知山市では、目に障害のある人が、この意見募集を課の新着情報にも載せてほしいと書きました。市は、これからは載せるように気をつける、と答えています（${link(FUKUCHIYAMA, '市の発表のページ')}にあるWordファイルの3-1）。</p>
 <h2>書き方のこつ</h2>
 <p>要約のあるまちのページで「思うこと」を押すと、下の1と2は、はじめから下書きに入ります。「当てはまるもの」を押すと、5も入ります。</p>
 <ol class="steps">
@@ -544,7 +544,7 @@ function aboutPage() {
     scripts: ['about.js'],
     body: html`<h1>このサイトについて</h1>
 <p>障害のある本人が、いちばん少ない手間で、役所の計画に意見を出せるようにするための道具です。</p>
-<p>意見を言いたくても、ひとりだと面倒で、出しても変わらない気がして、出せないことがあります。その手間を小さくします。家族や支援する人も使えますが、要約も質問も、本人が書きやすいように作っています。</p>
+<p>意見を言いたくても、ひとりだと面倒で、出しても変わらない気がして、出せないことがあります。その手間を小さくします。家族、ヘルパー、事業所の人など、支える人も使えます。要約と質問は、本人の暮らしの目で作っています。支える人は、そばで見てきたことを、自分の言葉で書いてください。</p>
 <p>個人が作っています。役所のサイトではありません。</p>
 <h2>あなたの情報</h2>
 ${ul([
@@ -555,7 +555,7 @@ ${ul([
       COUNTER && `「下書きを見る」を押すと、「下書きが1回作られた」という合図と、どの案件のページかだけが、回数を数える場所（${site.counterBy || 'このサイトとは別のコンピューター'}）に送られます。同じ端末の同じ案件は、1回だけです。そのとき、回数を数える場所には、あなたのIPアドレスが見えます。このサイトのプログラムは、IPアドレスを残しません。`,
       '「まちがないとき」のページなどで、あなたがAIに貼り付けた文章は、あなたが使うAIの会社に送られます。',
       html`このサイトは GitHub Pages という場所に置いています。GitHub は、見に来た人のIPアドレスを記録します（${link('https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages', 'GitHubの説明')}）。`,
-      '家族やヘルパーと同じ端末を使っているときは、書いたことを見られることがあります。下のボタンで消せます。',
+      'ほかの人と同じ端末を使っているときは、書いたことを見られることがあります。下のボタンで消せます。',
     ].filter(Boolean))}
 <button type="button" id="erase-all" hidden>この端末に残した下書きを、ぜんぶ消す</button>
 <div id="erase-ask" class="warn" hidden><p>ぜんぶの案件の下書きと、えらんだまちを消します。元にもどせません。</p><div class="row"><button type="button" id="erase-no">消さない</button><button type="button" id="erase-yes">消す</button></div></div>
