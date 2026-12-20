@@ -723,6 +723,7 @@
   },
   "checked": [
     { "on": "2026-12-20", "end": "2026-12-28" },
-    { "on": "2026-12-20", "mail": ["hofuku.shohuku1★pref.hokkaido.lg.jp"] }
+    { "on": "2026-12-20", "mail": ["hofuku.shohuku1★pref.hokkaido.lg.jp"] },
+    { "on": "2026-12-20", "topic": "hataraku", "fp": "6647b89406d1" }
   ]
 }
