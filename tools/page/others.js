@@ -1,5 +1,5 @@
-// ほかの町の募集: 締め切りが過ぎた行を、見る人の端末の日付でかくす。都道府県でしぼる。
-// 一覧のページから「この県のほかの町」で来たときは、その県をえらんだ形で開く（others.html?pref=千葉県）
+// ほかのまちの募集: 締め切りが過ぎた行を、見る人の端末の日付でかくす。都道府県でしぼる。
+// 一覧のページから「この県のほかのまち」で来たときは、その県をえらんだ形で開く（others.html?pref=千葉県）
 (() => {
   const $ = (id) => document.getElementById(id);
   const rows = [...document.querySelectorAll('table.others tbody tr')];

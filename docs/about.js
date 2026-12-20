@@ -1,4 +1,4 @@
-// この端末に残した下書きと、えらんだ町を、ぜんぶ消す
+// この端末に残した下書きと、えらんだまちを、ぜんぶ消す
 (() => {
   const $ = (id) => document.getElementById(id);
   $('erase-all').hidden = false;

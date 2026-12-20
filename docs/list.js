@@ -1,4 +1,4 @@
-// 一覧: 町と分野でしぼる。残りの日数と「受付が終わったか」は、見ている時の日付で決める。
+// 一覧: まちと分野でしぼる。残りの日数と「受付が終わったか」は、見ている時の日付で決める。
 (() => {
   const { store } = PC;
   const $ = (id) => document.getElementById(id);
@@ -14,7 +14,7 @@
   }
 
   const pref = $('pref'), city = $('city'), field = $('field');
-  // ほかの町の募集（要約なし）の数は、見ている時の日付で数え直す
+  // ほかのまちの募集（要約なし）の数は、見ている時の日付で数え直す
   const others = (document.querySelector('[data-others]')?.dataset.others ?? '').split(',').filter(Boolean)
     .map((x) => x.split('|')).filter(([, end]) => PC.daysTo(end) >= 0);
   for (const el of document.querySelectorAll('.others-n')) el.textContent = others.length;

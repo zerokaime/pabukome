@@ -1,10 +1,10 @@
-// 「ほかの町の募集」（要約のない、市区町村の意見募集）の一覧を作る。AIは使わない。
+// 「ほかのまちの募集」（要約のない、市区町村の意見募集）の一覧を作る。AIは使わない。
 // 使い方: node tools/others.mjs <候補のファイル>
 // 候補のファイルは、AI（運営者が使う Gemini や ChatGPT）が全国をさがした表から作る。
 //   1件は { "pref": "千葉県", "city": "流山市", "ends": ["2026-12-21"], "urls": ["https://..."], "plan": "表に書かれていた計画の名前" }
-// 町の公式ページを1回ずつ取ってきて、町の名前、「障害」の言葉、締め切りの日（月日）が、同じページにあるものだけを、data/others.json に書く。
-// AIの表は、ほかの町のページを出典にしていることがある（12月20日の試しで、米沢市の行に芦屋市のページ）。だから、表をそのまま載せない。
-// 入れないもの: 都道府県、もう一覧にある町、hidden の案件の町、締め切りが過ぎたもの、公式ページで確かめられないもの。
+// まちの公式ページを1回ずつ取ってきて、まちの名前、「障害」の言葉、締め切りの日（月日）が、同じページにあるものだけを、data/others.json に書く。
+// AIの表は、ほかのまちのページを出典にしていることがある（12月20日の試しで、米沢市の行に芦屋市のページ）。だから、表をそのまま載せない。
+// 入れないもの: 都道府県、もう一覧にあるまち、hidden の案件のまち、締め切りが過ぎたもの、公式ページで確かめられないもの。
 // 締め切りが過ぎた行は、ページで、見る人の端末の日付でかくれる（others.js）。作り直さなくても、まちがった案内にはならない。
 import { readFileSync, writeFileSync } from 'node:fs';
 import { at, loadCases, squash, todayJst } from './lib.mjs';
@@ -15,19 +15,19 @@ if (!file) { console.error('使い方: node tools/others.mjs <候補のファイ
 const cands = JSON.parse(readFileSync(file, 'utf8'));
 const today = todayJst();
 
-// 町の名前の「市」「町」「村」「区」をのけた形で、くらべる（表によって「河内長野」「河内長野市」と書き方がちがう）
+// まちの名前の「市」「町」「村」「区」をのけた形で、くらべる（表によって「河内長野」「河内長野市」と書き方がちがう）
 const base = (c) => { const s = String(c).replace(/[（(].*/, ''); return s.replace(/(市|町|村|区)$/, '') || s; };
 const key = (pref, city) => `${pref}|${base(city)}`;
-// もう一覧にある町と、運営者が一覧から外した（hidden）町は、ここにも出さない
+// もう一覧にあるまちと、運営者が一覧から外した（hidden）まちは、ここにも出さない
 const skip = new Set(loadCases().filter((c) => c.city).map((c) => key(c.pref, c.city)));
-// 町の公式ページでないもの（行政情報の会社、国、SNS など）は、確かめに使わない
+// まちの公式ページでないもの（行政情報の会社、国、SNS など）は、確かめに使わない
 const NOT_TOWN = /bjamp|mekata|mhlw\.go|cao\.go|e-gov|note\.com|prtimes|wikipedia|youtube|x\.com|twitter|facebook|instagram|line\.me/;
 const KEYWORD = /障害|障がい|障碍/;
 const dayIn = (text, iso) => {
   const [, m, d] = iso.split('-').map(Number);
   return new RegExp(`(?<!\\d)(${m}月${d}日|${m}/${d}(?!\\d))`).test(text);
 };
-// ページの題から、計画の名前を取る。「…について - 宮城県大郷町」のような、町のサイトの名前をのける
+// ページの題から、計画の名前を取る。「…について - 宮城県大郷町」のような、まちのサイトの名前をのける
 const planOf = (raw, fallback) => {
   const parts = (raw ?? []).filter(Boolean).flatMap((r) => decode(r).replace(/\s+/g, ' ').split(/\s[-|｜]\s|[｜／]|\s\/\s/)).map((x) => x.trim()).filter(Boolean);
   // 障害の言葉の入った題か見出しを使う。「計画・取り組み」のような一覧のページなら、表に書かれていた名前を使う。どちらもなければ、名前を作らない
@@ -60,7 +60,7 @@ for (const c of cands) {
   if (!c.city || skip.has(key(c.pref, c.city))) { left.都道府県か一覧にある++; continue; }
   const ends = (c.ends ?? []).filter((e) => /^\d{4}-\d\d-\d\d$/.test(e));
   if (ends.length && ends.every((e) => e < today)) { left.締め切りが過ぎた++; continue; }
-  // 町のドメインらしいもの（lg.jp、city.、town.、vill.）を先に見る
+  // まちのドメインらしいもの（lg.jp、city.、town.、vill.）を先に見る
   const urls = (c.urls ?? []).filter((u) => /^https?:\/\//.test(u) && !NOT_TOWN.test(u))
     .sort((a, b) => Number(!/lg\.jp|\/\/(www\.)?(city|town|vill)\./.test(a)) - Number(!/lg\.jp|\/\/(www\.)?(city|town|vill)\./.test(b)));
   if (!urls.length) { left.公式ページがない++; missed.push(`${c.pref} ${c.city}: 公式ページがない`); continue; }
@@ -75,7 +75,7 @@ for (const c of cands) {
       hit = { pref: c.pref, city: c.city, end: found.at(-1), url: u, plan: planOf(p.title, c.plan) };
       break;
     }
-    why.push(`${p.text.includes(base(c.city)) ? '' : '町の名前がない '}${KEYWORD.test(p.text) ? '' : '障害の言葉がない '}${found.length ? '' : '締め切りの日がない'}`.trim());
+    why.push(`${p.text.includes(base(c.city)) ? '' : 'まちの名前がない '}${KEYWORD.test(p.text) ? '' : '障害の言葉がない '}${found.length ? '' : '締め切りの日がない'}`.trim());
   }
   if (hit) rows.push(hit);
   else { left.確かめられない++; missed.push(`${c.pref} ${c.city}: ${why.join(' / ')}`); }
