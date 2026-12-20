@@ -184,6 +184,10 @@ table { border-collapse: collapse; width: 100%; background: var(--paper); line-h
 th, td { border: 1px solid var(--line); padding: .5rem .7rem; text-align: left; }
 .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 th[scope="row"] { white-space: nowrap; }
+/* ほかの町の募集の表。せまい画面でも、締め切りの日は折らない */
+table.others td:first-child { white-space: nowrap; }
+table.others td, table.others th { padding: .45rem .5rem; vertical-align: top; }
+.others-link a { font-weight: bold; }
 @media (max-width: 24rem) { th, td { padding: .4rem .45rem; } }
 .scroll { overflow-x: auto; margin: 0 0 .6rem; }
 .pair { background: var(--paper); border: 1px solid var(--line); border-radius: .5rem; padding: 1rem 1.2rem; margin: 0 0 1rem; }

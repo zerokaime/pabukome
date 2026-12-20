@@ -11,6 +11,8 @@ const log = readJsonIf('data/check-log.json', { date: '', results: {} });
 const COUNTER = site.counterUrl && site.baseUrl ? new URL(site.counterUrl).origin : '';
 const HOME = site.baseUrl ? new URL(site.baseUrl).origin : '';
 const counts = readJsonIf('data/counts.json', { date: '', cases: {} });
+// ほかの町の募集（要約なし）。tools/others.mjs が、公式ページで締め切りの日を確かめて書く
+const othersData = readJsonIf('data/others.json', { made: '', rows: [] });
 const today = todayJst();
 const LEVELS = ['国', '都道府県', '市区町村'];
 const PREFS = '北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
@@ -187,6 +189,12 @@ const openNow = cases.filter((c) => c.end && c.end >= today);
 const later = cases.filter((c) => !c.end);
 const done = cases.filter((c) => c.end && c.end < today);
 const list = (id, items) => html`<ul class="cases" id="${id}" role="list">${items.map(card)}</ul>`;
+// ほかの町の募集。あとで一覧に足した町と、hidden の町は出さない。締め切りの近い順、同じ日は北から
+const townKey = (pref, city) => `${pref}|${String(city).replace(/[（(].*/, '').replace(/(市|町|村|区)$/, '')}`;
+const listed = new Set(loadCases().filter((c) => c.city).map((c) => townKey(c.pref, c.city)));
+const others = othersData.rows.filter((r) => !listed.has(townKey(r.pref, r.city)) && r.end >= today)
+  .sort((a, b) => a.end.localeCompare(b.end) || PREFS.indexOf(a.pref) - PREFS.indexOf(b.pref) || a.city.localeCompare(b.city, 'ja'));
+const othersLink = (cls = '') => others.length > 0 && html`<p class="others-link${cls}"><a href="others.html" data-others="${others.map((r) => `${r.pref}|${r.end}`).join(',')}">ここにない町の募集も、<span class="others-n">${others.length}</span>件あります（要約はありません）</a></p>`;
 // 分野が1つしかないときは、分野をえらぶ欄を出さない
 const FIELDS_USED = site.fields.filter((f) => cases.some((c) => c.field === f));
 
@@ -202,6 +210,7 @@ function indexPage() {
 <p>ログインはありません。書いたことは、あなたの端末の中だけに残ります。</p>
 </div>
 <h2 id="now-h" tabindex="-1">いま出せる意見</h2>
+${othersLink()}
 <form id="filters" class="filters" hidden>
 <div><label for="pref">都道府県・国</label><select id="pref"><option value="">全て</option><option>国</option>${PREFS.map((p) => html`<option>${p}</option>`)}</select></div>
 <div><label for="city">市区町村</label><select id="city" disabled><option value="">ぜんぶ</option></select></div>
@@ -218,11 +227,13 @@ ${LEVELS.toReversed().map((l) => html`<section aria-labelledby="h-${l}"><h3 id="
 <ul class="cases" id="level-${l}" role="list"></ul>
 <p class="note" id="empty-${l}" hidden>${l === '国'
     ? html`いま載せている国の案件は、ありません。国の意見募集は ${link('https://public-comment.e-gov.go.jp/pcm/list', 'e-Gov')} にあります。`
-    : html`まだ載せていません。${link('machi.html', '載っていない町で意見を出す方法')}があります。`}</p></section>`)}
+    : html`まだ載せていません。${link('machi.html', '載っていない町で意見を出す方法')}があります。`}</p>${l === '市区町村' && others.length > 0 && html`
+<p id="others-pref" hidden><a href="others.html">この県のほかの町の募集が、<span id="others-pref-n"></span>件あります（要約はありません）</a></p>`}</section>`)}
 </div>
 <div id="done-box"${!done.length && new Html(' hidden')}><h2>受付が終わった</h2>${list('done', done)}</div>
 <h2>町が見つからないとき</h2>
 <p>載っているのは、全国のぜんぶではありません。載っていない町でも、自分で案件をさがして、あなたが使うAIに手伝ってもらいながら書けます。</p>
+${othersLink()}
 <p><a class="button" href="machi.html">載っていない町で意見を出す</a></p>`,
   });
 }
@@ -450,6 +461,7 @@ function machiPage() {
 </form>
 <h2>1. さがす</h2>
 <p>町の公式ページの「意見募集」や「パブリックコメント」に載ります。</p>
+${others.length > 0 && html`<p>${link('others.html', 'ほかの町の募集')}に、全国の町の募集をならべています（要約はありません）。</p>`}
 <p class="js" hidden><a class="button" id="search" href="https://www.google.com/" target="_blank" rel="noopener">Googleでさがす（新しいタブ）</a></p>
 <h2>2. 役所に聞く</h2>
 <p>見つからないときは、電話やメールで聞いてください。このまま読めば伝わります。</p>
@@ -557,7 +569,8 @@ ${ul([
 <p>確かめた所と日付は、案件のページの「書くための要約」のいちばん上に出ます。出ていない所は、運営者が見ていない所です。要約のぜんぶを確かめたわけではないので、出す前に、原文も見てください。締め切りや出し方を直したときと、要約を作り直したときは、その所の印を外します。</p>
 <h2>載せている案件</h2>
 <p>AIが週に1回さがして、見つけた案件です。全国のぜんぶではなく、見落としもあります。障害福祉の計画を主として、締め切りの近い順に載せています。</p>
-<p>週に1回、締め切りと出し方を、公式ページと照らし合わせます。最後に確かめた日は、${log.date ? jaDate(log.date) : 'まだありません'}です。</p>
+${others.length > 0 && html`<p>このほかに、${link('others.html', 'ほかの町の募集')}のページに、要約のない町の募集をならべています。運営者がAI（GeminiとChatGPT）で全国をさがして見つけた募集のうち、このサイトのプログラムが、町の公式ページで締め切りの日を確かめたものです（${jaDate(othersData.made)}）。</p>
+`}<p>週に1回、締め切りと出し方を、公式ページと照らし合わせます。最後に確かめた日は、${log.date ? jaDate(log.date) : 'まだありません'}です。</p>
 <p>資料は、それぞれの役所のものです。このサイトには写さず、公式ページにリンクしています。</p>
 ${site.baseUrl && html`<h2>新しい案件を知る</h2>
 <p>新しい案件を載せたら、RSSで知らせます。RSSリーダー（お知らせを集めるアプリ）に、下のアドレスを入れてください。ブラウザで開くものでは、ありません。</p>
@@ -569,6 +582,32 @@ ${site.baseUrl && html`<h2>新しい案件を知る</h2>
 }
 
 // ---- 新しい案件のお知らせ（RSS） ----
+// ---- ほかの町の募集（要約なし） ----
+function othersPage() {
+  if (!others.length) return;
+  const prefs = PREFS.filter((p) => others.some((r) => r.pref === p));
+  page('others.html', {
+    title: 'ほかの町の募集',
+    description: '要約のない、全国の町の障害福祉の計画の意見募集。締め切りの近い順。',
+    scripts: ['others.js'],
+    body: html`<h1>ほかの町の募集</h1>
+<p>AI（GeminiとChatGPT）で全国をさがして見つけた募集のうち、このサイトのプログラムが、町の公式ページで締め切りの日を確かめたものです（${jaDate(othersData.made)}）。全国のぜんぶではありません。運営者は、1つずつは見ていません。</p>
+<p>要約と下書きはありません。書くときは「${link('machi.html', '町がないとき')}」のページで、あなたが使うAIに手伝ってもらえます。</p>
+<p class="warn">町の外に住む人は出せないことがあります。出す前に、公式ページで、締め切りと出し方を確かめてください。</p>
+<form id="o-filters" class="filters" hidden>
+<div><label for="o-pref">都道府県</label><select id="o-pref"><option value="">全て</option>${prefs.map((p) => html`<option>${p}</option>`)}</select></div>
+</form>
+<p id="o-count" role="status" class="small">${others.length}件。締め切りの近い順にならんでいます。</p>
+<table class="others">
+<thead><tr><th scope="col">締め切り</th><th scope="col">町と計画（町の公式ページ）</th></tr></thead>
+<tbody>
+${others.map((r) => html`<tr data-pref="${r.pref}" data-end="${r.end}"><td>${jaDate(r.end, false)}<br><span class="left small"></span></td><td><b>${r.pref} ${r.city}</b><br>${link(r.url, r.plan)}</td></tr>
+`)}</tbody>
+</table>
+<p id="o-none" class="note" hidden>いま、この都道府県で受付中のものは、ありません。</p>`,
+  });
+}
+
 function feed() {
   const items = [...cases].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 30);
   writeFileSync(at('docs/feed.xml'), html`${new Html('<?xml version="1.0" encoding="UTF-8"?>')}
@@ -582,7 +621,7 @@ ${items.map((c) => html`<item><title>${placeOf(c)} ${c.short}${c.end && `（${ja
 mkdirSync(at('docs/cases'), { recursive: true });
 for (const f of readdirSync(at('tools/page'))) copyFileSync(at(`tools/page/${f}`), at(`docs/${f}`));
 writeFileSync(at('docs/.nojekyll'), '');
-indexPage(); machiPage(); kakikataPage(); aboutPage();
+indexPage(); machiPage(); kakikataPage(); aboutPage(); othersPage();
 cases.forEach(casePage);
 if (site.baseUrl) feed();
 

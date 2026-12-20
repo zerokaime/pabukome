@@ -14,6 +14,11 @@
   }
 
   const pref = $('pref'), city = $('city'), field = $('field');
+  // ほかの町の募集（要約なし）の数は、見ている時の日付で数え直す
+  const others = (document.querySelector('[data-others]')?.dataset.others ?? '').split(',').filter(Boolean)
+    .map((x) => x.split('|')).filter(([, end]) => PC.daysTo(end) >= 0);
+  for (const el of document.querySelectorAll('.others-n')) el.textContent = others.length;
+  for (const el of document.querySelectorAll('.others-link')) el.hidden = !others.length;
   const drawCities = () => {
     const names = [...new Set(items.filter((el) => el.dataset.pref === pref.value && el.dataset.city).map((el) => el.dataset.city))];
     city.replaceChildren(new Option('ぜんぶ', ''), ...names.map((n) => new Option(n, n)), new Option('この中にない', '*'));
@@ -44,6 +49,13 @@
     $('pref-name').textContent = pref.value;
     $('city-name').textContent = city.value && city.value !== '*' ? city.value : `${pref.value}の市区町村`;
     $('count').textContent = `いま出せるもの ${n.open}件。これから始まるもの ${n.later}件。`;
+    const op = $('others-pref');
+    if (op) {
+      const m = inArea ? others.filter(([p]) => p === pref.value).length : 0;
+      op.hidden = !m;
+      $('others-pref-n').textContent = m;
+      op.querySelector('a').href = `others.html?pref=${encodeURIComponent(pref.value)}`;
+    }
     store.set('pabukome:area', { pref: pref.value, city: city.value, field: field.value });
   }
 
