@@ -351,7 +351,7 @@ const formPart = (c) => html`<noscript><p class="warn">下書き作りは、ブ�
 <p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。</p>${whoOf(c).map((x) => choice('checkbox', 'who', x))}</fieldset>
 ${c.summary && html`<p>暮らしに近いものを開いてください。<span class="js" hidden>思うことを押すと、下書きに入ります。いくつでもえらべます。</span></p>
 ${topicsOf(c).map((t) => html`<details class="topic" id="t-${t.id}"><summary><h3 class="topic-h"><span class="area">${t.area}</span> <span class="ttl">${t.title}</span> <span class="chosen" hidden>えらんでいます</span></h3></summary>
-<div class="in">${topicMark(c, t.id)}${t.gloss && html`<p>${t.gloss}</p>`}
+<div class="in">${topicMark(c, t.id)}${t.gloss && html`<p>${linkPages(c.summary.source, { t: t.gloss })}</p>`}
 <h4>書いてあること</h4>${facts(c.summary.source, t.facts)}
 ${t.you && html`<p class="you"><b>暮らしで言うと</b><br>${linkPages(c.summary.source, t.you)}${t.you.p && html` ${src(c.summary.source, t.you)}`}</p>`}
 <h4>どう思いますか</h4>
