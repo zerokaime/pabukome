@@ -44,15 +44,17 @@ const marksOf = (c) => {
       const t = topicsOf(c).find((x) => x.id === r.topic);
       // 追加の確認は、運営者の言葉（note）があれば、それをそのまま出す
       if (t && r.fp === topicPrint(c, r.topic, AREAS)) ok.push({ on: r.on, topic: r.topic, note: r.note, label: `「${t.area}」の${r.note ?? '要約の一部と、押すだけの下書き'}` });
-      else gone.push(`${r.on} の話題「${r.topic}」`);
+      else gone.push({ key: `topic:${r.topic}`, text: `${r.on} の話題「${r.topic}」` });
       continue;
     }
     for (const k of Object.keys(MARK).filter((x) => r[x] !== undefined)) {
-      if (k === 'end' ? r.end === c.end : same(r[k], k === 'mail' ? mailsOf(c) : formsOf(c))) ok.push({ on: r.on, label: MARK[k] });
-      else gone.push(`${r.on} の${MARK[k]}`);
+      if (k === 'end' ? r.end === c.end : same(r[k], k === 'mail' ? mailsOf(c) : formsOf(c))) ok.push({ on: r.on, key: k, label: MARK[k] });
+      else gone.push({ key: k, text: `${r.on} の${MARK[k]}` });
     }
   }
-  return { ok, gone };
+  // 同じ所を、あとで見直して記録し直したときは、古い記録が外れたことを知らせない
+  const again = new Set(ok.map((x) => (x.topic ? `topic:${x.topic}` : x.key)));
+  return { ok: ok.map(({ key, ...x }) => x), gone: gone.filter((g) => !again.has(g.key)).map((g) => g.text) };
 };
 // 12月20日 の形（年と曜日を入れない。かっこの中に入れるため）
 const md = (iso) => `${Number(iso.slice(5, 7))}月${Number(iso.slice(8, 10))}日`;

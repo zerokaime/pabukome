@@ -662,6 +662,7 @@
   },
   "checked": [
     { "on": "2026-12-20", "end": "2026-12-26", "mail": ["mailto:syoufukup@pref.miyagi.lg.jp"] },
-    { "on": "2026-12-20", "topic": "kinkyu", "fp": "93dfea44b452" }
+    { "on": "2026-12-20", "topic": "kinkyu", "fp": "93dfea44b452" },
+    { "on": "2026-12-20", "topic": "kinkyu", "fp": "e6835cdd7d9b" }
   ]
 }
