@@ -716,5 +716,9 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-20", "end": "2026-12-28" },
+    { "on": "2026-12-20", "mail": ["hofuku.shohuku1★pref.hokkaido.lg.jp"] }
+  ]
 }
