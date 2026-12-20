@@ -256,8 +256,9 @@ const pageText = (f) => (f.p < 1 ? 'の表紙' : `${pageOf(f)}ページ`);
 const isPdf = (s) => /\.pdf$/i.test(s.url);
 // 文の中の「（24ページ）」「（31、44ページ）」も、原文のそのページを開くリンクにする（12月20日。文の終わりのリンクだけだと、ぜんぶがそのページにあるように見えるため）。
 // 「〜」の範囲（さがした範囲や、表の続き）と、すぐ前が別の資料の名前のもの（「仙台市の計画の中間案（26ページ）」など）は、ちがうページを開かないように、文字のままにする
-const IN_PAGE = /（(\d+(?:[・、]\d+)*)ページ(?=[）、。])/g;
-const OTHER_DOC = /(案|概要|資料|版|PDF|ＰＤＦ)$/;
+// かっこのない「18ページの表では」「31ページと58ページ」も、同じようにリンクにする（12月20日。北海道の「働く」で、運営者が気づいた）
+const IN_PAGE = /(?<![\d,〜~～－-])(\d+(?:[・、]\d+)*)ページ(?![\d〜~～])/g;
+const OTHER_DOC = /(案|概要|資料|版|PDF|ＰＤＦ)[の（(]?$/;
 const inMatches = (f) => [...String(f.t ?? '').matchAll(IN_PAGE)].filter((m) => !OTHER_DOC.test(f.t.slice(0, m.index)));
 const inPages = (f) => [...new Set(inMatches(f).flatMap((m) => m[1].split(/[・、]/).map(Number)))].filter((n) => n !== f.p);
 // 原文のページを開くアドレス。原文が、いくつかのPDFに分かれているとき（北海道）は、parts に、どのページがどのPDFかを書く
@@ -272,7 +273,7 @@ const linkPages = (s, f) => {
   const out = [];
   let at0 = 0;
   for (const m of inMatches(f)) {
-    out.push(f.t.slice(at0, m.index), '（', m[1].split(/([・、])/).map((x) => (/^\d+$/.test(x) ? pageLink(s, Number(x), x) : x)), 'ページ');
+    out.push(f.t.slice(at0, m.index), m[1].split(/([・、])/).map((x) => (/^\d+$/.test(x) ? pageLink(s, Number(x), x) : x)), 'ページ');
     at0 = m.index + m[0].length;
   }
   out.push(f.t.slice(at0));
