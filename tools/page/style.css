@@ -63,6 +63,9 @@ a { color: var(--main); text-underline-offset: .2em; }
 .top { background: var(--paper); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2rem; padding-block: .5rem; }
 .top .name { font-weight: 700; color: var(--ink); text-decoration: none; padding: .45rem 0; }
+/* 名前の下の一言（トップだけ）。スマホでは名前の下に小さく1行、広い画面では名前の横 */
+.top .tagline { margin: 0; font-size: .75rem; color: var(--ink); }
+@media (max-width: 48rem) { .top .tagline { flex-basis: 100%; margin-top: -.45rem; padding-bottom: .2rem; } }
 .top ul { display: flex; flex-wrap: wrap; gap: 0 1rem; }
 .top li a { display: inline-block; padding: .45rem 0; font-size: 1rem; }
 .top [aria-current] { color: var(--ink); font-weight: 700; text-decoration-thickness: 3px; }

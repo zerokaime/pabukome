@@ -158,7 +158,8 @@ ${site.baseUrl ? html`<meta property="og:url" content="${site.baseUrl}${path ===
 <body>
 <a class="skip" href="#main">本文へ</a>
 <header class="top"><div class="wrap wide">
-<a class="name" href="${up}index.html">${site.name}</a>
+<a class="name" href="${up}index.html">${site.name}</a>${path === 'index.html' && html`
+<p class="tagline">障害福祉の計画と決まりに、意見を出すのを手伝うサイトです。</p>`}
 <nav aria-label="サイトの中"><ul role="list">${NAV.map(([href, text]) => html`<li><a href="${up}${href}"${href === path && new Html(' aria-current="page"')}>${text}</a></li>`)}</ul></nav>
 </div></header>
 <main id="main" class="wrap${path === 'index.html' && ' wide'}">
