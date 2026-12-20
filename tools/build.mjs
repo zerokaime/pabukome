@@ -260,7 +260,14 @@ const IN_PAGE = /（(\d+(?:[・、]\d+)*)ページ(?=[）、。])/g;
 const OTHER_DOC = /(案|概要|資料|版|PDF|ＰＤＦ)$/;
 const inMatches = (f) => [...String(f.t ?? '').matchAll(IN_PAGE)].filter((m) => !OTHER_DOC.test(f.t.slice(0, m.index)));
 const inPages = (f) => [...new Set(inMatches(f).flatMap((m) => m[1].split(/[・、]/).map(Number)))].filter((n) => n !== f.p);
-const pageLink = (s, n, text) => (isPdf(s) ? html`<a href="${s.url}#page=${n + s.offset}">${text}</a>` : text);
+// 原文のページを開くアドレス。原文が、いくつかのPDFに分かれているとき（北海道）は、parts に、どのページがどのPDFかを書く
+// （"parts": [{ "url", "from", "to", "offset" }]。そのPDFの何枚目か = ページ + offset）。分かれていない原文は、前と同じ
+const pageUrl = (s, n) => {
+  const part = (s.parts ?? []).find((x) => n >= x.from && n <= x.to);
+  if (part) return `${part.url}#page=${n + part.offset}`;
+  return !s.parts && isPdf(s) ? `${s.url}#page=${n + s.offset}` : '';
+};
+const pageLink = (s, n, text) => (pageUrl(s, n) ? html`<a href="${pageUrl(s, n)}">${text}</a>` : text);
 const linkPages = (s, f) => {
   const out = [];
   let at0 = 0;
@@ -274,8 +281,8 @@ const linkPages = (s, f) => {
 // 文の終わりのリンク。文の中に、ほかのページの話があるときは、そのページもならべる（「原文22ページ・24ページ」）
 const src = (s, f) => {
   const more = inPages(f).map((n) => html`・${pageLink(s, n, `${n}ページ`)}`);
-  return isPdf(s)
-    ? html`<span class="src"><a href="${s.url}#page=${f.p + s.offset}">原文${pageText(f)}</a>${more}</span>`
+  return f.p >= 1 && pageUrl(s, f.p) || isPdf(s) && !s.parts
+    ? html`<span class="src"><a href="${pageUrl(s, f.p) || `${s.url}#page=${f.p + s.offset}`}">原文${pageText(f)}</a>${more}</span>`
     : html`<span class="src">原文${pageText(f)}${more}</span>`;
 };
 const facts = (s, items) => ul(items.map((f) => html`${linkPages(s, f)} ${src(s, f)}`));
