@@ -290,7 +290,10 @@ const src = (s, f) => {
     ? html`<span class="src"><a href="${pageUrl(s, f.p) || `${s.url}#page=${f.p + s.offset}`}">原文${pageText(f)}</a>${more}</span>`
     : html`<span class="src">原文${pageText(f)}${more}</span>`;
 };
-const facts = (s, items) => ul(items.map((f) => html`${linkPages(s, f)} ${src(s, f)}`));
+// いくつかのページの話がまざる文は、初めに元のページ番号を出す（「63ページ: 課題として、…95ページには、…」。12月21日。岡山市の「家での介助」で、初めの話が何ページかわからない、と運営者が気づいた）。
+// 1つのページだけの文と、初めの文にもうページ番号があるものには、出さない。初めの文が、p のページだけの話でないときは、data のその文に "lead": false を書く
+const lead = (s, f) => f.p >= 1 && f.lead !== false && inPages(f).length > 0 && !/ページ/.test(f.t.split('。')[0]) && html`<b>${pageLink(s, f.p, `${f.p}ページ`)}:</b> `;
+const facts = (s, items) => ul(items.map((f) => html`${lead(s, f)}${linkPages(s, f)} ${src(s, f)}`));
 
 const summaryPart = (c) => {
   const s = c.summary;
@@ -357,7 +360,7 @@ ${c.summary && html`<p>暮らしに近いものを開いてください。<span 
 ${topicsOf(c).map((t) => html`<details class="topic" id="t-${t.id}"><summary><h3 class="topic-h"><span class="area">${t.area}</span> <span class="ttl">${t.title}</span> <span class="chosen" hidden>えらんでいます</span></h3></summary>
 <div class="in">${topicMark(c, t.id)}${t.gloss && html`<p>${linkPages(c.summary.source, { t: t.gloss })}</p>`}
 <h4>書いてあること</h4>${facts(c.summary.source, t.facts)}
-${t.you && html`<p class="you"><b>暮らしで言うと</b><br>${linkPages(c.summary.source, t.you)}${t.you.p && html` ${src(c.summary.source, t.you)}`}</p>`}
+${t.you && html`<p class="you"><b>暮らしで言うと</b><br>${lead(c.summary.source, t.you)}${linkPages(c.summary.source, t.you)}${t.you.p && html` ${src(c.summary.source, t.you)}`}</p>`}
 <h4>どう思いますか</h4>
 <ul class="say" role="list">${t.stances.map((x) => html`<li data-topic="${t.id}">${x.label}</li>`)}<li class="js" data-topic="${t.id}" data-own hidden>自分の言葉で書く</li></ul>
 ${morePart(t.id, t.exps)}</div></details>`)}
