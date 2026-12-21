@@ -13,6 +13,8 @@ const HOME = site.baseUrl ? new URL(site.baseUrl).origin : '';
 const counts = readJsonIf('data/counts.json', { date: '', cases: {} });
 // ほかのまちの募集（要約なし）。tools/others.mjs が、公式ページで締め切りの日を確かめて書く
 const othersData = readJsonIf('data/others.json', { made: '', rows: [] });
+// 「このサイト」の「最近の更新」。使う人に関係のあることだけを、手で書く。新しい順に5つまで出す
+const updates = [...readJsonIf('data/updates.json', [])].sort((a, b) => b.on.localeCompare(a.on)).slice(0, 5);
 const today = todayJst();
 const LEVELS = ['国', '都道府県', '市区町村'];
 const PREFS = '北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
@@ -182,7 +184,7 @@ const card = (c) => html`<li class="case" data-level="${c.level}" data-pref="${c
     ? html`<span>しめきり</span><b>${jaDate(c.end, false).replace(/（.*/, '')}</b><span class="left">受付中</span>`
     : html`<span>しめきり</span><b>まだ</b><span class="left">これから</span>`}</div>
 <div class="what"><h3><a href="cases/${c.id}.html"><span>${placeOf(c)}</span> ${c.short}</a></h3>
-<p>${c.when ?? `${c.field}${c.summary ? '　押すだけで書けます' : '　要約はまだです'}`}</p></div>
+<p>${c.when ?? `${FIELDS_USED.length > 1 ? `${c.field}　` : ''}${c.summary ? '押すだけで書けます' : '要約はまだです'}`}</p></div>
 </li>`;
 // 市の結果のページ。発表そのものはWordファイルで、スマホで押すと保存になり、開けないことがある（12月20日、運営者が気づいた）。だから、ファイルではなく、ファイルがのっているページにリンクする
 const FUKUCHIYAMA = 'https://www.city.fukuchiyama.lg.jp/soshiki/14/62985.html';
@@ -196,7 +198,7 @@ const listed = new Set(loadCases().filter((c) => c.city).map((c) => townKey(c.pr
 const others = othersData.rows.filter((r) => !listed.has(townKey(r.pref, r.city)) && r.end >= today)
   .sort((a, b) => a.end.localeCompare(b.end) || PREFS.indexOf(a.pref) - PREFS.indexOf(b.pref) || a.city.localeCompare(b.city, 'ja'));
 const othersLink = (cls = '') => others.length > 0 && html`<p class="others-link${cls}"><a href="others.html" data-others="${others.map((r) => `${r.pref}|${r.end}`).join(',')}">ここにないまちの募集も、<span class="others-n">${others.length}</span>件あります（要約はありません）</a></p>`;
-// 分野が1つしかないときは、分野をえらぶ欄を出さない
+// 分野が1つしかないときは、分野の名前（card）も、分野をえらぶ欄も出さない
 const FIELDS_USED = site.fields.filter((f) => cases.some((c) => c.field === f));
 
 function indexPage() {
@@ -592,7 +594,10 @@ ${site.baseUrl && html`<h2>新しい案件を知る</h2>
 <p>新しい案件を載せたら、RSSで知らせます。RSSリーダー（お知らせを集めるアプリ）に、下のアドレスを入れてください。ブラウザで開くものでは、ありません。</p>
 <p>${site.baseUrl}feed.xml</p>
 `}${site.contactUrl && html`<h2>まちがいを見つけたら</h2><p>${link(site.contactUrl, site.contactText || 'こちらへ知らせてください')}</p>`}
-<h2>この道具を使いたい人へ</h2>
+${updates.length > 0 && html`<h2>最近の更新</h2>
+${ul(updates.map((u) => `${jaDate(u.on, false).replace(/（.*/, '')}: ${u.text}`))}
+${site.repoUrl && html`<p>細かい直しは、${link(`${site.repoUrl}/commits/main`, 'GitHubの記録')}で、ぜんぶ見られます。</p>`}
+`}<h2>この道具を使いたい人へ</h2>
 <p>プログラムは、MITライセンスで公開しています。だれでも、自分のまちのために作り変えて使えます。${site.repoUrl && link(site.repoUrl, 'GitHubで見る')}</p>`,
   });
 }
