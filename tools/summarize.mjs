@@ -276,6 +276,9 @@ export const clean = (sum) => ({
   topics: sum.topics.map((t) => only({ ...t, facts: t.facts.map(cleanFact), ...(t.you && { you: cleanFact(t.you) }), stances: t.stances.map((x) => only(x, ['label', 'ask'])) }, ['id', 'area', 'title', 'gloss', 'facts', 'you', 'point', 'stances', 'exps'])),
 });
 
+// 原文のPDFを待つ上限。役所のサーバーがおそいことがある（鹿児島県は毎秒約100KB。12月21日の試しで、GitHub の機械からは3分で取りきれなかった）
+const PDF_WAIT = 12 * 60000;
+
 /**
  * 原文のPDFを取ってきて、文字が取れるかだけを見る。AIは使わない（試しだけの実行で、GitHub の側の道具が動くかを見るため）。
  */
@@ -284,7 +287,7 @@ export async function tryPdf(c) {
   if (!doc) return { ok: false, reason };
   const dir = mkdtempSync(join(tmpdir(), 'pabukome-try-'));
   try {
-    const got = await get(doc.url, { timeout: 180000 });
+    const got = await get(doc.url, { timeout: PDF_WAIT });
     if (!isPdf(got)) return { ok: false, reason: `原文がPDFでない: ${doc.url}` };
     const pdf = join(dir, 'source.pdf');
     writeFileSync(pdf, got.bytes);
@@ -308,7 +311,7 @@ export async function summarize(c, { today = todayJst(), log = () => {} } = {}) 
   const dir = mkdtempSync(join(tmpdir(), 'pabukome-sum-'));
   try {
     let got;
-    try { got = await get(doc.url, { timeout: 180000 }); } catch (e) { return done({ ok: false, reason: `原文を取ってこられない（${e.message}）: ${doc.url}` }); }
+    try { got = await get(doc.url, { timeout: PDF_WAIT }); } catch (e) { return done({ ok: false, reason: `原文を取ってこられない（${e.message}）: ${doc.url}` }); }
     if (!isPdf(got)) return done({ ok: false, reason: `原文がPDFでない: ${doc.url}` });
     const pdf = join(dir, 'source.pdf');
     writeFileSync(pdf, got.bytes);
