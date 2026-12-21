@@ -116,11 +116,10 @@ const placeOf = (c) => [c.pref, c.city].filter(Boolean).join(' ') || '国';
 const NAV = [['index.html', '一覧'], ['kakikata.html', '書き方'], ['machi.html', 'まちがないとき'], ['about.html', 'このサイト']];
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
 
-// 「ほかにも書いている人がいる」とわかるように、下書きが作られた回数を見せる。0回のときは、出さない
+// 「ほかにも書いている人がいる」とわかるように、その案件の下書きが作られた回数だけを見せる（合計は出さない。その案件の数と取りちがえるため）。0回のときは、出さない
 // 役所が発表した、前回の意見の数。少ない数も、そのまま出す（運営者の考え）。見つからなかった案件には、prev がない
 const prevLine = (c) => c.prev && html`<p class="small when-open">${c.prev.text}（${link(c.prev.url, c.prev.from)}）</p>`;
-const countAll = cases.reduce((n, c) => n + (counts.cases[c.id] || 0), 0);
-const countLine = (c) => COUNTER && countAll > 0 && html`<p class="small when-open">${jaDate(counts.date)}までに、このサイトで${countAll}回、下書きが作られました${counts.cases[c.id] > 0 && `（このページでは${counts.cases[c.id]}回）`}。役所に出された数ではありません。</p>`;
+const countLine = (c) => COUNTER && counts.cases[c.id] > 0 && html`<p class="small when-open">${jaDate(counts.date)}までに、このページで${counts.cases[c.id]}回、下書きが作られました。役所に出された数ではありません。</p>`;
 
 // 見た目やプログラムを直したら、この印が変わる。見る人の端末に古いものが残っていても、新しいほうが使われる
 const VER = readdirSync(at('tools/page')).sort().reduce((h, f) => h.update(readFileSync(at(`tools/page/${f}`))), createHash('sha256')).digest('hex').slice(0, 8);
