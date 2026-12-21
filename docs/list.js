@@ -4,21 +4,28 @@
   const $ = (id) => document.getElementById(id);
   const items = [...document.querySelectorAll('.case')];
   const state = new Map();
-  for (const el of items) {
-    const { start, end } = el.dataset;
-    const s = !end || PC.daysTo(start) > 0 ? 'later' : PC.daysTo(end) < 0 ? 'done' : 'open';
-    state.set(el, s);
-    el.classList.add(s);
-    el.classList.toggle('soon', s === 'open' && PC.daysTo(end) <= 7);
-    if (s === 'open' || s === 'done') el.querySelector('.left').textContent = PC.leftText(end);
-  }
+  const mark = () => {
+    for (const el of items) {
+      const { start, end, time } = el.dataset;
+      const s = !end || PC.daysTo(start) > 0 ? 'later' : PC.isOver(end, time) ? 'done' : 'open';
+      state.set(el, s);
+      el.classList.remove('later', 'done', 'open');
+      el.classList.add(s);
+      el.classList.toggle('soon', s === 'open' && PC.daysTo(end) <= 7);
+      // 丸の中はせまいので、時刻は案件のページにだけ出す
+      el.querySelector('.left').textContent = s === 'later' ? 'これから' : s === 'done' ? '受付終了' : PC.leftText(end);
+    }
+  };
 
   const pref = $('pref'), city = $('city'), field = $('field');
   // ほかのまちの募集（要約なし）の数は、見ている時の日付で数え直す
-  const others = (document.querySelector('[data-others]')?.dataset.others ?? '').split(',').filter(Boolean)
-    .map((x) => x.split('|')).filter(([, end]) => PC.daysTo(end) >= 0);
-  for (const el of document.querySelectorAll('.others-n')) el.textContent = others.length;
-  for (const el of document.querySelectorAll('.others-link')) el.hidden = !others.length;
+  let others = [];
+  const markOthers = () => {
+    others = (document.querySelector('[data-others]')?.dataset.others ?? '').split(',').filter(Boolean)
+      .map((x) => x.split('|')).filter(([, end]) => PC.daysTo(end) >= 0);
+    for (const el of document.querySelectorAll('.others-n')) el.textContent = others.length;
+    for (const el of document.querySelectorAll('.others-link')) el.hidden = !others.length;
+  };
   const drawCities = () => {
     const names = [...new Set(items.filter((el) => el.dataset.pref === pref.value && el.dataset.city).map((el) => el.dataset.city))];
     city.replaceChildren(new Option('ぜんぶ', ''), ...names.map((n) => new Option(n, n)), new Option('この中にない', '*'));
@@ -73,5 +80,5 @@
   // 「ここにないまちの募集も」（県をえらぶ前の入口）は、全国の一覧を開く
   for (const a of document.querySelectorAll('.others-link a')) a.addEventListener('click', () => store.set('pabukome:others', { pref: '' }));
   $('filters').hidden = false;
-  draw();
+  PC.onDay(() => { mark(); markOthers(); draw(); });
 })();

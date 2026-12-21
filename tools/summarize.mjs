@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { call, countTokens, ledger, MAX_USD, StopError } from './ai.mjs';
 import { at, calcOk, loadCases, NOTE, noteOk, readJson, ROOT, squash, todayJst } from './lib.mjs';
-import { get, isPdf, PDFTOTEXT } from './web.mjs';
+import { get, isPdf, pdfModes, pdfPages } from './web.mjs';
 
 const CHUNK = Number(process.env.PABUKOME_CHUNK_PAGES || 20); // 何枚ずつに分けてAIに渡すか（それぞれの前に、何枚目からかを書く）
 const MAX_TOKENS_IN = Number(process.env.PABUKOME_MAX_INPUT_TOKENS || 880000); // これより長い原文は、あきらめる（1回に読めるのは100万トークンまで。答えの分をあけておく）
@@ -31,7 +31,8 @@ export function chooseDoc(c) {
       return { d, s };
     })
     .sort((a, b) => b.s - a.s);
-  const parts = (c.docs ?? []).filter((d) => /その\s*\d|第\s*\d+\s*[章部編]|[（(]\s*\d+\s*[\/／]\s*\d+\s*[）)]|分割/.test(d.text));
+  // 「素案の本編1（1〜23ページ）」「本編2（24〜94ページ）」のような、北海道の形も見る（「本編」などのすぐあとの番号か、ページの範囲）
+  const parts = (c.docs ?? []).filter((d) => /その\s*\d|第\s*\d+\s*[章部編]|[（(]\s*\d+\s*[\/／]\s*\d+\s*[）)]|分割|(?:本編|本文|全文|素案|中間案|計画案|分冊)\s*[（(]?\d{1,2}(?![\d年月日期次版章部編])|\d+\s*[~〜～\-－]\s*\d+\s*(?:ページ|頁)/.test(d.text.normalize('NFKC')));
   if (parts.length >= 2) return { reason: `原文が、いくつかのPDFに分かれている（${parts.map((d) => d.text).join('、')}）。計画ぜんぶをさがせないので、人が作る` };
   if (!ranked.length || ranked[0].s < -1) return { reason: '原文の本文らしいPDFが、資料の中に見つからない' };
   return { doc: ranked[0].d };
@@ -39,11 +40,10 @@ export function chooseDoc(c) {
 
 // ---- PDFの文字（verify.mjs と同じ取り出し方） ----
 function readPdf(pdf) {
-  const read = (mode) => execFileSync(PDFTOTEXT, [mode, '-enc', 'UTF-8', pdf, '-'], { encoding: 'utf8', maxBuffer: 1 << 29 }).split('\f');
-  const raw = read('-raw');
-  const layout = read('-layout');
+  const texts = pdfModes().map((mode) => pdfPages(pdf, mode)); // ほかの読み方、-layout、-raw の順
+  const [, layout, raw] = texts;
   const n = raw.at(-1).trim() === '' ? raw.length - 1 : raw.length;
-  return { n, raw, layout, by: [read('-table'), layout, raw].map((pages) => pages.map(squash)) };
+  return { n, raw, layout, by: texts.map((pages) => pages.map(squash)) };
 }
 
 // 紙に印刷されたページ番号を、ページの下か上の行から読んで、「何枚目 − 番号」のいちばん多い数を offset にする
@@ -277,6 +277,25 @@ export const clean = (sum) => ({
 });
 
 /**
+ * 原文のPDFを取ってきて、文字が取れるかだけを見る。AIは使わない（試しだけの実行で、GitHub の側の道具が動くかを見るため）。
+ */
+export async function tryPdf(c) {
+  const { doc, reason } = chooseDoc(c);
+  if (!doc) return { ok: false, reason };
+  const dir = mkdtempSync(join(tmpdir(), 'pabukome-try-'));
+  try {
+    const got = await get(doc.url, { timeout: 180000 });
+    if (!isPdf(got)) return { ok: false, reason: `原文がPDFでない: ${doc.url}` };
+    const pdf = join(dir, 'source.pdf');
+    writeFileSync(pdf, got.bytes);
+    const T = readPdf(pdf);
+    const chars = Math.round(T.by[2].slice(0, T.n).join('').length / T.n);
+    const parts = split(pdf, T.n, dir);
+    return { ok: chars >= 150, doc, pages: T.n, chars, offset: findOffset(T.layout.slice(0, T.n)), parts: parts.length, reason: chars < 150 ? `文字が、ほとんど取れない（1枚あたり${chars}文字）` : '' };
+  } catch (e) { return { ok: false, reason: e.message.split('\n')[0] }; } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+/**
  * ひとつの案件に要約をつける。返すのは { ok: true, ... } か { ok: false, reason }。
  * StopError（残高がない、上限の金額に届いた、など）は、そのまま投げる。
  */
@@ -351,8 +370,11 @@ export async function summarize(c, { today = todayJst(), log = () => {} } = {}) 
     log(`  意味の確かめ: 指摘 ${issues.length}`);
     if (issues.length) {
       const list = issues.map((x) => `${x.where ?? ''}${Number.isInteger(x.page) ? `（${x.page}ページ）` : ''}: ${x.problem ?? ''}${x.fix ? ` → ${x.fix}` : ''}`);
-      const next = await run('直す', fixTask(T, offset, s.sum, list, '別の係が、原文と意味を見くらべて、見つけたものです。指摘が原文とちがうと思うときは、原文を見て、正しいほうにします。'), { draft: s.sum, problems: list });
-      if (next) s = await settle(next, Math.max(1, ROUNDS - 1));
+      const again = () => run('直す', fixTask(T, offset, s.sum, list, '別の係が、原文と意味を見くらべて、見つけたものです。指摘が原文とちがうと思うときは、原文を見て、正しいほうにします。'), { draft: s.sum, problems: list });
+      // 直した返事が読めないときは、1回だけやり直す。それでもだめなら、直す前の要約は載せない
+      const next = (await again()) ?? (await again());
+      if (!next) return done({ ok: false, reason: `意味の確かめで ${issues.length}件の指摘があったが、直した返事が2回とも読めなかった（直す前の要約は、載せない）` });
+      s = await settle(next, Math.max(1, ROUNDS - 1));
       if (s.problems.length) return done({ ok: false, reason: `意味の確かめのあと、照らし合わせで合わない所が残った: ${s.problems.slice(0, 3).join(' / ')}` });
     }
 

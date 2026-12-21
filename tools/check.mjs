@@ -4,7 +4,7 @@
 // 使い方: node tools/check.mjs
 // 結果は data/check-log.json に残り、サイトの「最終チェック日」になる。
 import { writeFileSync } from 'node:fs';
-import { at, loadCases, squash, todayJst } from './lib.mjs';
+import { at, endAgrees, loadCases, squash, todayJst } from './lib.mjs';
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const decode = (s) =>
@@ -76,6 +76,12 @@ for (const c of loadCases()) {
     const missing = c.quote.filter((q) => !text.includes(squash(q)));
     if (missing.length) note = `見つからない表記: ${missing.join(' / ')}`;
     look = missingParts(c, html, text);
+    // 表記はページにあっても、data の締め切りの日とちがうことがある（西暦に直すときのまちがい）
+    const agrees = c.end ? endAgrees(c.end, c.quote) : 'ok';
+    if (!note && agrees === 'bad') note = `締め切りの日（${c.end}）が、公式ページの表記と合わない: ${c.quote.join(' / ')}`;
+    if (agrees === 'unread') look.push('締め切りの日付（表記から、日付を読みとれない）');
+    // メールのボタンの宛先と、表示する文字
+    for (const w of c.ways ?? []) if (/^mailto:/.test(w.url ?? '') && !squash(w.text).toLowerCase().includes(w.url.slice(7).split('?')[0].toLowerCase())) look.push(`メールの宛先（${w.url.slice(7)}）と、表示する文字（${w.text}）がちがう`);
   } catch (e) {
     note = `開けない: ${e.cause?.code ?? e.message}`;
   }

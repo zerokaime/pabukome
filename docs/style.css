@@ -102,7 +102,7 @@ legend { padding: 0; margin-bottom: .5rem; }
 /* 一覧。締め切りは、役所の日付印の形 */
 .hero { max-width: 46rem; }
 .hero h1 { font-size: clamp(1.75rem, 5.2vw, 2.5rem); }
-.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .8rem 1rem; margin: 0 0 1rem; }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem 1rem; margin: 0 0 1rem; }
 .cases { display: grid; gap: .8rem; }
 .case {
   position: relative; display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: start;

@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { call } from './ai.mjs';
-import { at, loadCases, readJson, todayJst } from './lib.mjs';
+import { at, endAgrees, isDay, loadCases, readJson, squash, todayJst } from './lib.mjs';
 import { normalUrl } from './scout.mjs';
 import { checkText, decodeText, get, hrefsOf, isPdf, sameUrl, toLines } from './web.mjs';
 
@@ -75,11 +75,10 @@ const system = () => `あなたは、役所の意見募集（パブリックコ�
 形の見本（京都府の案件。id と added は、プログラムがつけます）:
 ${EXAMPLE()}`;
 
-const isDay = (s) => /^\d{4}-\d\d-\d\d$/.test(s ?? '') && !Number.isNaN(Date.parse(s));
 const slugOf = (source) => source.id.replace(/^(pref|city)-/, '');
 
 // AIの答えを、案件のファイルの形にする。足りない所や、ページにないものは、problems に入れる
-function assemble(r, { source, pageUrl, text, hrefs, today, ids }) {
+function assemble(r, { source, pageUrl, text, body, hrefs, today, ids }) {
   const problems = [];
   const missingQuote = r.quote.filter((q) => !q.trim() || !text.includes(checkText(q)));
   if (!r.quote.length) problems.push('quote がない');
@@ -87,6 +86,8 @@ function assemble(r, { source, pageUrl, text, hrefs, today, ids }) {
   const dated = isDay(r.start) && isDay(r.end) && r.start <= r.end;
   if (!dated && !r.when.trim()) problems.push('start と end（または when）がない');
   if (r.status === '受付中' && !dated) problems.push('受付中なのに、締め切りの日付が読めない');
+  // 表記が正しくても、西暦に直すときや、写すときに、日付をまちがえることがある
+  if (dated && endAgrees(r.end, r.quote) === 'bad') problems.push(`quote の日付と、締め切り（${r.end}）が合わない: ${r.quote.join(' / ')}`);
   let id = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.id) ? r.id : '';
   if (!id || ids.has(id)) {
     const base = `${slugOf(source)}-${today.replaceAll('-', '')}`;
@@ -99,11 +100,20 @@ function assemble(r, { source, pageUrl, text, hrefs, today, ids }) {
   const ways = r.ways
     .filter((w) => w.text.trim())
     .map((w) => {
-      const url = /^mailto:/.test(w.url) || (/^https:\/\//.test(w.url) && onPage(w.url)) ? w.url : '';
+      // 役所が @ を ★ や [atmark] に変えて書いているときは、文字のまま載せて、メールのボタンは作らない
+      const masked = /★|※|\[at(?:mark)?\]|\(at\)/i.test(w.text);
+      const url = (/^mailto:/.test(w.url) && !masked) || (/^https:\/\//.test(w.url) && onPage(w.url)) ? w.url : '';
       if (w.kind === 'フォーム' && !url) return null; // フォームのアドレスがページのリンクにないときは、載せない（押しても開けないため）
       return { kind: w.kind, text: w.text.trim(), ...(url && { url }), ...(w.subject.trim() && { subject: w.subject.trim() }), ...(w.fill.trim() && { fill: w.fill.trim() }), ...(w.note.trim() && { note: w.note.trim() }) };
     })
     .filter(Boolean);
+  // メールのボタンの宛先が、ページにあり、表示する文字とも同じか。ちがう所に、意見が送られないようにする
+  const seen = squash(body).toLowerCase();
+  for (const w of ways.filter((x) => /^mailto:/.test(x.url ?? ''))) {
+    const to = w.url.slice(7).split('?')[0].toLowerCase();
+    if (!squash(w.text).toLowerCase().includes(to)) problems.push(`メールの宛先（${to}）が、表示する文字（${w.text}）とちがう`);
+    else if (!text.toLowerCase().includes(to) && !seen.includes(to)) problems.push(`メールの宛先（${to}）が、公式ページに見つからない`);
+  }
   const say = (s) => s.trim() || '公式ページで確かめてください。';
   const c = {
     id,
@@ -133,6 +143,7 @@ function assemble(r, { source, pageUrl, text, hrefs, today, ids }) {
 /**
  * ひとつの候補を、案件のファイルにする。
  * 返すのは { file, c, hidden } か、{ skip: 理由 }。hidden は、作ったが公開しない理由。
+ * retry: true は、たまたま失敗しただけのもの（次の週に、もう一度読む）。
  */
 export async function intake(cand, { today = todayJst() } = {}) {
   const pageUrl = normalUrl(cand.url || cand.from.url);
@@ -148,10 +159,10 @@ export async function intake(cand, { today = todayJst() } = {}) {
   const where = cand.source.level === '国' ? '国' : [cand.source.pref, cand.source.city].filter(Boolean).join(' ');
   const messages = [{ role: 'user', content: `今日は ${today}（日本時間）です。\n${where} の意見募集「${cand.title}」の公式ページ ${pageUrl} を、行のならびにしたものです。行は「文字 <アドレス>」の形です。\n\n${body}` }];
   let r = await call({ kind: '案件づくり', system: system(), messages, effort: process.env.PABUKOME_INTAKE_EFFORT || 'medium', maxTokens: 24000, format: SCHEMA, meta: { url: pageUrl, title: cand.title, text, lines } });
-  if (r.stop === 'refusal' || !r.json) return { skip: `AIの答えが読めなかった（${r.stop}）` };
+  if (r.stop === 'refusal' || !r.json) return { skip: `AIの答えが読めなかった（${r.stop}）。次の週に、もう一度見る`, retry: true };
   if (!r.json.ok) return { skip: `対象外（${r.json.why}）`, notTarget: true };
-  let a = assemble(r.json, { source: cand.source, pageUrl, text, hrefs, today, ids });
-  // quote がページにないときだけ、1回やり直す
+  let a = assemble(r.json, { source: cand.source, pageUrl, text, body, hrefs, today, ids });
+  // quote がページにないときと、quote の日付と締め切りが合わないときだけ、1回やり直す
   if (a.problems.some((p) => p.startsWith('quote'))) {
     const again = await call({
       kind: '案件づくり',
@@ -162,7 +173,7 @@ export async function intake(cand, { today = todayJst() } = {}) {
       messages: [{ role: 'user', content: `${messages[0].content}\n\n## 前の答え\n${r.text}\n\n## 直すこと\n${a.problems.join('\n')}\nquote は、ページの行から、締め切りの表記を1文字も変えずに写してください。ほかの所も、もう一度見なおして、ぜんぶを返してください。` }],
       meta: { url: pageUrl, title: cand.title, text, lines, retry: true },
     });
-    if (again.json?.ok) { r = again; a = assemble(r.json, { source: cand.source, pageUrl, text, hrefs, today, ids }); }
+    if (again.json?.ok) { r = again; a = assemble(r.json, { source: cand.source, pageUrl, text, body, hrefs, today, ids }); }
   }
   const { c, problems } = a;
   if (problems.length) c.hidden = `${today}に、自動で作ったが外した（${problems.join('。')}）`;

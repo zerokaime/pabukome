@@ -8,7 +8,7 @@
     const keys = PC.store.keys();
     keys.forEach((k) => PC.store.del(k));
     $('erase-ask').hidden = true;
-    $('erased').textContent = keys.length ? 'ぜんぶ消しました。' : '残っているものは、ありませんでした。';
+    $('erased').textContent = PC.store.keys().length ? '消せませんでした。ブラウザの設定から、このサイトのデータ（Cookie とサイトデータ）を消してください。' : keys.length ? 'ぜんぶ消しました。' : '残っているものは、ありませんでした。';
     $('erase-all').focus();
   });
 })();

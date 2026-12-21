@@ -1,11 +1,25 @@
 // 役所のページを取りに行く部品。毎週の自動の仕組み（watch.mjs、intake.mjs、summarize.mjs）が使う。
 // 同じホストへは1秒に1回まで。待ちすぎたら、あきらめる。名乗る名前（User-Agent）に、個人のことは入れない。
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { squash } from './lib.mjs';
 
-// PDFから文字を取り出すプログラム（poppler）。このパソコンでは Git についてくるもの、GitHub Actions では poppler-utils
+// PDFから文字を取り出すプログラム。このパソコンでは Git についてくるもの（Xpdf）、GitHub Actions では poppler-utils。
+// 名前は同じでも、別のプログラム。-table（表の読み方）は Xpdf にだけあり、poppler に渡すと、使い方を出して止まる（12月21日に気づいた）
 export const PDFTOTEXT = ['C:/Program Files/Git/mingw64/bin/pdftotext.exe'].find(existsSync) ?? 'pdftotext';
+let modes;
+// 使える読み方。表の読み方で結果が変わるので、3通りで取り出して、どれかに有ればよいとする。最後は、いつも -raw
+export function pdfModes() {
+  if (!modes) {
+    const r = spawnSync(PDFTOTEXT, ['-h'], { encoding: 'utf8' });
+    if (r.error) throw new Error(`PDFの道具（pdftotext）が動かない: ${r.error.message}`);
+    modes = [/^\s*-table\b/m.test(`${r.stdout}${r.stderr}`) ? '-table' : '', '-layout', '-raw'];
+  }
+  return modes;
+}
+// ページごとの文字
+export const pdfPages = (pdf, mode) => execFileSync(PDFTOTEXT, [...(mode ? [mode] : []), '-enc', 'UTF-8', pdf, '-'], { encoding: 'utf8', maxBuffer: 1 << 29 }).split('\f');
 
 export const UA = 'Mozilla/5.0 (compatible; pabukome-weekly)';
 const GAP = 1000;

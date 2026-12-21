@@ -6,30 +6,32 @@
 //   ANTHROPIC_API_KEY   APIのキー（GitHub の Secrets から。ファイルに書かない）
 //   PABUKOME_SUMMARIES  要約をつける数（ふつう5）
 //   PABUKOME_MAX_USD    1回で使ってよいドル（ふつう25）
-//   PABUKOME_DRY=1      試しだけ。AIを使わず、見る と えらぶ だけをして、本文を書く。記録も案件も書かない
+//   PABUKOME_DRY=1      試しだけ。AIを使わず、見る と えらぶ と、原文のPDFの文字が取れるかの確かめだけをして、本文を書く。記録も案件も書かない
+//   PABUKOME_ONLY=案件のid  その1件だけに要約をつける（AIを使う。本番の前の試しや、手で足すとき）。さがす、案件を作る、締め切りの確かめ、はしない。前の週の記録も書かない
 //   PABUKOME_MINUTES    この分数をすぎたら、新しい要約を始めない（ふつう240）
 //   PABUKOME_MAX_NEW    1回で作る新しい案件の上限（ふつう10）
 //   PABUKOME_MAX_NEW_FIRST  初回（前の週の記録がないとき）の上限（ふつう30。いま募集中で、まだ載せていない案件を、真っ先に拾うため）
 //   初回は、要約をえらぶときも、締め切りまで14日より短い案件を外さない（2026-12-19、運営者が決めた）
 //   PABUKOME_TODAY      日付を決めて動かす（試し用）
 //   PABUKOME_MOCK       APIを呼ばずに、まねの答えを使う（試し用。ai.mjs を見る）
-// 終わりの番号: APIのエラーで止まったときは 1（本文は書いてから）。GitHub が、失敗をメールで知らせる。
+// 終わりの番号: APIのエラーで止まったときと、えらんだ案件の要約が1件もできなかったときは 1（本文は書いてから）。GitHub が、失敗をメールで知らせる。
 import { spawnSync } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { ledger, ledgerText, MAX_USD, StopError } from './ai.mjs';
 import { intake } from './intake.mjs';
-import { at, jaDate, loadCases, readJsonIf, ROOT, todayJst } from './lib.mjs';
+import { at, jaDate, loadCases, readJson, readJsonIf, ROOT, todayJst } from './lib.mjs';
 import { MIN_DAYS, pick } from './pick.mjs';
 import { scoutPage, sift } from './scout.mjs';
-import { summarize } from './summarize.mjs';
-import { saveState, watch, watchLines } from './watch.mjs';
+import { summarize, tryPdf } from './summarize.mjs';
+import { excerpt, pageLines, pagesOf, saveState, TARGET, watch, watchLines } from './watch.mjs';
 
 const t0 = Date.now();
 const today = process.env.PABUKOME_TODAY || todayJst();
 const bodyFile = process.argv[2] || process.env.PABUKOME_PR_BODY || join(tmpdir(), 'pabukome-pr-body.md');
 const dry = process.env.PABUKOME_DRY === '1';
+const only = (process.env.PABUKOME_ONLY ?? '').trim();
 const MAX_NEW = Number(process.env.PABUKOME_MAX_NEW || 10);
 const MINUTES = Number(process.env.PABUKOME_MINUTES || 240);
 const COUNT = Number(process.env.PABUKOME_SUMMARIES || 5);
@@ -38,7 +40,10 @@ const minutes = () => Math.round((Date.now() - t0) / 60000);
 const placeOf = (c) => (c.level === '国' ? '国' : [c.pref, c.city].filter(Boolean).join(' '));
 const short = (s, n = 160) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
-const R = { stop: null, errors: [], scouted: 0, dup: [], ended: [], created: [], hidden: [], skipped: [], checkBad: [], checkNote: '', done: [], failed: [], waiting: [] };
+const R = { stop: null, errors: [], scouted: 0, dup: [], ended: [], created: [], hidden: [], skipped: [], checkBad: [], checkLook: [], checkNote: '', done: [], failed: [], waiting: [] };
+
+// ---- 1件だけ（PABUKOME_ONLY） ----
+if (only) { await onlyOne(only); process.exit(); }
 
 // ---- 1 見る ----
 log(`# 1 見る（${today}）`);
@@ -87,7 +92,9 @@ for (const [i, cand] of fresh.entries()) {
     const r = await intake(cand, { today });
     if (r.skip) {
       R.skipped.push({ cand, reason: r.skip });
-      if (cand.url) seen[cand.url] = { date: today, why: short(r.skip, 100) };
+      // たまたま失敗しただけのものは、「読んだ」にしない（次の週に、もう一度見る）
+      if (r.retry) done.delete(cand.from.url);
+      else if (cand.url) seen[cand.url] = { date: today, why: short(r.skip, 100) };
     } else if (r.hidden) {
       R.hidden.push({ c: r.c, file: r.file, reason: r.hidden });
     } else {
@@ -105,20 +112,28 @@ for (const [i, cand] of fresh.entries()) {
 if (!dry) {
   log('# 4 締め切りと出し方の確かめ');
   const ck = spawnSync(process.execPath, [join(ROOT, 'tools/check.mjs')], { cwd: ROOT, encoding: 'utf8' });
-  const res = readJsonIf('data/check-log.json', { results: {} });
-  if (ck.error || (ck.status !== 0 && /Error|エラー/.test(ck.stderr ?? ''))) R.checkNote = `check.mjs が動かなかった（${ck.error?.message ?? ck.stderr?.slice(0, 200)}）`;
+  // さいごまで動いたか。とちゅうで止まったときは、前の週の結果が残っているので、使わない
+  const ran = /件を確かめました/.test(ck.stdout ?? '');
+  const res = ran ? readJsonIf('data/check-log.json', { results: {} }) : { results: {} };
+  if (!ran) R.checkNote = `check.mjs が、さいごまで動かなかった（${short(ck.error?.message ?? ck.stderr ?? '', 200)}）。新しい案件は、どれも確かめられないので、外した`;
   for (const x of [...R.created]) {
     const r = res.results?.[x.c.id];
-    if (r && !r.ok) {
+    if (!r?.ok) {
+      // 新しい案件は、今回の確かめで○になったものだけを残す。ページが開けなかっただけのものは、次の週に、もう一度見る
+      const retry = !r || /^開けない/.test(r.note);
       R.created.splice(R.created.indexOf(x), 1);
-      R.hidden.push({ c: x.c, file: x.file, reason: `${today}に、自動で作ったが外した（check.mjs で×: ${r.note}）` });
-    } else if (r?.look) x.look = r.look;
+      R.hidden.push({ c: x.c, file: x.file, retry, reason: `${today}に、自動で作ったが外した（${r ? `check.mjs で×: ${r.note}` : '締め切りの確かめが、動かなかった'}${retry ? '。次の週に、もう一度見る' : ''}）` });
+      if (retry) done.delete(x.cand.from.url);
+    } else if (r.look) x.look = r.look;
   }
   const fresh = new Set([...R.created, ...R.hidden].map((x) => x.c.id));
-  for (const [id, r] of Object.entries(res.results ?? {})) if (!r.ok && !fresh.has(id)) R.checkBad.push(`${id}: ${r.note}`);
+  for (const [id, r] of Object.entries(res.results ?? {})) if (!fresh.has(id)) {
+    if (!r.ok) R.checkBad.push(`${id}: ${r.note}`);
+    if (r.look?.length) R.checkLook.push(`${id}: ${r.look.join('、')}`);
+  }
   // 外した案件のファイルは、入れない（hidden のファイルは GitHub に置かない決まり）。中身は、本文に書く
   for (const x of R.hidden) {
-    if (x.c.page) seen[x.c.page] = { date: today, why: short(x.reason, 100) };
+    if (x.c.page && !x.retry) seen[x.c.page] = { date: today, why: short(x.reason, 100) };
     rmSync(at(x.file), { force: true });
   }
 }
@@ -129,7 +144,15 @@ R.waiting = rest;
 R.near = near;
 log(`# 5 えらぶ: ${chosen.map(({ c }) => c.id).join('、') || 'なし'}`);
 for (const { c } of chosen) {
-  if (dry) { R.failed.push({ c, reason: '試しだけの実行なので、要約は作っていない' }); continue; }
+  if (dry) {
+    // お金を使わずに、原文を取ってきて、文字が取れるか（PDFの道具が動くか）だけを見る
+    const t = await tryPdf(c);
+    if (t.ok) R.pdfOk = (R.pdfOk ?? 0) + 1;
+    const reason = `試しだけの実行なので、要約は作っていない。原文は${t.ok ? `読めた（「${t.doc.text}」${t.pages}枚、1枚あたり${t.chars}文字、ページのずれ ${t.offset}、AIに渡すときは${t.parts}つに分ける）` : `読めなかった（${t.reason}）`}`;
+    log(`  ${c.id}: ${reason}`);
+    R.failed.push({ c, reason });
+    continue;
+  }
   if (R.stop) { R.failed.push({ c, reason: `とちゅうで止めた（${R.stop.message}）` }); continue; }
   if (minutes() > MINUTES) { R.failed.push({ c, reason: `時間切れ（${MINUTES}分をすぎた）。次の週に回す` }); continue; }
   log(`# 6 要約: ${c.id}`);
@@ -185,7 +208,7 @@ sec('拾ったが、作らなかったもの', [
 ], 'なし');
 sec(
   `要約をつけた案件（${R.done.length}）`,
-  R.done.map(({ c, doc, pages, topics, issues, verify, usd }) => `**${placeOf(c)} ${c.short}**: 原文「${doc.text}」${pages}枚、話題 ${topics}。意味の確かめで ${issues}件の指摘（直した）。${verify}（${usd.toFixed(2)}ドル）`),
+  R.done.map(({ c, doc, pages, topics, issues, verify, usd }) => `**${placeOf(c)} ${c.short}**: 原文「${doc.text}」${pages}枚、話題 ${topics}。意味の確かめで ${issues}件の指摘${issues ? '（AIが直した）' : ''}。${verify}（${usd.toFixed(2)}ドル）`),
   'なし',
 );
 sec(`要約をつけられなかった案件（${R.failed.length}）`, R.failed.map(({ c, reason, usd }) => `${placeOf(c)} ${c.short}（${c.id}）: ${reason}${usd ? `（${usd.toFixed(2)}ドル）` : ''}`), 'なし');
@@ -201,7 +224,7 @@ sec(
   ],
   'なし',
 );
-sec('締め切りと出し方の確かめ（check.mjs）', dry ? ['試しだけなので、動かしていない'] : [...(R.checkNote ? [R.checkNote] : []), ...R.checkBad.map((x) => `×（すでにある案件）${x}`)], '×はありません。');
+sec('締め切りと出し方の確かめ（check.mjs）', dry ? ['試しだけなので、動かしていない'] : [...(R.checkNote ? [R.checkNote] : []), ...R.checkBad.map((x) => `×（すでにある案件）${x}`), ...R.checkLook.map((x) => `見なおす（すでにある案件。公式ページで見つからなかったもの）${x}`)], '×はありません。');
 sec('AIの利用', [
   ...ledgerText(),
   `1回の上限 ${MAX_USD}ドル（PABUKOME_MAX_USD で変えられる）。金額は、使ったトークンに、表の値段をかけた見込みです。本当の金額は Console で見てください。`,
@@ -223,4 +246,35 @@ writeFileSync(bodyFile, `${body}\n`);
 writeFileSync(join(dirname(bodyFile), 'pr-title.txt'), `${title}\n`);
 if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `# ${title}\n\n${body}\n`, { flag: 'a' });
 log(`\n${title}\n本文: ${bodyFile}`);
-process.exitCode = (R.stop && R.stop.kind !== 'budget') || ledger.errors.length ? 1 : 0;
+// えらんだ案件があるのに、要約が1件もできなかったとき（試しだけのときは、原文が1件も読めなかったとき）も、失敗にして知らせる
+const none = chosen.length > 0 && !(dry ? R.pdfOk : R.done.length);
+if (none) log(dry ? '原文のPDFを、1件も読めなかった' : '要約が、1件もできなかった');
+process.exitCode = (R.stop && R.stop.kind !== 'budget') || ledger.errors.length || none ? 1 : 0;
+
+// 1件だけに要約をつける。いっしょに、さがす係のAIも1ページだけ動かして、APIの答えの形（JSON）が読めるかを見る（見つかったものは、使わない）
+async function onlyOne(id) {
+  const c = loadCases().find((x) => x.id === id);
+  const stop = !c ? `案件「${id}」がない` : c.summary ? `「${id}」には、もう要約がある` : c.hidden || !(c.end >= today) ? `「${id}」は、受付中でない` : '';
+  const lines = [`1件だけの実行です（${jaDate(today)}）。マージすると、公開されます。`, ''];
+  let r = { ok: false, reason: stop, usd: 0 }, scout = '';
+  if (!stop) {
+    log(`# 要約: ${id}`);
+    try { r = await summarize(c, { today, log }); } catch (e) { r = { ok: false, reason: e.message, usd: ledger.usd }; }
+    const source = readJson('data/sources.json').find((x) => x.level === c.level && (x.pref ?? '') === (c.pref ?? '') && (x.city ?? '') === (c.city ?? ''));
+    try {
+      const page = pagesOf(source)[0], all = await pageLines(page);
+      const hit = all.map((l, i) => (TARGET.test(l) ? i : -1)).filter((i) => i >= 0);
+      const found = await scoutPage({ source, page, lines: all, fresh: hit }, { today });
+      scout = `さがす係のAIは、${source.name}のページ1つ（${excerpt(all, hit).length}行）を読めた。見つけたもの ${found.length}件${found.length ? `（${found.map((x) => x.title).join('、')}）` : ''}`;
+    } catch (e) { scout = `さがす係のAIの試しは、できなかった: ${e.message}`; }
+  }
+  lines.push(r.ok ? `- **${placeOf(c)} ${c.short}** に要約をつけた。原文「${r.doc.text}」${r.pages}枚、話題 ${r.topics}。意味の確かめで ${r.issues}件の指摘。${r.verify}` : `- 要約をつけられなかった: ${r.reason}`);
+  if (scout) lines.push(`- ${scout}`);
+  lines.push(...ledgerText().map((l) => `- ${l}`), `- かかった時間 ${minutes()}分`, '', '要約は、AIが書き、プログラムで言葉と数字を照らし合わせ、別の呼び出しのAIが意味を確かめました。人は、まだ原文と見くらべていません（ページに、そう出ます）。');
+  const title = `1件だけの要約 ${id}（${r.ok ? 'できた' : 'できなかった'}）`;
+  writeFileSync(bodyFile, `${lines.join('\n')}\n`);
+  writeFileSync(join(dirname(bodyFile), 'pr-title.txt'), `${title}\n`);
+  if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `# ${title}\n\n${lines.join('\n')}\n`, { flag: 'a' });
+  log(`\n${title}\n${lines.join('\n')}`);
+  process.exitCode = r.ok && !ledger.errors.length ? 0 : 1;
+}

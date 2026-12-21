@@ -20,8 +20,11 @@
   const START = c.topics.length ? [] : [{ topic: 'other', say: '' }];
   let picked = START; // 押した順。say は「思うこと」の言葉。自分の言葉で書くときは空
   let last = '';      // 最後に作った骨組み。自分で書き直したかどうかを見分ける
+  let heads = [];     // いまの文章に、アプリがつけた見出し（「(1) 家での介助」など）。1つずつに分けるときに使う
+  let kept = false;   // この端末に残してあるか。ほかの画面で消されたことに気づくため
   let counted = false; // この端末で、この案件の下書きを、もう数えたか
   let before = '';    // 作り直す前や、AIがさがした文を足す前の文章。「前の文章にもどす」で使う
+  let beforeHeads = [];
 
   const go = (el) => { el.focus({ preventScroll: true }); el.scrollIntoView(); };
   const has = (topic, say) => picked.some((p) => p.topic === topic && p.say === say);
@@ -76,8 +79,7 @@
       const asks = t ? on.map((s) => (agree(s.label) ? `${s.label}と思います。${s.ask}` : s.ask)) : [other].filter(Boolean);
       return { t, title: t?.area ?? e.place ?? '', place: t ? '' : e.place ?? '', asks, exps: e.exps ?? [], exp: e.exp ?? '', wish: !t || has(id, '') ? e.wish ?? '' : '', empty: !t && !f.each[id] };
     });
-    const some = all.filter((p) => !p.empty);
-    return some.length ? some : all.slice(0, 1);
+    return all.filter((p) => !p.empty);
   }
 
   // いまえらんでいるものに合わせて、見せる所を変える
@@ -92,7 +94,7 @@
     }
     $('add-other').hidden = !now.includes('other') || now.includes('other3');
     $('bar').hidden = !now.length;
-    const n = `意見は${points().length}つ`;
+    const k = points().length, n = k ? `意見は${k}つ` : '意見は、まだ入っていません';
     if ($('picked').textContent !== n) $('picked').textContent = n;
   }
 
@@ -105,14 +107,15 @@
   }
 
   function save() {
-    const ok = store.set(KEY, { f: read(), text: text.value, last, made: !$('result').hidden, counted });
+    const ok = store.set(KEY, { f: read(), text: text.value, last, heads, made: !$('result').hidden, counted });
+    kept = ok;
     $('saved').textContent = ok ? 'ここまでを、この端末に残しました。休んでも、続きから書けます。' : 'この端末には残せませんでした。消える前に、文章をコピーしてください。';
   }
 
   // 1つずつ出すためのボタン。下書きの (1) (2) の番号で分ける
   let pieces = [];
   function drawPieces() {
-    pieces = PC.piecesOf(text.value);
+    pieces = PC.piecesOf(text.value, heads);
     $('pieces').hidden = !pieces.length;
     const row = $('pieces').lastElementChild;
     if (row.childElementCount !== pieces.length) {
@@ -129,21 +132,24 @@
 
   // follow: まだ自分で直していない骨組みを、答えに合わせて作り直すか
   function refresh(follow = true) {
-    const f = read(), ps = picked.length ? points(f) : [], fresh = ps.length ? PC.skeleton(c, f.who, ps) : '';
-    if (follow && (!text.value.trim() || text.value === last)) text.value = last = fresh;
+    const f = read(), ps = points(f), fresh = ps.length ? PC.skeleton(c, f.who, ps) : '';
+    if (follow && (!text.value.trim() || text.value === last)) { text.value = last = fresh; heads = PC.headsOf(ps); }
+    // 意見がひとつもなくなったら、空の下書きを出せないように、出す所をかくす（本人が書き直した文章があれば、そのまま残す）
+    if (follow && !text.value.trim()) $('result').hidden = true;
     $('swap').hidden = !fresh || text.value === fresh;
     $('kept').hidden = text.value === fresh || Boolean(reply && !$('from-ai').hidden);
     $('undo').hidden = !before;
     $('thin').hidden = ps.some((p) => p.exp || p.exps.length);
     $('count').textContent = `${[...text.value.replace(/\s/g, '')].length}字`;
-    if (reply) $('prompt').value = PC.findPages(c, text.value.trim());
     drawPieces();
+    if (reply) $('prompt').value = PC.findPages(c, text.value.trim(), pieces.length);
   }
-  function update() { fromAI(false); draw(); if (!$('result').hidden) refresh(); save(); }
+  function update() { fromAI(false); $('blank').hidden = true; draw(); if (!$('result').hidden) refresh(); save(); }
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!picked.length) return;
+    // 何も入っていないときは、下書きを作らない。回数も数えない
+    if (!points().length && !text.value.trim()) { $('blank').hidden = false; go($('blank')); return; }
     $('result').hidden = false;
     count();
     refresh(); save();
@@ -157,21 +163,21 @@
     $(`place-${next}`).focus();
   });
   text.addEventListener('input', () => { before = ''; refresh(false); save(); });
-  $('swap').addEventListener('click', () => { before = text.value; text.value = last = ''; fromAI(false); refresh(); save(); text.focus(); });
-  $('undo').addEventListener('click', () => { text.value = before; before = ''; fromAI(false); refresh(false); save(); text.focus(); });
+  $('swap').addEventListener('click', () => { before = text.value; beforeHeads = heads; text.value = last = ''; fromAI(false); refresh(); save(); text.focus(); });
+  $('undo').addEventListener('click', () => { text.value = before; heads = beforeHeads; before = ''; fromAI(false); refresh(false); save(); text.focus(); });
   $('copy-text').addEventListener('click', () => PC.copy(text.value, text, $('copy-status')));
 
   // 要約のない案件だけ: AIに、関係するページをさがしてもらう。返ってきた文を、下書きに足す。本人の文は変えない
   if (reply) {
     $('copy-prompt').addEventListener('click', () => { refresh(); PC.copy($('prompt').value, $('prompt'), $('prompt-status')); });
     reply.addEventListener('input', () => {
-      const found = PC.pagesIn(reply.value), added = found && PC.withPages(text.value.trim(), found);
+      const found = PC.pagesIn(reply.value), added = found && PC.withPages(text.value.trim(), found, heads);
       $('reply-why').textContent = !reply.value.trim() || added ? ''
         : PC.isPrompt(reply.value) ? 'これは、AIに渡す文章です。AIの返事のほうを、コピーしてください。'
         : found === null ? '「【ここから】」と「【ここまで】」の印が、見つかりません。使いたい文だけをコピーして、上の「下書き」に貼り付けてください。'
         : '下書きに足せる文は、ありませんでした。下書きは、このまま出せます。';
       if (!added) return;
-      before = text.value; text.value = added;
+      before = text.value; beforeHeads = heads; text.value = added;
       reply.value = '';
       fromAI(true);
       refresh(false); save();
@@ -196,18 +202,27 @@
 
   $('erase').addEventListener('click', () => { $('erase-ask').hidden = false; $('erase-no').focus(); });
   $('erase-no').addEventListener('click', () => { $('erase-ask').hidden = true; $('erase').focus(); });
-  $('erase-yes').addEventListener('click', () => {
-    store.del(KEY);
-    form.reset(); fill({}); text.value = last = before = '';
-    if (reply) reply.value = $('reply-why').textContent = '';
+  // 画面に出ている文章も、ぜんぶ消す
+  function wipe(done) {
+    form.reset(); fill({}); text.value = last = before = ''; heads = beforeHeads = [];
+    if (reply) reply.value = $('reply-why').textContent = $('prompt').value = '';
     fromAI(false);
-    picked = START;
-    $('erase-ask').hidden = $('result').hidden = true;
+    picked = START; kept = false;
+    $('erase-ask').hidden = $('result').hidden = $('blank').hidden = true;
     draw();
     $('saved').textContent = '';
+    $('erased').textContent = done;
     $('erased').hidden = false;
+  }
+  $('erase-yes').addEventListener('click', () => {
+    wipe(store.del(KEY) ? '書いたことを、この端末から消しました。' : '画面からは消しましたが、この端末に残っているものを消せませんでした。ブラウザの設定から、このサイトのデータ（Cookie とサイトデータ）を消してください。');
     go($('erased'));
   });
+  // 「このサイト」の「ぜんぶ消す」や、ほかのタブで消されたら、この画面に残っている文章も消す（もどるボタンで、もう一度見えないように）
+  const gone = () => { if (kept && !store.has(KEY)) wipe('書いたことは、ほかの画面で消されました。この画面からも消しました。'); };
+  window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) gone(); });
+  window.addEventListener('pageshow', gone);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) gone(); });
 
   // 前の続きから始める。文章は、残してあるものを変えない。「思うこと」は、いまの要約にもあるときだけ使う
   // 2026-12-17 より前の形（1つの話題だけ）も読めるようにする
@@ -218,14 +233,17 @@
   };
   const old = store.get(KEY), f = old?.f && renew(old.f);
   counted = Boolean(old?.counted);
+  kept = Boolean(old);
   if (f) {
     const still = f.picked.filter((p) => isOther(p.topic) || c.topics.some((t) => t.id === p.topic && (!p.say || t.stances.some((s) => s.label === p.say))));
     picked = still.length ? still : START;
     fill(f);
     text.value = old.text ?? ''; last = old.last ?? '';
+    heads = old.heads ?? PC.headsOf(points()); // 2026-12-21 より前に残したものには、heads がない
+    if (!points().length && text.value === last) text.value = last = ''; // 前は、何も入れなくても、書き出しだけの下書きができた
   } else fill({});
   draw();
-  if (old?.made && (picked.length || text.value)) { $('result').hidden = false; refresh(false); }
+  if (old?.made && text.value.trim()) { $('result').hidden = false; refresh(false); }
   if (f) $('saved').textContent = '前に書いた続きから始められます。';
   for (const b of document.querySelectorAll('.js')) b.hidden = false;
 })();

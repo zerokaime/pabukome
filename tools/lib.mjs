@@ -21,6 +21,35 @@ export const squash = (s) => s.normalize('NFKC').replace(/\s+/g, '');
 // 日本時間の「今日」を 2026-12-16 の形で返す
 export const todayJst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 
+// 本当にある日付か（2027-02-29 のような、ない日付は false）
+export const isDay = (s) => /^\d{4}-\d\d-\d\d$/.test(s ?? '') && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+
+// 公式ページの締め切りの表記（quote）から、日付を読む。「令和8年12月21日（月）から1月20日（水）まで」「2027年1月15日17時0分」「2027/1/15」「R9.1.15」など
+// 年が書かれていないときは、前の日付の年（月日が前にもどるときは、次の年）。一度も年が出てこないときは、年を '' にする
+export function quoteDays(quotes) {
+  const out = [];
+  let year = 0, before = '';
+  for (const m of squash((quotes ?? []).join(' / ')).matchAll(/(?:(?:令和|R)(\d{1,2}|元)[年./]|(20\d\d)[年./-])?(?:[(（](?:(?:令和|R)(\d{1,2}|元)|(20\d\d))年?[)）])?年?(?:(\d{1,2})月(\d{1,2})日|(?<=[年./-])(\d{1,2})[./-](\d{1,2})(?!\d))/g)) {
+    const wa = m[1] ?? m[3], ad = m[2] ?? m[4];
+    const md = `${(m[5] ?? m[7]).padStart(2, '0')}-${(m[6] ?? m[8]).padStart(2, '0')}`;
+    if (ad) year = Number(ad);
+    else if (wa) year = 2018 + (wa === '元' ? 1 : Number(wa));
+    else if (year && md < before) year++;
+    before = md;
+    out.push({ year: year || '', md });
+  }
+  return out;
+}
+// 締め切りの日が、公式ページの表記の日付と合っているか。合う 'ok'、合わない 'bad'、日付が読めない 'unread'
+export function endAgrees(end, quotes) {
+  const days = quoteDays(quotes);
+  if (!days.length) return 'unread';
+  const same = (d) => d.md === end.slice(5) && (!d.year || d.year === Number(end.slice(0, 4)));
+  if (!days.some(same)) return 'bad';
+  // 初めの日付とだけ同じで、もっとあとの日付が書いてあるなら、始まりの日を締め切りに取りちがえている
+  return !days.slice(1).some(same) && days.some((d) => d.year && `${d.year}-${d.md}` > end) ? 'bad' : 'ok';
+}
+
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
 export const jaDate = (iso, withYear = true) => {
   const [y, m, d] = iso.split('-').map(Number);

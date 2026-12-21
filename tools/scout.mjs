@@ -53,14 +53,19 @@ export function normalUrl(u) {
 }
 const egovId = (u) => { try { const x = new URL(u); return x.host === 'public-comment.e-gov.go.jp' ? x.searchParams.get('id') : null; } catch { return null; } };
 
-// もう載せている案件と同じか。アドレス（案件のページか資料）か、名前で見る
+// どこの募集か（国、県、市）。item は source に、案件はそのまま書いてある
+const placeKey = (x) => (x.level === '国' ? '国' : [x.level, x.pref, x.level === '市区町村' ? x.city : ''].map((s) => s ?? '').join('|'));
+// もう載せている案件と同じか。アドレス（案件のページか資料）か、名前で見る。
+// 名前で見るのは、同じ県や市どうしだけ（「第8期障害福祉計画（案）」のような、どこのまちでも同じ名前を、ほかのまちの案件と取りちがえないため）
 export function sameCase(item, cases) {
   const u = item.url && sameUrl(normalUrl(item.url));
   const id = item.url && egovId(item.url);
   const name = squash(item.title ?? '').replace(/についての意見・情報の募集について|に関する意見募集|への意見募集|について$|（案）|\(案\)/g, '');
   return cases.find((c) => {
     if (u && [c.page, ...(c.docs ?? []).map((d) => d.url)].some((x) => x && sameUrl(x) === u)) return true;
-    if (id && egovId(c.page) === id) return true;
+    const cid = c.page && egovId(c.page);
+    if (id && cid) return id === cid; // 国の案件は、番号でわかる
+    if (placeKey(item.source ?? item) !== placeKey(c)) return false;
     const n = squash(c.name ?? '').replace(/（案）|\(案\)/g, '');
     return name.length >= 8 && n.length >= 8 && (name.includes(n) || n.includes(name));
   });
@@ -106,7 +111,7 @@ export function sift(items, { today = todayJst(), cases = loadCases(), seen = {}
     const have = sameCase(x, cases);
     // 予告（when）だけの案件が、受付中になったときは、新しく拾う（予告のファイルは、運営者が外す）
     if (have && !(have.when && x.status === '受付中')) { dup.push({ ...x, have: have.id }); continue; }
-    if (fresh.some((y) => (x.url && y.url && sameUrl(y.url) === sameUrl(x.url)) || sameCase(x, [{ name: y.title, page: y.url }]))) continue;
+    if (fresh.some((y) => (x.url && y.url && sameUrl(y.url) === sameUrl(x.url)) || sameCase(x, [{ ...y.source, name: y.title, page: y.url, docs: [] }]))) continue;
     fresh.push({ ...x, ...(have && { replaces: have.id }) });
   }
   return { fresh, dup, ended };

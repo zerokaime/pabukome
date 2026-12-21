@@ -36,10 +36,17 @@ function copy(from, to) {
   for (const name of readdirSync(from)) copy(join(from, name), join(to, name));
 }
 
-// 行き先をまちがえて、関係のないフォルダを消さないように、中身があるのに .git がないフォルダでは止まる
-if (dest && existsSync(out) && readdirSync(out).length && !existsSync(join(out, '.git'))) {
-  console.error('行き先のフォルダに、中身があるのに .git がない。まちがったフォルダかもしれないので、やめた');
-  process.exit(1);
+// 行き先は、中を消して作り直す。まちがえて、関係のないフォルダを消さないように、次のどれかなら止まる
+const same = (p) => resolve(p).toLowerCase();
+const inside = (a, b) => same(a) === same(b) || same(a).startsWith(same(b).replace(/[\\/]+$/, '') + sep); // a が b と同じか、b の中にある
+if (dest) {
+  const here = existsSync(out) ? readdirSync(out) : [];
+  const why = inside(root, out) ? 'この作業場そのものか、この作業場の入っているフォルダ'
+    : inside(out, root) && same(out) !== same(join(root, 'upload')) ? 'この作業場の中のフォルダ'
+    : here.length && !here.includes('.git') ? '中身があるのに .git がないフォルダ'
+    : here.some((n) => n !== '.git') && !existsSync(join(out, 'tools', 'pack.mjs')) ? '中に、このサイトのファイル（tools/pack.mjs）がないフォルダ'
+    : '';
+  if (why) { console.error(`行き先（${out}）が、${why}なので、やめた。まちがったフォルダかもしれない`); process.exit(1); }
 }
 function clear() { for (const name of readdirSync(out)) if (name !== '.git') remove(join(out, name)); }
 if (existsSync(out)) clear(); else mkdirSync(out, { recursive: true });

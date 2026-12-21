@@ -20,12 +20,15 @@ const base = (c) => { const s = String(c).replace(/[（(].*/, ''); return s.repl
 const key = (pref, city) => `${pref}|${base(city)}`;
 // もう一覧にあるまちと、運営者が一覧から外した（hidden）まちは、ここにも出さない
 const skip = new Set(loadCases().filter((c) => c.city).map((c) => key(c.pref, c.city)));
-// まちの公式ページでないもの（行政情報の会社、国、SNS など）は、確かめに使わない
-const NOT_TOWN = /bjamp|mekata|mhlw\.go|cao\.go|e-gov|note\.com|prtimes|wikipedia|youtube|x\.com|twitter|facebook|instagram|line\.me/;
+// まちの公式ページでないもの（行政情報の会社、地域の情報サイト、国、SNS など）は、確かめに使わない
+const NOT_TOWN = /bjamp|mekata|\/\/[^/]*navi\.|ameblo|goguynet|mhlw\.go|cao\.go|e-gov|note\.com|prtimes|wikipedia|youtube|x\.com|twitter|facebook|instagram|line\.me/;
 const KEYWORD = /障害|障がい|障碍/;
+// 締め切りの日が、ページにあるか。年がついているときは、年も合うものだけ（3年前の募集のページを、いまの募集と取りちがえないように）
 const dayIn = (text, iso) => {
-  const [, m, d] = iso.split('-').map(Number);
-  return new RegExp(`(?<!\\d)(${m}月${d}日|${m}/${d}(?!\\d))`).test(text);
+  const [y, m, d] = iso.split('-').map(Number);
+  const year = '(?:(?:令和|R)(\\d{1,2})|(20\\d\\d))[年./]?(?:[(（][^)）]{1,8}[)）])?年?';
+  return [...text.matchAll(new RegExp(`(?:${year})?(?<!\\d)(?:0?${m}月0?${d}日|0?${m}/0?${d}(?!\\d))`, 'g'))]
+    .some(([, wa, ad]) => (wa ? 2018 + Number(wa) === y : ad ? Number(ad) === y : true));
 };
 // ページの題から、計画の名前を取る。「…について - 宮城県大郷町」のような、まちのサイトの名前をのける
 const planOf = (raw, fallback) => {

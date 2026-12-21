@@ -22,7 +22,7 @@
 <link rel="alternate" type="application/rss+xml" title="できる！パブコメくん" href="../feed.xml">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../style.css?v=619535ae">
+<link rel="stylesheet" href="../style.css?v=a28f06f8">
 </head>
 <body>
 <a class="skip" href="#main">本文へ</a>
@@ -31,7 +31,7 @@
 <nav aria-label="サイトの中"><ul role="list"><li><a href="../index.html">一覧</a></li><li><a href="../kakikata.html">書き方</a></li><li><a href="../machi.html">まちがないとき</a></li><li><a href="../about.html">このサイト</a></li></ul></nav>
 </div></header>
 <main id="main" class="wrap">
-<div class="deadline"><p class="label">しめきり</p><p class="date">2027年1月20日（水）</p><p class="left" data-left="2027-01-20"></p>
+<div class="deadline"><p class="label">しめきり</p><p class="date">2027年1月20日（水）</p><p class="left" data-left="2027-01-20" data-time=""></p>
 <p>郵便は、この日までに届くことが必要な場合があります。早めに出すと安心です。</p></div>
 <p class="warn when-closed">受付は終わりました。</p>
 
@@ -42,7 +42,7 @@
 <p class="when-open"><a class="button first js" href="#topics" hidden>すぐに書く</a></p>
 
 <h2>書くための要約</h2>
-<div class="note"><p>要約はまだです。要約がなくても、下で下書きを作れます。計画の中身は、<a href="https://www.city.kitakyushu.lg.jp/contents/17600467.html">素案（12月21日から、公式ページで公開されます）</a>で読めます。</p></div>
+<div class="note"><p>要約はまだです。要約がなくても、下で下書きを作れます。計画の中身は、<a href="https://www.city.kitakyushu.lg.jp/files/001242759.pdf">素案（PDF）</a>で読めます。</p></div>
 <div class="when-open"><noscript><p class="warn">下書き作りは、ブラウザのJavaScriptを使います。いまは止まっているので、動きません。</p></noscript>
 <p id="erased" class="note" tabindex="-1" hidden>書いたことを、この端末から消しました。</p>
 <h2 id="topics" tabindex="-1">下書きを作る</h2>
@@ -50,6 +50,7 @@
 <fieldset class="js" hidden><legend>あなたのことで、当てはまるものを押してください</legend>
 <p class="small">下書きの初めに入ります。言いたくなければ、押さなくて大丈夫です。家族、ヘルパー、事業所の職員などは、「支援者」をえらんでください。</p><label class="choice"><input type="checkbox" name="who" value="私は、障害のある本人です。"><span>私は、障害のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、病気のある本人です。"><span>私は、病気のある本人です。</span></label><label class="choice"><input type="checkbox" name="who" value="私は、障害や病気のある人の支援者です。"><span>私は、障害や病気のある人の支援者です。</span></label></fieldset>
 
+<p id="blank" class="warn" tabindex="-1" hidden>意見が、まだ入っていません。「どう思いますか」を1つ押すか、下の欄に少し書くと、下書きができます。</p>
 <div class="more" id="more-other" hidden>
 <div class="field"><label for="place-other">計画の、どこについてですか</label>
 <p class="small" id="place-hint-other">ページ番号や、項目の名前。わからなければ「移動のこと」のような言葉でもかまいません。</p>
@@ -111,7 +112,7 @@
 <ol class="steps">
 <li>AIに渡す文章をコピーします。<br><button type="button" id="copy-prompt">AIに渡す文章をコピー</button><span class="status" id="prompt-status" role="status"></span></li>
 <li>使っているAIを開きます。無料のままで使えます。<br><span class="row"><a class="button" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT（新しいタブ）</a> <a class="button" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini（新しいタブ）</a> <a class="button" href="https://claude.ai/new" target="_blank" rel="noopener">Claude（新しいタブ）</a> </span></li>
-<li>入力する所に貼り付けて、送ります。「資料が読めません」と言われたら、資料を端末に保存して、いっしょに送ってください: <a href="https://www.city.kitakyushu.lg.jp/contents/17600467.html">素案（12月21日から、公式ページで公開されます）</a></li>
+<li>入力する所に貼り付けて、送ります。「資料が読めません」と言われたら、資料を端末に保存して、いっしょに送ってください: <a href="https://www.city.kitakyushu.lg.jp/files/001242759.pdf">素案（PDF）</a>、<a href="https://www.city.kitakyushu.lg.jp/files/001242760.pdf">素案の概要版（PDF）</a>、<a href="https://www.city.kitakyushu.lg.jp/files/001242758.txt">素案（文字だけの版、テキスト）</a>、<a href="https://www.city.kitakyushu.lg.jp/files/001243366.pdf">参考資料（PDF）</a></li>
 <li><label for="reply">AIの返事をぜんぶコピーして、ここに貼り付けます。さがした文だけが、上の「下書き」に入ります。</label>
 <textarea id="reply" rows="3"></textarea>
 <p id="reply-why" role="status"></p></li>
@@ -130,23 +131,23 @@
 <p>北九州市 保健福祉局 障害福祉部 障害福祉企画課（電話 <a href="tel:093-582-2453">093-582-2453</a>、ファックス 093-582-2425）<br>ファックス 093-582-2425</p>
 <p class="small">頼んでも断られて困ったときは、国の<a href="https://www8.cao.go.jp/shougai/suishin/sabekai_tsunagu.html">つなぐ窓口</a>に相談できます。年末年始は休みです。</p></div>
 <h2>資料</h2>
-<ul><li><a href="https://www.city.kitakyushu.lg.jp/contents/17600467.html">素案（12月21日から、公式ページで公開されます）</a></li><li><a href="https://www.city.kitakyushu.lg.jp/files/001241972.pdf">意見提出様式（PDF）</a></li><li><a href="https://www.city.kitakyushu.lg.jp/files/001241973.docx">意見提出様式（Word）</a></li><li><a href="https://www.city.kitakyushu.lg.jp/contents/17600467.html">公式ページ</a></li></ul>
+<ul><li><a href="https://www.city.kitakyushu.lg.jp/files/001242759.pdf">素案（PDF）</a></li><li><a href="https://www.city.kitakyushu.lg.jp/files/001242760.pdf">素案の概要版（PDF）</a></li><li><a href="https://www.city.kitakyushu.lg.jp/files/001242758.txt">素案（文字だけの版、テキスト）</a></li><li><a href="https://www.city.kitakyushu.lg.jp/files/001243366.pdf">参考資料（PDF）</a></li><li><a href="https://www.city.kitakyushu.lg.jp/files/001242762.pdf">意見募集要項（PDF）</a></li><li><a href="https://www.city.kitakyushu.lg.jp/files/001241972.pdf">意見提出様式（PDF）</a></li><li><a href="https://www.city.kitakyushu.lg.jp/files/001241973.docx">意見提出様式（Word）</a></li><li><a href="https://www.city.kitakyushu.lg.jp/contents/17600467.html">公式ページ</a></li></ul>
 
 
 <div class="when-closed"><h2>聞きたいことがあるとき</h2>
 <p>北九州市 保健福祉局 障害福祉部 障害福祉企画課（電話 <a href="tel:093-582-2453">093-582-2453</a>、ファックス 093-582-2425）</p></div>
-<p class="small">この案件の締め切りは、2026年12月19日（土）に、公式ページで確かめました。</p>
+<p class="small">この案件の締め切りは、2026年12月21日（月）に、公式ページで確かめました。</p>
 <p><a href="../index.html">一覧にもどる</a></p>
 </main>
 <footer class="foot"><div class="wrap wide">
 <p>個人が作っているサイトです。役所のサイトではありません。</p>
-<p>最終チェック日: 2026年12月19日（土）。この日に、載せている締め切りを公式ページで確かめました。</p>
+<p>最終チェック日: 2026年12月21日（月）。この日に、載せている締め切りを公式ページで確かめました。</p>
 <p><a href="https://forms.gle/DjpTBFoLuM3Eh8pt7">まちがいを知らせる（フォーム）</a> <a href="https://github.com/zerokaime/pabukome">GitHub</a></p>
 </div></footer>
-<script type="application/json" id="case-data">{"id":"kitakyushu-shogai8","name":"（次期）北九州市障害福祉計画・障害児福祉計画（素案）","page":"https://www.city.kitakyushu.lg.jp/contents/17600467.html","docs":[{"text":"素案（12月21日から、公式ページで公開されます）","url":"https://www.city.kitakyushu.lg.jp/contents/17600467.html"}],"counter":"https://pabukome-count.zerokaime.workers.dev","home":"https://zerokaime.github.io","topics":[]}</script>
-<script src="../common.js?v=619535ae" defer></script>
-<script src="../text.js?v=619535ae" defer></script>
-<script src="../prompt.js?v=619535ae" defer></script>
-<script src="../draft.js?v=619535ae" defer></script>
+<script type="application/json" id="case-data">{"id":"kitakyushu-shogai8","name":"（次期）北九州市障害福祉計画・障害児福祉計画（素案）","page":"https://www.city.kitakyushu.lg.jp/contents/17600467.html","docs":[{"text":"素案（PDF）","url":"https://www.city.kitakyushu.lg.jp/files/001242759.pdf"},{"text":"素案の概要版（PDF）","url":"https://www.city.kitakyushu.lg.jp/files/001242760.pdf"},{"text":"素案（文字だけの版、テキスト）","url":"https://www.city.kitakyushu.lg.jp/files/001242758.txt"},{"text":"参考資料（PDF）","url":"https://www.city.kitakyushu.lg.jp/files/001243366.pdf"}],"counter":"https://pabukome-count.zerokaime.workers.dev","home":"https://zerokaime.github.io","topics":[]}</script>
+<script src="../common.js?v=a28f06f8" defer></script>
+<script src="../text.js?v=a28f06f8" defer></script>
+<script src="../prompt.js?v=a28f06f8" defer></script>
+<script src="../draft.js?v=a28f06f8" defer></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 // 要約の確認: 要約の中の数字や言葉が、書いてあるページに本当にあるかを、原文で確かめる。
 // 使い方: node tools/verify.mjs 案件のid 原文のPDFの場所
 // 原文がWordのときは、目次のページ番号に合わせて、ページごとに改ページ文字（\f）で区切った .txt を作って渡す。
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { calcOk, loadCases, NOTE, NOTE_FROM, noteOk, squash } from './lib.mjs';
+import { pdfModes, pdfPages } from './web.mjs';
 
 const [id, pdf] = process.argv.slice(2);
 const c = loadCases().find((x) => x.id === id);
@@ -11,11 +11,10 @@ if (!c?.summary || !pdf || !existsSync(pdf)) {
   console.error('使い方: node tools/verify.mjs 案件のid 原文のPDFの場所');
   process.exit(2);
 }
-const exe = ['C:/Program Files/Git/mingw64/bin/pdftotext.exe'].find(existsSync) ?? 'pdftotext';
-// 表の読み方で結果が変わることがあるので、3通りで文字を取り出し、どれかに有ればよいとする
-const read = (mode) => /\.txt$/.test(pdf) ? readFileSync(pdf, 'utf8').split('\f') : execFileSync(exe, [mode, '-enc', 'UTF-8', pdf, '-'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\f');
-const raw = read('-raw');
-const pagesBy = [read('-table'), read('-layout'), raw].map((pages) => pages.map(squash));
+// 表の読み方で結果が変わることがあるので、3通りで文字を取り出し、どれかに有ればよいとする（使える読み方は、道具によってちがう。web.mjs）
+const texts = /\.txt$/.test(pdf) ? [readFileSync(pdf, 'utf8').split('\f')] : pdfModes().map((mode) => pdfPages(pdf, mode));
+const raw = texts.at(-1);
+const pagesBy = texts.map((pages) => pages.map(squash));
 
 const { offset } = c.summary.source;
 const { topics } = c.summary;

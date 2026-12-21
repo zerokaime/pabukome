@@ -16,9 +16,12 @@ on:
         description: この回で使ってよいドル（こえそうなら、そこで止める）
         default: "25"
       dry_run:
-        description: 試しだけ（AIを使わない。見る と えらぶ だけ。プルリクエストも作らない）
+        description: 試しだけ（AIを使わない。見る と えらぶ と、原文のPDFが読めるか だけ。プルリクエストも作らない）
         type: boolean
         default: false
+      only:
+        description: 1件だけに要約をつけるときの、案件のid（ふつうは空のまま。AIを使う）
+        default: ""
 
 permissions:
   contents: write
@@ -43,12 +46,12 @@ jobs:
           node-version: 24
 
       - name: PDFの道具を入れる
-        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils qpdf
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils poppler-data qpdf
 
       # 前の週のプルリクエストが、まだマージも閉じもされていないときは、動かない（同じ案件を二重に作って、お金を使わないため）
       - name: 前の週のプルリクエストを見る
         id: open
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && !inputs.only }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -65,6 +68,7 @@ jobs:
           PABUKOME_SUMMARIES: ${{ inputs.summaries || '5' }}
           PABUKOME_MAX_USD: ${{ inputs.max_usd || '25' }}
           PABUKOME_DRY: ${{ inputs.dry_run && '1' || '0' }}
+          PABUKOME_ONLY: ${{ !inputs.dry_run && inputs.only || '' }}
         run: node tools/weekly.mjs "$RUNNER_TEMP/pr-body.md"
 
       - name: 下書きの回数を取ってくる
@@ -83,6 +87,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUILD: ${{ steps.build.outcome }}
           BASE: ${{ github.event.repository.default_branch }}
+          KIND: ${{ inputs.only && 'only' || 'weekly' }}
         run: |
           body="$RUNNER_TEMP/pr-body.md"
           title="$RUNNER_TEMP/pr-title.txt"
@@ -91,7 +96,8 @@ jobs:
           [ "$BUILD" = "success" ] || printf '\n\n**ページを作る所（build.mjs）で止まりました。docs は古いままです。Actions の記録を見てください。**\n' >> "$body"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          branch="weekly/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$GITHUB_RUN_NUMBER"
+          # 1件だけの実行は、名前を分ける（開いたままでも、毎週の自動が止まらないように）
+          branch="$KIND/$(TZ=Asia/Tokyo date +%Y-%m-%d)-$GITHUB_RUN_NUMBER"
           git switch -c "$branch"
           git add -A data docs
           if git diff --cached --quiet; then echo "変わったものがないので、プルリクエストは作らない"; exit 0; fi
@@ -104,6 +110,6 @@ jobs:
         if: ${{ always() && (steps.open.outputs.busy == '1' || steps.weekly.outcome == 'failure' || steps.build.outcome == 'failure') }}
         run: |
           if [ "${{ steps.open.outputs.busy }}" = "1" ]; then echo "::error::前の週のプルリクエストが、まだ開いています。マージするか閉じてから、もう一度動かしてください。"; fi
-          if [ "${{ steps.weekly.outcome }}" = "failure" ]; then echo "::error::weekly.mjs が失敗しました（APIのエラー、残高の不足など）。そこまでの結果は、プルリクエストにしました。"; fi
+          if [ "${{ steps.weekly.outcome }}" = "failure" ]; then echo "::error::weekly.mjs が失敗しました（APIのエラー、残高の不足、要約が1件もできなかった、など）。くわしい理由は、この実行の「Summary」にあります。"; fi
           if [ "${{ steps.build.outcome }}" = "failure" ]; then echo "::error::build.mjs が失敗しました。"; fi
           exit 1

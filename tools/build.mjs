@@ -2,7 +2,7 @@
 // 使い方: node tools/build.mjs
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { at, formsOf, jaDate, loadCases, mailsOf, readJson, readJsonIf, todayJst, topicPrint } from './lib.mjs';
+import { at, formsOf, isDay, jaDate, loadCases, mailsOf, readJson, readJsonIf, todayJst, topicPrint } from './lib.mjs';
 
 const site = readJson('data/site.json');
 const AREAS = readJson('data/areas.json'); // 暮らしに近い順。押すだけで使える文も、ここにある
@@ -28,8 +28,7 @@ const ul = (items) => html`<ul>${items.map((x) => html`<li>${x}</li>`)}</ul>`;
 // ---- データの確かめ ----
 const stop = []; // あれば、ページを作らずに止まる
 const ask = [];  // 公開の前に決めること、直すこと
-const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'docs', 'office', 'result', 'prev', 'summary', 'hidden', 'checked'];
-const isDay = (s) => /^\d{4}-\d\d-\d\d$/.test(s ?? '') && !Number.isNaN(Date.parse(s));
+const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endTime', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'docs', 'office', 'result', 'prev', 'summary', 'hidden', 'checked'];
 // hidden のある案件は、一覧にも、ページにも、お知らせにも出さない（ファイルは消さない）
 const cases = loadCases().filter((c) => !c.hidden);
 // 要約の中の項目に、その分野の名前と、押すだけで使える文を足して、暮らしに近い順にならべる
@@ -82,6 +81,7 @@ for (const c of cases) {
   if (c.level === '市区町村' && !c.city) bad('city がない');
   if (!site.fields.includes(c.field)) bad(`field「${c.field}」が site.json の fields にない`);
   if (c.when ? c.start || c.end : !(isDay(c.start) && isDay(c.end) && c.start <= c.end)) bad('when だけ、または start と end を正しい日付で書く');
+  if (c.endTime !== undefined && !(c.end && /^([01]\d|2[0-3]):[0-5]\d$/.test(c.endTime))) bad('endTime は、締め切りの時刻。17:15 の形で、end といっしょに書く');
   if (!c.when) for (const k of ['who', 'need', 'ways', 'docs']) if (!c[k]?.length) bad(`「${k}」がない`);
   for (const u of [c.page, ...(c.docs ?? []).map((d) => d.url), ...(c.ways ?? []).map((w) => w.url).filter(Boolean)]) if (!/^(https:\/\/|mailto:)/.test(u ?? '')) bad(`アドレスが https でない: ${u}`);
   const ids = (c.summary?.topics ?? []).map((t) => t.id);
@@ -177,7 +177,7 @@ ${['common.js', ...scripts].map((s) => html`<script src="${up}${s}?v=${VER}" def
 }
 
 // ---- 一覧 ----
-const card = (c) => html`<li class="case" data-level="${c.level}" data-pref="${c.pref}" data-city="${c.city}" data-field="${c.field}" data-start="${c.start}" data-end="${c.end}">
+const card = (c) => html`<li class="case" data-level="${c.level}" data-pref="${c.pref}" data-city="${c.city}" data-field="${c.field}" data-start="${c.start}" data-end="${c.end}" data-time="${c.endTime}">
 <div class="when">${c.end
     ? html`<span>しめきり</span><b>${jaDate(c.end, false).replace(/（.*/, '')}</b><span class="left">受付中</span>`
     : html`<span>しめきり</span><b>まだ</b><span class="left">これから</span>`}</div>
@@ -250,10 +250,9 @@ const whoOf = (c) => (c.field === '障害福祉' ? WHO : [...WHO, ...WHO_TOWN]);
 const LAW = 'https://laws.e-gov.go.jp/law/425AC0000000065#Mp-Ch_3-At_7-Pr_2';
 const TSUNAGU = 'https://www8.cao.go.jp/shougai/suishin/sabekai_tsunagu.html';
 // さがしても見つからなかった、という文は、さがした範囲（35〜75ページ）も見せる
-const pageOf = (f) => {
-  if (!(f.range?.[1] > f.range?.[0])) return f.p;
-  return f.q ? `${f.p}ページ、さがしたのは${f.range.join('〜')}` : f.range.join('〜');
-};
+const pageOf = (f) => (f.range?.[1] > f.range?.[0] ? `${f.p}ページ、さがしたのは${f.range.join('〜')}` : f.p);
+// そのページにある言葉（q）がなく、さがした範囲だけの文（「〜は、見つかりませんでした」）
+const onlyRange = (f) => !f.q?.length && f.range?.[1] > f.range?.[0];
 // 表紙など、ページ番号のない所は、p を0より小さくしておく
 const pageText = (f) => (f.p < 1 ? 'の表紙' : `${pageOf(f)}ページ`);
 // 原文がPDFなら、そのページを開く。Wordや、押すと保存される形（アドレスが .pdf で終わらない）は、ページを指して開けないので、番号だけを見せる
@@ -285,6 +284,11 @@ const linkPages = (s, f) => {
 };
 // 文の終わりのリンク。文の中に、ほかのページの話があるときは、そのページもならべる（「原文22ページ・24ページ」）
 const src = (s, f) => {
+  // 「見つからなかった」だけの文は、さがした範囲だとわかるように書き、範囲の初めのページを開く（12月21日。前は、範囲とちがうページが開く所があった）
+  if (onlyRange(f)) {
+    const seen = inPages(f).map((n, i) => html`${i ? '・' : '原文'}${pageLink(s, n, `${n}ページ`)}`);
+    return html`<span class="src">${seen}${seen.length > 0 && '。'}${pageLink(s, f.range[0], `さがしたのは原文${f.range.join('〜')}ページ`)}</span>`;
+  }
   const more = inPages(f).map((n) => html`・${pageLink(s, n, `${n}ページ`)}`);
   return f.p >= 1 && pageUrl(s, f.p) || isPdf(s) && !s.parts
     ? html`<span class="src"><a href="${pageUrl(s, f.p) || `${s.url}#page=${f.p + s.offset}`}">原文${pageText(f)}</a>${more}</span>`
@@ -292,7 +296,7 @@ const src = (s, f) => {
 };
 // いくつかのページの話がまざる文は、初めに元のページ番号を出す（「63ページ: 課題として、…95ページには、…」。12月21日。岡山市の「家での介助」で、初めの話が何ページかわからない、と運営者が気づいた）。
 // 1つのページだけの文と、初めの文にもうページ番号があるものには、出さない。初めの文が、p のページだけの話でないときは、data のその文に "lead": false を書く
-const lead = (s, f) => f.p >= 1 && f.lead !== false && inPages(f).length > 0 && !/ページ/.test(f.t.split('。')[0]) && html`<b>${pageLink(s, f.p, `${f.p}ページ`)}:</b> `;
+const lead = (s, f) => f.p >= 1 && !onlyRange(f) && f.lead !== false && inPages(f).length > 0 && !/ページ/.test(f.t.split('。')[0]) && html`<b>${pageLink(s, f.p, `${f.p}ページ`)}:</b> `;
 const facts = (s, items) => ul(items.map((f) => html`${lead(s, f)}${linkPages(s, f)} ${src(s, f)}`));
 
 const summaryPart = (c) => {
@@ -332,7 +336,7 @@ ${exps.length > 0 && html`<fieldset><legend>当てはまるものを押してく
 <div class="field" id="wish-box-${id}"><label for="wish-${id}">どうしてほしいですか</label><textarea id="wish-${id}" rows="3"></textarea></div></div>`;
 
 // AIに読んでもらう資料
-const docsOf = (c) => c.docs.filter((d) => !/用紙|様式|意見書|動画|案内|要領/.test(d.text));
+const docsOf = (c) => c.docs.filter((d) => !/用紙|様式|意見書|動画|案内|要領|要項/.test(d.text));
 
 // 要約のない案件だけに出す。AIの役目は、資料を読んで、関係するページをさがすこと。下書きの添削は頼まない
 const aiPart = (c) => html`<details class="topic"><summary><span class="area">あなたが使うAIに、関係するページをさがしてもらう</span><span class="ttl">使いたい人だけ。ページ番号が入ると、役所が直す所を見つけやすくなります。</span></summary>
@@ -365,6 +369,7 @@ ${t.you && html`<p class="you"><b>暮らしで言うと</b><br>${lead(c.summary.
 <ul class="say" role="list">${t.stances.map((x) => html`<li data-topic="${t.id}">${x.label}</li>`)}<li class="js" data-topic="${t.id}" data-own hidden>自分の言葉で書く</li></ul>
 ${morePart(t.id, t.exps)}</div></details>`)}
 <ul class="say js" role="list" hidden><li data-topic="other" data-own>ここにないことを書く</li></ul>`}
+<p id="blank" class="warn" tabindex="-1" hidden>意見が、まだ入っていません。「どう思いますか」を1つ押すか、下の欄に少し書くと、下書きができます。</p>
 ${['other', 'other2', 'other3'].map((id) => morePart(id, [], true))}
 <button type="button" id="add-other" hidden>もう1つ、ほかのことを書く</button>
 <div class="bar" id="bar" hidden><p id="picked" role="status"></p><button type="submit" class="first">下書きを見る</button></div>
@@ -428,7 +433,7 @@ function casePage(c) {
       topics: topicsOf(c).map(({ id, area, point, stances }) => ({ id, area, point, stances })),
     },
     body: html`${open
-      ? html`<div class="deadline"><p class="label">しめきり</p><p class="date">${jaDate(c.end)}</p><p class="left" data-left="${c.end}"></p>
+      ? html`<div class="deadline"><p class="label">しめきり</p><p class="date">${jaDate(c.end)}</p><p class="left" data-left="${c.end}" data-time="${c.endTime}"></p>
 <p>${c.endNote ?? '郵便は、この日までに届くことが必要な場合があります。早めに出すと安心です。'}</p></div>
 <p class="warn${!closed && ' when-closed'}">受付は終わりました。</p>
 ${!closed && c.start > today && html`<p class="warn" data-from="${c.start}">受付は、${jaDate(c.start)}からです。</p>`}`

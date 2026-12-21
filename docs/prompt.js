@@ -18,8 +18,9 @@ Object.assign(window.PC, (() => {
     '・人の名前、住所、病院や施設の名前が入っていたら、下書きから外して、外したことを教える。',
   ];
   // 要約のない案件で、関係するページをさがしてもらう。下書きは書きかえさせない。返ってきた文は、withPages で足す
-  function findPages(c, draft) {
-    const n = PC.piecesOf(draft).length, many = n > 1;
+  // n は、下書きがいくつの意見に分かれているか（draft.js の pieces の数）
+  function findPages(c, draft, n) {
+    const many = n > 1;
     const line = `${c.docs.length > 1 ? '『資料の名前』の' : ''}◯ページに、「〜」とあります。`;
     return join(
       WHO_I_AM,
