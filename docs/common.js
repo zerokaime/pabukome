@@ -61,7 +61,11 @@ window.PC = (() => {
   onDay(() => {
     for (const el of document.querySelectorAll('[data-left]')) {
       el.textContent = leftText(el.dataset.left, el.dataset.time);
-      if (isOver(el.dataset.left, el.dataset.time)) document.body.classList.add('closed');
+      if (isOver(el.dataset.left, el.dataset.time)) {
+        document.body.classList.add('closed');
+        // 受付中のページには、この文を置かない（色や形を使わずに読むAIやリーダー表示で、締め切りの横に出てしまうため）。過ぎたときに、ここで入れる
+        for (const p of document.querySelectorAll('[data-closed]')) p.textContent = '受付は終わりました。';
+      }
     }
     // 受付の始まる前だけ出す文（始まる日になったら、見る人の端末の日付で、かくす）
     for (const el of document.querySelectorAll('[data-from]')) if (daysTo(el.dataset.from) <= 0) el.hidden = true;

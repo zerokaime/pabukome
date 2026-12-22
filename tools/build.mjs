@@ -441,7 +441,7 @@ function casePage(c) {
     body: html`${open
       ? html`<div class="deadline"><p class="label">しめきり</p><p class="date">${jaDate(c.end)}</p><p class="left" data-left="${c.end}" data-time="${c.endTime}"></p>
 <p>${c.endNote ?? '郵便は、この日までに届くことが必要な場合があります。早めに出すと安心です。'}</p></div>
-<p class="warn${!closed && ' when-closed'}">受付は終わりました。</p>
+${closed ? html`<p class="warn">受付は終わりました。</p>` : html`<p class="warn when-closed" data-closed></p>`}
 ${!closed && c.start > today && html`<p class="warn" data-from="${c.start}">受付は、${jaDate(c.start)}からです。</p>`}`
       : html`<div class="deadline later"><p class="label">まだ始まっていません</p><p class="date">${c.when}</p></div>`}
 ${c.notice ? html`<p class="warn">${c.notice}</p>` : trouble && html`<p class="warn">最後に見に行ったとき、公式ページの書き方が変わっていました。締め切りは、${link(c.page, '公式ページ')}で確かめてください。</p>`}
