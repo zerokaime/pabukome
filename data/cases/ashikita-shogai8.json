@@ -209,6 +209,7 @@
     ]
   },
   "checked": [
-    { "on": "2026-12-22", "end": "2027-01-05", "form": ["https://logoform.jp/form/Yk4D/1926340"] }
+    { "on": "2026-12-22", "end": "2027-01-05", "form": ["https://logoform.jp/form/Yk4D/1926340"] },
+    { "on": "2026-12-22", "topic": "kaijo", "fp": "2a3a1f212a8b" }
   ]
 }
