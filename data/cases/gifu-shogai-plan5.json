@@ -248,5 +248,9 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-22", "end": "2027-01-14", "form": ["https://logoform.jp/form/T8mB/1917696"] },
+    { "on": "2026-12-22", "mail": ["c11226@pref.gifu.lg.jp"] }
+  ]
 }

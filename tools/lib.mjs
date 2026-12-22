@@ -60,12 +60,17 @@ export const jaDate = (iso, withYear = true) => {
 // ---- 運営者が原文と確かめた所（checked） ----
 // 確かめたときの中身を、いっしょに覚えておく。いまの中身と同じときだけ、ページに印を出す
 // （締め切りを直したり、要約を作り直したりしたら、その所の印は、ひとりでに外れる）
-// メールで出せる所。mailto: のリンクがない案件（北海道のように、役所が @ を ★ に変えて書き、そのまま載せている所）は、本文のアドレスを使う
+// メールで出せる所。mailto: のリンクがない案件（北海道のように、役所が @ を ★ に変えて書き、そのまま載せている所）は、本文のアドレスを使う。
+// それもない案件（岐阜県のように、@ のままのアドレスを本文に書いている所）は、本文の @ のアドレスを使う。前の2つがある案件の結果は変わらないので、印は外れない
 const MASKED = /[\w.+-]+(?:★|※|＠|\[atmark\]|\(at\))[\w-]+(?:\.[\w-]+)+/g;
+const PLAIN = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 export const mailsOf = (c) => {
   const ways = c.ways ?? [];
   const links = ways.map((w) => w.url).filter((u) => /^mailto:/.test(u ?? ''));
-  return (links.length ? links : ways.filter((w) => w.kind === 'メール').flatMap((w) => String(w.text ?? '').match(MASKED) ?? [])).sort();
+  if (links.length) return links.sort();
+  const texts = ways.filter((w) => w.kind === 'メール').map((w) => String(w.text ?? ''));
+  const masked = texts.flatMap((t) => t.match(MASKED) ?? []);
+  return (masked.length ? masked : texts.flatMap((t) => t.match(PLAIN) ?? [])).sort();
 };
 export const formsOf = (c) => (c.ways ?? []).filter((w) => w.kind === 'フォーム' && w.url).map((w) => w.url).sort();
 // 話題の指紋。要約の文、書き出しの文、立場、当てはまるもの（areas.json の文もふくむ）、原文のアドレスとページのずれから作る
