@@ -10,8 +10,8 @@
   "start": "2026-12-07",
   "end": "2027-01-06",
   "endNote": "郵便は、1月6日の消印まで有効です。",
-  "page": "https://www.pref.kagawa.lg.jp/shogaifukushi/sogo/keikaku/8thshogaishaplan_publiccomment.html",
-  "quote": ["令和8年12月7日（月曜日）から令和9年1月6日（水曜日）まで"],
+  "page": "https://www.pref.kagawa.lg.jp/1028221/1028222/1030356.html",
+  "quote": ["2026年12月7日（月曜日）から2027年1月6日（水曜日）まで"],
   "who": "住んでいる所の決まりは、公式ページに書かれていません。",
   "need": "氏名、住所、電話番号。書き方は自由です。日本語で書きます。意見が長いときは、要約をつけます。意見の中身のほかは、公表されません。",
   "ways": [
@@ -20,17 +20,16 @@
     { "kind": "郵便・持参", "text": "〒760-8570 高松市番町四丁目1番10号 香川県 健康福祉部 障害福祉課 総務・県立施設グループ" }
   ],
   "alt": "電話では出せません。",
-  "notice": "2026年12月22日に、香川県のホームページが作り直されて、この案件の公式ページと資料（素案のPDFなど）のリンクが、開けなくなっています。県の新しい意見募集の一覧にも、この募集が見当たりません。下の締め切りと出し先は、12月21日に、公式ページで確かめたものです。県が載せ直したら、リンクを直します。",
   "docs": [
-    { "text": "素案（PDF）", "url": "https://www.pref.kagawa.lg.jp/documents/64943/8th_shogaisyaplan_soan.pdf" },
-    { "text": "素案（文字だけの版、テキスト）", "url": "https://www.pref.kagawa.lg.jp/documents/64943/8th_shogaisyaplan_soan4.txt" },
-    { "text": "素案の概要（PDF）", "url": "https://www.pref.kagawa.lg.jp/documents/64943/8th_shogaisyaplan_soan_gaiyou.pdf" }
+    { "text": "素案（PDF）", "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/356/8th_shogaisyaplan_soan.pdf" },
+    { "text": "素案（文字だけの版、テキスト）", "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/356/8th_shogaisyaplan_soan.txt" },
+    { "text": "素案の概要（PDF）", "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/356/8th_shogaisyaplan_soan_gaiyou.pdf" }
   ],
   "office": "香川県 障害福祉課 総務・県立施設グループ（電話 087-832-3291、ファックス 087-806-0240）",
   "summary": {
     "made": "2026-12-19",
     "readOn": "",
-    "source": { "text": "素案", "url": "https://www.pref.kagawa.lg.jp/documents/64943/8th_shogaisyaplan_soan.pdf", "offset": 4 },
+    "source": { "text": "素案", "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/356/8th_shogaisyaplan_soan.pdf", "offset": 4 },
     "what": [
       { "t": "あなたの暮らしにかかわる、香川県の障害福祉の進め方を、まとめて決める計画です。障害者計画、障害福祉計画、障害児福祉計画などを、1つにしています。期間は、令和9年度から11年度までの3年間（2027年4月〜2030年3月）です。", "p": 1, "q": ["「都道府県障害者計画」", "一体的に策定するものです", "令和９年度から令和 11 年度までの 3 年間とします"] },
       { "t": "見込みの数は、県ぜんたいの数のほかに、県を3つに分けた地域（圏域）ごとの数も出ています。東部障害保健福祉圏域は、高松市、さぬき市、東かがわ市、三木町、直島町。小豆障害保健福祉圏域は、土庄町、小豆島町。西部障害保健福祉圏域は、丸亀市、坂出市、善通寺市、観音寺市、三豊市、宇多津町、綾川町、琴平町、多度津町、まんのう町です。見込みの表では、東部圏域、小豆圏域、西部圏域と書かれています。", "p": 2, "q": ["東部障害保健福祉圏域 高松市、さぬき市、東かがわ市、三木町、直島町", "小豆障害保健福祉圏域 土庄町、小豆島町", "西部障害保健福祉圏域 丸亀市、坂出市、善通寺市、観音寺市、三豊市、宇多津町"] },

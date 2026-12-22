@@ -23,8 +23,7 @@
       "ok": true
     },
     "kagawa-shogai-plan8": {
-      "ok": false,
-      "note": "開けない: UNABLE_TO_GET_ISSUER_CERT"
+      "ok": true
     },
     "kagoshima-ken-shogai8": {
       "ok": true
