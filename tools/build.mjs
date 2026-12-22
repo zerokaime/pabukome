@@ -30,7 +30,7 @@ const ul = (items) => html`<ul>${items.map((x) => html`<li>${x}</li>`)}</ul>`;
 // ---- データの確かめ ----
 const stop = []; // あれば、ページを作らずに止まる
 const ask = [];  // 公開の前に決めること、直すこと
-const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endTime', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'notice', 'docs', 'office', 'result', 'prev', 'summary', 'hidden', 'checked'];
+const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endTime', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'notice', 'docs', 'office', 'result', 'prev', 'summary', 'hidden', 'checked', 'cross'];
 // hidden のある案件は、一覧にも、ページにも、お知らせにも出さない（ファイルは消さない）
 const cases = loadCases().filter((c) => !c.hidden);
 // 要約の中の項目に、その分野の名前と、押すだけで使える文を足して、暮らしに近い順にならべる
@@ -310,6 +310,7 @@ const summaryPart = (c) => {
   return html`<h2>書くための要約</h2>
 <div class="note"><p>AIの要約です。${c.field === '障害福祉' && '障害のある本人の暮らしの目で、まとめています。'}原文はこちら: ${link(s.source.url, c.docs.find((d) => d.url === s.source.url)?.text ?? s.source.text)}</p>
 ${ok.length > 0 && html`${markList(ok)}
+`}${c.cross && c.cross.made === s.made && html`<p>別の会社のAI（${c.cross.by}）にも、この要約を原文と見くらべさせました（${jaDate(c.cross.on, false)}）。出た指摘は、要約を作ったAIが原文で確かめてから、直しました。</p>
 `}<p>${ok.length ? 'ほかの所は、運営者はまだ見ていません。' : '運営者は、まだ原文と見くらべていません。'}大事な数字は、出す前に原文で確かめてください。</p></div>
 <h3>何が書いてあるか</h3>${facts(s.source, s.what)}
 <h3>何が変わるか</h3>${facts(s.source, s.change)}`;
@@ -585,6 +586,8 @@ ${ul([
       '同じ話題で、押すだけの下書きを1つ作って読む。原文の中身が頭に入っているので、下書きの数字や言い方が原文と合っているかを、確かめやすいからです。',
     ])}
 <p>確かめた所と日付は、案件のページの「書くための要約」のいちばん上に出ます。出ていない所は、運営者が見ていない所です。要約のぜんぶを確かめたわけではないので、出す前に、原文も見てください。締め切りや出し方を直したときと、要約を作り直したときは、その所の印を外します。</p>
+<h3>別の会社のAIによる見くらべ</h3>
+<p>一部の要約は、別の会社のAI（ChatGPT）にも、原文と見くらべさせています。出た指摘は、要約を作ったAIが原文で確かめてから、直します。見くらべた案件のページには、そう書いてあります。運営者の確認とは、別のものです。</p>
 <h2>載せている案件</h2>
 <p>AIが週に1回さがして、見つけた案件です。全国のぜんぶではなく、見落としもあります。障害福祉の計画を主として、締め切りの近い順に載せています。</p>
 ${others.length > 0 && html`<p>このほかに、${link('others.html', 'ほかのまちの募集')}のページに、要約のないまちの募集をならべています。運営者がAI（GeminiとChatGPT）で全国をさがして見つけた募集のうち、このサイトのプログラムが、まちの公式ページで締め切りの日を確かめたものです（${jaDate(othersData.made)}）。</p>
