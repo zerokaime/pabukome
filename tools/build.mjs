@@ -30,7 +30,7 @@ const ul = (items) => html`<ul>${items.map((x) => html`<li>${x}</li>`)}</ul>`;
 // ---- データの確かめ ----
 const stop = []; // あれば、ページを作らずに止まる
 const ask = [];  // 公開の前に決めること、直すこと
-const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endTime', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'docs', 'office', 'result', 'prev', 'summary', 'hidden', 'checked'];
+const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endTime', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'notice', 'docs', 'office', 'result', 'prev', 'summary', 'hidden', 'checked'];
 // hidden のある案件は、一覧にも、ページにも、お知らせにも出さない（ファイルは消さない）
 const cases = loadCases().filter((c) => !c.hidden);
 // 要約の中の項目に、その分野の名前と、押すだけで使える文を足して、暮らしに近い順にならべる
@@ -440,7 +440,7 @@ function casePage(c) {
 <p class="warn${!closed && ' when-closed'}">受付は終わりました。</p>
 ${!closed && c.start > today && html`<p class="warn" data-from="${c.start}">受付は、${jaDate(c.start)}からです。</p>`}`
       : html`<div class="deadline later"><p class="label">まだ始まっていません</p><p class="date">${c.when}</p></div>`}
-${trouble && html`<p class="warn">最後に見に行ったとき、公式ページの書き方が変わっていました。締め切りは、${link(c.page, '公式ページ')}で確かめてください。</p>`}
+${c.notice ? html`<p class="warn">${c.notice}</p>` : trouble && html`<p class="warn">最後に見に行ったとき、公式ページの書き方が変わっていました。締め切りは、${link(c.page, '公式ページ')}で確かめてください。</p>`}
 <h1><span>${placeOf(c)}</span> ${c.short}</h1>
 <p class="small">正式な名前: ${c.name}</p>
 ${open && html`<p><b>出せる人:</b> ${c.who}</p>
