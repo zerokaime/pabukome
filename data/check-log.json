@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "results": {
     "ashikita-shogai8": {
       "ok": true
@@ -23,7 +23,8 @@
       "ok": true
     },
     "kagawa-shogai-plan8": {
-      "ok": true
+      "ok": false,
+      "note": "開けない: UNABLE_TO_GET_ISSUER_CERT"
     },
     "kagoshima-ken-shogai8": {
       "ok": true
