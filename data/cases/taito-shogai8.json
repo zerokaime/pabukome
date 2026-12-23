@@ -225,5 +225,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-23", "end": "2027-01-05", "form": ["https://logoform.jp/form/sQhE/1883236"] }
+  ]
 }

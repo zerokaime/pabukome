@@ -229,5 +229,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-23", "end": "2027-01-06", "mail": ["mailto:shogaishien@pref.kyoto.lg.jp"], "form": ["https://apply.e-tumo.jp/pref-kyoto-u/offer/offerList_detail?tempSeq=3847"] }
+  ]
 }

@@ -229,5 +229,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-23", "end": "2027-01-06", "mail": ["mailto:shogaifukushi@pref.kagawa.lg.jp"] }
+  ]
 }
