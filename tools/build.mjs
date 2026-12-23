@@ -25,6 +25,12 @@ const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const put = (v) => (v == null || v === false ? '' : Array.isArray(v) ? v.map(put).join('') : v instanceof Html ? v.s : esc(v));
 const html = (s, ...v) => new Html(s.map((x, i) => x + (i < v.length ? put(v[i]) : '')).join(''));
 const link = (url, text) => html`<a href="${url}">${text}</a>`;
+// 出し方の1行。メールで、文字が「アドレス。注意書き」の形のときは、アドレスだけをリンクにして、注意書きは次の行に出す
+const wayText = (w) => {
+  const to = /^mailto:(.+)$/.exec(w.url ?? '')?.[1];
+  if (to && w.text.startsWith(to + '。') && w.text.length > to.length + 1) return html`${link(w.url, to)}<br>${w.text.slice(to.length + 1)}`;
+  return w.url ? link(w.url, w.text) : w.text;
+};
 const ul = (items) => html`<ul>${items.map((x) => html`<li>${x}</li>`)}</ul>`;
 
 // ---- データの確かめ ----
@@ -455,7 +461,7 @@ ${!closed && html`<div class="when-open">${formPart(c)}
 <h2 id="send-h" tabindex="-1">役所に出す</h2>
 <p>下書きをコピーして、次のどれかで出します。件名や時間などのくわしい決まりは、${link(c.page, '公式ページ')}にあります。</p>
 <p><b>いっしょに書くもの:</b> ${c.need}</p>
-<ul class="ways" role="list">${c.ways.map((w) => html`<li><b>${w.kind}</b>${w.url ? link(w.url, w.text) : w.text}${w.need && html`<br>書くもの: ${w.need}`}${w.note && html`<br>${w.note}`}</li>`)}</ul>
+<ul class="ways" role="list">${c.ways.map((w) => html`<li><b>${w.kind}</b>${wayText(w)}${w.need && html`<br>書くもの: ${w.need}`}${w.note && html`<br>${w.note}`}</li>`)}</ul>
 <h2>書いて出すのが難しいとき</h2>
 ${c.alt && html`<p>${c.alt}</p>`}
 <p>別の方法を、役所に頼めます。障害のある人から申し出があったとき、役所は、負担が重すぎない範囲で、必要な配慮をしなければならないと決まっています（${link(LAW, '障害者差別解消法 第7条2項')}）。このまま読むか、メールやファックスで送ってください。</p>

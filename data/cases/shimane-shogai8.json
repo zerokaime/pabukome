@@ -970,5 +970,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-23", "end": "2027-01-08", "mail": ["mailto:syougai@pref.shimane.lg.jp"] }
+  ]
 }
