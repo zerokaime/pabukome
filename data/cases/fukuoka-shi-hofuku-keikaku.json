@@ -1,0 +1,83 @@
+{
+  "id": "fukuoka-shi-hofuku-keikaku",
+  "added": "2026-12-23",
+  "level": "市区町村",
+  "pref": "福岡県",
+  "city": "福岡市",
+  "field": "障害福祉",
+  "name": "次期福岡市保健福祉総合計画（原案）",
+  "short": "保健福祉総合計画の原案",
+  "start": "2026-12-23",
+  "end": "2027-01-19",
+  "endNote": "どの方法でも、1月19日までに届くことが必要です。",
+  "page": "https://www.city.fukuoka.lg.jp/shisei/hukushi-pubcom.html",
+  "quote": [
+    "令和８年1２月２３日（水曜日）から令和９年1月１９日（火曜日）まで（必着）"
+  ],
+  "who": "皆様の意見を募集しています。",
+  "need": "氏名と住所を、かならず書きます。書いていないと、受け付けてもらえません。意見シート（Word）を使うこともできます。",
+  "ways": [
+    {
+      "kind": "フォーム",
+      "text": "福岡市の意見募集回答専用フォームを開く",
+      "url": "https://ttzk.graffer.jp/city-fukuoka/smart-apply/apply-procedure-alias/fukushi-pubcom"
+    },
+    {
+      "kind": "メール",
+      "text": "hokei@city.fukuoka.lg.jp",
+      "url": "mailto:hokei@city.fukuoka.lg.jp",
+      "fill": "住所、氏名",
+      "note": "意見と市の考え方は、あとで市のホームページなどで公表されます。1人ずつへの返事はありません。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "092-733-5587",
+      "note": "氏名と住所を、かならず書きます。"
+    },
+    {
+      "kind": "郵便",
+      "text": "〒810-8620 福岡市 福祉局 政策推進課 計画意見募集担当（住所は書かなくても届きます）",
+      "note": "氏名と住所を、かならず書きます。"
+    },
+    {
+      "kind": "持参",
+      "text": "市役所本庁舎の情報プラザ（1階）、情報公開室（2階）、福祉局政策推進課（12階）。各区役所の情報コーナー、福祉・介護保険課、健康課、地域保健福祉課、入部出張所、西部出張所。"
+    }
+  ],
+  "alt": "電話や口頭では出せません。",
+  "docs": [
+    {
+      "text": "計画案と意見シート（PDF）",
+      "url": "https://www.city.fukuoka.lg.jp/shisei/documents/fukushikeikaku_pubcom.pdf"
+    },
+    {
+      "text": "計画案・テキスト版 表紙から目次",
+      "url": "https://www.city.fukuoka.lg.jp/shisei/documents/hyousikaramokuji.txt"
+    },
+    {
+      "text": "計画案・テキスト版 第1章 総論",
+      "url": "https://www.city.fukuoka.lg.jp/shisei/documents/soron.txt"
+    },
+    {
+      "text": "計画案・テキスト版 施策体系・目標1",
+      "url": "https://www.city.fukuoka.lg.jp/shisei/documents/mokuhyo1.txt"
+    },
+    {
+      "text": "計画案・テキスト版 目標2",
+      "url": "https://www.city.fukuoka.lg.jp/shisei/documents/mokuhyo2.txt"
+    },
+    {
+      "text": "計画案・テキスト版 目標3",
+      "url": "https://www.city.fukuoka.lg.jp/shisei/documents/mokuhyo3.txt"
+    },
+    {
+      "text": "計画案・テキスト版 参考資料",
+      "url": "https://www.city.fukuoka.lg.jp/shisei/documents/sanko.txt"
+    },
+    {
+      "text": "意見シート（Word）",
+      "url": "https://www.city.fukuoka.lg.jp/shisei/documents/fukushi_pubcom_iken.docx"
+    }
+  ],
+  "office": "福岡市 福祉局 政策推進課（電話 092-711-4812、ファックス 092-733-5587）"
+}

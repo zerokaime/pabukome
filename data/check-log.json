@@ -1,13 +1,22 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "results": {
+    "aomori-kyosei-jorei": {
+      "ok": true
+    },
     "ashikita-shogai8": {
       "ok": true
     },
     "chiba-shi-shogai8": {
       "ok": true
     },
+    "fukuoka-shi-hofuku-keikaku": {
+      "ok": true
+    },
     "gifu-shogai-plan5": {
+      "ok": true
+    },
+    "gunma-shogai-plan9": {
       "ok": true
     },
     "hino-shogai8": {
@@ -23,6 +32,9 @@
       "ok": true
     },
     "kagawa-shogai-plan8": {
+      "ok": true
+    },
+    "kagawa-shuwa-ishisotsu-jorei": {
       "ok": true
     },
     "kagoshima-ken-shogai8": {
@@ -46,6 +58,9 @@
     "kobe-shogai-plan": {
       "ok": true
     },
+    "kumamoto-shi-shogai8": {
+      "ok": true
+    },
     "kuni-ryoyo-kaigo": {
       "ok": true
     },
@@ -53,6 +68,9 @@
       "ok": true
     },
     "kuni-shisetsu-kijun": {
+      "ok": true
+    },
+    "kuni-shogai-sogoshien-kisoku": {
       "ok": true
     },
     "kuni-shogaiji-kijun": {
@@ -64,6 +82,12 @@
     "kyoto-shogai-sogo": {
       "ok": true
     },
+    "mie-kyosei-plan-2027": {
+      "ok": true
+    },
+    "mie-shuwa4": {
+      "ok": true
+    },
     "miyagi-shogai8": {
       "ok": true
     },
@@ -73,13 +97,25 @@
     "nagasaki-shogai8": {
       "ok": true
     },
+    "nagoya-shogai-plan8": {
+      "ok": true
+    },
+    "niigatashi-shogai8": {
+      "ok": true
+    },
     "noshiro-shogai8": {
+      "ok": true
+    },
+    "oita-shogai-keikaku2-minaoshi": {
       "ok": true
     },
     "oita-shogai-minaoshi": {
       "ok": true
     },
     "okayama-shi-shogai8": {
+      "ok": true
+    },
+    "okayama-shogaisha5-kaitei": {
       "ok": true
     },
     "osaka-shogai6": {
@@ -91,16 +127,40 @@
     "sagamihara-shogai-plan2": {
       "ok": true
     },
+    "sakai-shogai8": {
+      "ok": true
+    },
+    "sapporo-commu-jorei": {
+      "ok": true
+    },
     "sapporo-shogai-plan": {
       "ok": true
     },
     "sendai-shogai8": {
       "ok": true
     },
+    "shiga-shogai-plan2027": {
+      "ok": true
+    },
     "shimane-shogai8": {
       "ok": true
     },
     "taito-shogai8": {
+      "ok": true
+    },
+    "tochigi-izonsho-minaoshi": {
+      "ok": true
+    },
+    "tochigi-kochin7": {
+      "ok": true
+    },
+    "tochigi-shogai8": {
+      "ok": true
+    },
+    "yamagata-shogai8": {
+      "ok": true
+    },
+    "yamaguchi-shogai8": {
       "ok": true
     }
   }

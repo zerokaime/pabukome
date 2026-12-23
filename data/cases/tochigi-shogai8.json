@@ -1,0 +1,47 @@
+{
+  "id": "tochigi-shogai8",
+  "added": "2026-12-23",
+  "level": "都道府県",
+  "pref": "栃木県",
+  "city": "",
+  "field": "障害福祉",
+  "name": "栃木県障害福祉計画（第8期計画）・栃木県障害児福祉計画（第4期計画）案",
+  "short": "障害福祉計画（第8期）・障害児福祉計画（第4期）の案",
+  "start": "2026-12-22",
+  "end": "2027-01-21",
+  "endNote": "どの方法でも、1月21日までに届くことが必要です。",
+  "page": "https://www.pref.tochigi.lg.jp/e05/welfare/shougaisha/sesaku/fukushikeikaku-public2.html",
+  "quote": [
+    "令和8(2026)年12月22日（火曜日）から令和9(2027)年1月21日（木曜日）必着"
+  ],
+  "who": "県民の意見を募集しています。県外に住んでいる人は、県内の通勤先や通学先の市町の名前も書きます。",
+  "need": "日本語で書きます。書き方は自由です。住所、氏名、電話番号を書きます。県外に住んでいる人は、県内の通勤先や通学先の市町の名前も書きます。",
+  "ways": [
+    {
+      "kind": "メール",
+      "text": "syougai-fukushi@pref.tochigi.lg.jp",
+      "url": "mailto:syougai-fukushi@pref.tochigi.lg.jp",
+      "fill": "住所、氏名、電話番号",
+      "note": "県外に住んでいる人は、県内の通勤先や通学先の市町の名前も書きます。意見は、内容ごとにまとめて、県の考え方といっしょに公表されます。住所や氏名は公表されません。1人ずつへの回答はありません。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "028-623-3052"
+    },
+    {
+      "kind": "郵便",
+      "text": "〒320-8501 宇都宮市塙田1-1-20（県庁舎本館4階） 栃木県 保健福祉部 障害福祉課 企画推進担当"
+    }
+  ],
+  "docs": [
+    {
+      "text": "計画の案（PDF）",
+      "url": "https://www.pref.tochigi.lg.jp/e05/welfare/shougaisha/sesaku/documents/20261221082510.pdf"
+    },
+    {
+      "text": "計画の案の概要（PDF）",
+      "url": "https://www.pref.tochigi.lg.jp/e05/welfare/shougaisha/sesaku/documents/20261216145815.pdf"
+    }
+  ],
+  "office": "栃木県 障害福祉課 企画推進担当（電話 028-623-3490、ファックス 028-623-3052）"
+}

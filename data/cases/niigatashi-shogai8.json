@@ -1,0 +1,63 @@
+{
+  "id": "niigatashi-shogai8",
+  "added": "2026-12-23",
+  "level": "市区町村",
+  "pref": "新潟県",
+  "city": "新潟市",
+  "field": "障害福祉",
+  "name": "第5次新潟市障がい者計画（案）及び第8期新潟市障がい福祉計画・第4期新潟市障がい児福祉計画（案）",
+  "short": "障がい者計画・障がい福祉計画（第8期）の案",
+  "start": "2026-12-21",
+  "end": "2027-01-19",
+  "endNote": "郵便は、1月19日までに届くことが必要です。",
+  "page": "https://www.city.niigata.lg.jp/shisei/kocho/public/publiccomment/fukushi/shogai/shogai_20261221.html",
+  "quote": [
+    "令和8年12月21日（月曜）から令和9年1月19日（火曜）まで",
+    "（郵送の場合は上記期間内に必着）"
+  ],
+  "who": "市民の意見を募集しています。",
+  "need": "氏名、住所、連絡先を、必ず書きます。団体のときは、所在地、名称、代表者の氏名を書きます。意見は、案のどこについてか（ページ、行番号など）をはっきりさせて、できるだけ具体的に書きます。意見提出用紙（Word、PDF）もあります。",
+  "ways": [
+    {
+      "kind": "メール",
+      "text": "shogai.wl@city.niigata.lg.jp",
+      "url": "mailto:shogai.wl@city.niigata.lg.jp",
+      "fill": "氏名、住所、連絡先",
+      "note": "意見の概要は、まとめて公表されます。1人ずつへの回答はありません。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "025-223-1500（新潟市 福祉部障がい福祉課管理係 あて）"
+    },
+    {
+      "kind": "郵便",
+      "text": "〒951-8550 新潟市 福祉部障がい福祉課管理係 あて（住所は書かなくても届きます）",
+      "note": "1月19日までに届くことが必要です。"
+    },
+    {
+      "kind": "持参",
+      "text": "総務課市政情報室（市役所本館1階）、障がい福祉課（市役所本館1階）、各区役所、各出張所、中央図書館（ほんぽーと）",
+      "note": "役所が休みの日は、除きます。"
+    }
+  ],
+  "alt": "電話や口頭での意見は、原則として受け付けません。出す手続きで配慮が必要なときは、前もって障がい福祉課に連絡します。",
+  "docs": [
+    {
+      "text": "障がい者計画の案（PDF）",
+      "url": "https://www.city.niigata.lg.jp/shisei/kocho/public/publiccomment/fukushi/shogai/shogai_20261221.files/dai5jikeikaku.pdf"
+    },
+    {
+      "text": "障がい福祉計画・障がい児福祉計画の案（PDF）",
+      "url": "https://www.city.niigata.lg.jp/shisei/kocho/public/publiccomment/fukushi/shogai/shogai_20261221.files/dai8kidai4kikeikaku.pdf"
+    },
+    {
+      "text": "意見提出用紙（Word）",
+      "url": "https://www.city.niigata.lg.jp/shisei/kocho/public/publiccomment/fukushi/shogai/shogai_20261221.files/ikenteisyutuyousi.doc"
+    },
+    {
+      "text": "意見提出用紙（PDF）",
+      "url": "https://www.city.niigata.lg.jp/shisei/kocho/public/publiccomment/fukushi/shogai/shogai_20261221.files/ikenteisyutuyousi.pdf"
+    }
+  ],
+  "office": "新潟市 福祉部 障がい福祉課（電話 025-226-1238、ファックス 025-223-1500）"
+}

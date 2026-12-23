@@ -1,0 +1,70 @@
+{
+  "id": "sakai-shogai8",
+  "added": "2026-12-23",
+  "level": "市区町村",
+  "pref": "大阪府",
+  "city": "堺市",
+  "field": "障害福祉",
+  "name": "第5次堺市障害者計画（時点修正）・第8期堺市障害福祉計画・第4期堺市障害児福祉計画（案）",
+  "short": "障害者計画（時点修正）・障害福祉計画（第8期）・障害児福祉計画（第4期）の案",
+  "start": "2026-12-18",
+  "end": "2027-01-18",
+  "endNote": "郵便は、1月18日の消印があれば間に合います。",
+  "page": "https://www.city.sakai.lg.jp/kenko/fukushikaigo/shogaifukushi/torikumi/keikaku/ikenboshuR8.html",
+  "quote": [
+    "令和8年12月18日（金曜）～令和9年1月18日（月曜）",
+    "郵送の場合は1月18日（月曜）消印有効"
+  ],
+  "who": "市民の意見を募集しています。",
+  "need": "書き方は自由です。参考の様式（PDF、Word）もあります。賛成か反対かだけの意見や、言いたいことがわかりにくい意見には、市の考え方を示せない、とあります。",
+  "ways": [
+    {
+      "kind": "フォーム",
+      "text": "堺市のパブリックコメント意見提出フォーム（電子申請システム）を開く",
+      "url": "https://lgpos.task-asp.net/cu/271403/ea/residents/procedures/apply/ac79ea45-7c54-4a4b-9c40-6c83baa1f07b/start"
+    },
+    {
+      "kind": "メール",
+      "text": "shosui@city.sakai.lg.jp",
+      "url": "mailto:shosui@city.sakai.lg.jp",
+      "note": "意見は、まとめて、市の考え方といっしょに公表されます。名前などの個人の情報は公表されません。1人ずつへの返事はありません。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "072-228-8918"
+    },
+    {
+      "kind": "郵便",
+      "text": "〒590-0078 堺市堺区南瓦町3番1号 堺市障害施策推進課あて",
+      "note": "1月18日の消印があれば間に合います。"
+    },
+    {
+      "kind": "持参",
+      "text": "堺市障害施策推進課（市役所本館7階）"
+    }
+  ],
+  "alt": "口で言うこと（電話などをふくむ）では出せません。概要版の点字版がほしいときは、障害施策推進課に問い合わせます。",
+  "docs": [
+    {
+      "text": "計画の案（PDF）",
+      "url": "https://www.city.sakai.lg.jp/kenko/fukushikaigo/shogaifukushi/torikumi/keikaku/ikenboshuR8.files/honpen.pdf"
+    },
+    {
+      "text": "計画の案の概要版（PDF）",
+      "url": "https://www.city.sakai.lg.jp/kenko/fukushikaigo/shogaifukushi/torikumi/keikaku/ikenboshuR8.files/gaiyou.pdf"
+    },
+    {
+      "text": "計画の案の概要版（テキスト）",
+      "url": "https://www.city.sakai.lg.jp/kenko/fukushikaigo/shogaifukushi/torikumi/keikaku/ikenboshuR8.files/gaiyou_text.txt"
+    },
+    {
+      "text": "意見を書く参考の様式（PDF）",
+      "url": "https://www.city.sakai.lg.jp/kenko/fukushikaigo/shogaifukushi/torikumi/keikaku/ikenboshuR8.files/ikenteishutsu.pdf"
+    },
+    {
+      "text": "意見を書く参考の様式（Word）",
+      "url": "https://www.city.sakai.lg.jp/kenko/fukushikaigo/shogaifukushi/torikumi/keikaku/ikenboshuR8.files/ikenteishutsu_word.doc"
+    }
+  ],
+  "office": "堺市 障害施策推進課（電話 072-228-7818、ファックス 072-228-8918）"
+}

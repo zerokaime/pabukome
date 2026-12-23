@@ -1,0 +1,461 @@
+{
+ "note": "tools/watch.mjs が書く。ページの文章は置かず、指紋（sha256 の頭）だけを置く。hash はページぜんたい、keys は障害や福祉の言葉がある行の1行ずつ。seen は、読んだが載せなかった案件のアドレス（次の週から読まない。もう一度読ませたいときは、その行を消す）",
+ "updated": "2026-12-23",
+ "pages": {
+  "https://public-comment.e-gov.go.jp/rss/pcm_list.xml": {
+   "hash": "64130d8d1cc98fd491b7f84b4b837de1",
+   "keys": "1833427b0e51 3c47f71e7ace 98ff65fec1c0",
+   "seen": "2026-12-23"
+  },
+  "https://public-comment.e-gov.go.jp/pcm/list?CLASSNAME=PCMMSTLIST&Mode=0&dspcnt=100": {
+   "hash": "f2a718450173b0550f947c68015966d1",
+   "keys": "1c05fa29afd4 2a5f2154f49b 3f5cf49bdb96 555a5fc99a04 58789e5c8f1d 66287a7873e2 73bb7af5d7a2 91989d1bb662 9980e3035841 b730ac640ffe baecc9a28bb4 d018ea8e8a9a d06246f629f0 d2cb08273a87 f3b627c2b0fd",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.hokkaido.lg.jp/sm/gms/publiccomment/": {
+   "hash": "bbefbbe690769b9a2b9d837bb697a705",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.hokkaido.lg.jp/sm/gms/publiccomment/254296.html": {
+   "hash": "52e36babcfab227fb5b6e9b7df875fd4",
+   "keys": "1822373c6422 3da3723dd36c a419ab2ab644 a5c7b98f7bb4 dfc3bc6e5789 e134cd278d6f",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.aomori.lg.jp/soshiki/kikaku/koho/iken.html": {
+   "hash": "bb791de78052de915a274a1b76be4f7b",
+   "keys": "06353047be82 0efb43c94c7f 1e1560199030 1e6718d1ce32 4392c69b3158 6c96e931260d 7a4108088c01 9253831ce115 9ed66ad5f9e6 c431ea7eb039 f18faeb7e698",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.iwate.jp/public_comment/": {
+   "hash": "95da1f79c8f20047f2ac36f83472fb20",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.iwate.jp/public_comment/1085836/index.html": {
+   "hash": "9cff2907871a745d25501611b558e4e9",
+   "keys": "0905297545a8 3f2ede050d04 4adedfaf1667 605a088ed107 8a28e483128c",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.miyagi.jp/site/gyoseisabisu/list1840.html": {
+   "hash": "797451746472930599d8d79a5ccbd45f",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.miyagi.jp/soshiki/kohou/r8publiccom.html": {
+   "hash": "0cdc570aa7373f11a568e40500c83480",
+   "keys": "005bd2f4faaa 75ba5404e547 84786d9d397f fc2c6f5c5f9b",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.akita.lg.jp/pages/genre/pref-politics": {
+   "hash": "0d7fc8871ccc5706b3f9a8f99e267c80",
+   "keys": "0e0a8c00cc54 9f7baa77b599 f00e4fd88434",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.yamagata.jp/kensei/joho/kocho/publiccomment/boshuuchuu.html": {
+   "hash": "d8fa8740f12e07d77a7713ee7211814b",
+   "keys": "171455889f25 c96667a95b79",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.yamagata.jp/kensei/joho/kocho/publiccomment/yokoku/index.html": {
+   "hash": "a9efa9d46549fab6beeb462d436abf80",
+   "keys": "171455889f25 3317ce8c772d 50be2162fca8",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.fukushima.lg.jp/sec/01010e/koucho-public2026.html": {
+   "hash": "7efc633c62ea0419d235cad0ac5190ba",
+   "keys": "0dea6a59f2e3 64ef63d60cc4 c56c78cba546 ee0f07e17398",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.ibaraki.jp/bugai/koho/kenmin/category/public-comment.html": {
+   "hash": "ea1d5998adcc8002eec114c566ae820f",
+   "keys": "0c9650799436 b2820235443b",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.tochigi.lg.jp/c05/pref/kouhou/paburikku/ichiran.html": {
+   "hash": "44725e39d27b919d47b004b4021acc84",
+   "keys": "248c5042de96 27ba74170f43 526906ef4bec 68cc1bc0d32b 6cab9a83cb08 b8ad8727a9dd b9d3d03b7197 d9f9e819c2dd e4aa6ecab7af",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.gunma.jp/site/koukaiseido/list481-2295.html": {
+   "hash": "054a75c6fd4d45a575b073a46f4673bc",
+   "keys": "1df2478a8213",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.gunma.jp/page/16405.html": {
+   "hash": "d0ab6dd1de24f6f0cfdd02672ac1882f",
+   "keys": "1df2478a8213 1e2d428498fe 33ed095aa21e 5a44a5774918 68eaeea96f81 7c04d8085e34 9afcb1593c60 cd4bcbe46ef5 f71814575ebe",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.saitama.lg.jp/a0301/kenminc/bosyuu.html": {
+   "hash": "d69b5cccedb3d56fd5859a61c114fc47",
+   "keys": "385eb30e1f4a 3b9256d3e0bc d8ad39d70332",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.chiba.lg.jp/kouhou/iken/jisshi/index.html": {
+   "hash": "87d9b284134d36b544b2d4fa95bba00e",
+   "keys": "05580e8396da 0674ee9a1de6 20835018fb90 23c9d1d5a028 3ba2927dd5d3 3f98c0b67102 41e086ea764f 53718da2aef1 8617dbc4d26c adb131938d39 afa8304d0f6c d7f90e29cee5 dfdbc58a6f1d e8af15cde158",
+   "seen": "2026-12-23"
+  },
+  "https://www.soumu.metro.tokyo.lg.jp/01soumu-johokokaika/jyuyokohyo/2": {
+   "hash": "db6484a4a63dc6af5f6ab2a8518edc80",
+   "keys": "14d2955789e4 1a1a624578ca 2cf8177449d9 51fa00b5b6eb 66088d9eae57 a0a8ba6bdc5d a5c7b98f7bb4 a9dadd5c2bd6 fe4da06c3fce",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.kanagawa.jp/pub/list-2.html": {
+   "hash": "7cc7d62a957404b8d0ef1f6648e43139",
+   "keys": "52c212db1c2e 602c025c7407 6a606755ea69 81e52a09c102",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.kanagawa.jp/pub/": {
+   "hash": "05604b3fd3ee2cd63745b556a4cecf8f",
+   "keys": "3735d9e61bfb",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.niigata.lg.jp/sec/kaikaku/1189463573014.html": {
+   "hash": "5d0a9ce497953064958fcda027007c9e",
+   "keys": "65cc92b853ab 7307b89bc196 e7c0b69f3e81",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.toyama.jp/kensei/kenseisanka/kenseisanka/publiccomment/index.html": {
+   "hash": "5740f7f4283141ee316b8ead21dd2ef7",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.ishikawa.lg.jp/kensei/koho/publiccomment/index.html": {
+   "hash": "d4b3102da1450eec1b51db0f49cd29fa",
+   "keys": "032113aac731 1f166ac92b5a 9cb0a8c64254 f29ed01c3d13",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.fukui.lg.jp/doc/kouho/pabukome/publicjissi2.html": {
+   "hash": "8871d2db0ec021ff7fd0a1690ad057e6",
+   "keys": "0b99ff5fde42 291114a3f23a 291f75e53c78 46adfe46793e 5f36643f4e75 7387f5d24b27 742b44db2abd 780920c04ae8 8617dbc4d26c 914f745ef3f3 93babd60d661 9888951f019c a69d2d735e8c a83fa1928790 af72267b303e b7b7b426fe99 f742e534a235",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.yamanashi.jp/gyoukaku/public/": {
+   "hash": "508401a2ba21ffa24a9d1ee4c6d7e94d",
+   "keys": "034f88b52b56 677ad52934b1 d9f92fb629c4",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.nagano.lg.jp/koho/kensei/koho/public/index.html": {
+   "hash": "ca46cf75c3b77242fa5874660b6d0846",
+   "keys": "560330ba0d14 d049b598856b",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.gifu.lg.jp/life/sub/6/47/290/": {
+   "hash": "90d7713ea95be7e9174a478a88832448",
+   "keys": "173fdc8a913e 2465f8b0a652 456a69f52483 c6b80a36f747",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.shizuoka.jp/kensei/gyoseikaikaku/johokokai/1002310/1067293/1067295/index.html": {
+   "hash": "e36be54a6a67e1b8a1178cbb4828e810",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.shizuoka.jp/kensei/gyoseikaikaku/johokokai/1002310/1067293/1067296/index.html": {
+   "hash": "7b230d0b281eb270cb6ff8a69df6fab0",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.aichi.jp/0000008347.html": {
+   "hash": "34ac219b7a59a8bd6afe49db86ece329",
+   "keys": "22be94f022da 4d916a45907a 613f16fdc47f 6f8bf31ebfb4 785c787ff074 a5c7b98f7bb4 b930830b58b7 ccb881da2726 dd8c58a806e7 f9070dd52ebd",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.mie.lg.jp/KOUKAI/33773024450.htm": {
+   "hash": "c0ff46270a7772e117e6dce3925ddd7e",
+   "keys": "217d97d4b67b 3484a0303e59 35657d24004d 7767ce0bdc7d 9bf2bcd056fb 9e9fb06d7fb3 bc17128ec40b ec8bb2453f75",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.shiga.lg.jp/bj00/10105.html": {
+   "hash": "0a7ac43ac6c58a0c87e7c8a0ee78ffde",
+   "keys": "0b689c23af12 1367d44a66ba 19305c76f3fc 1df10d4a3f72 6562ba875c28 94ee69178966 9f2b3ab54832 aa164f7ec678 ab777a09463f bcd0567c1153 e4c490c33077 e86165500f61",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.shiga.lg.jp/bj00/33411.html": {
+   "hash": "c44843491d665925073f2779b381cd69",
+   "keys": "6562ba875c28 94ee69178966 ba6e18d1d166 c205d6899a0f ff9339c9296e",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.kyoto.jp/comment/": {
+   "hash": "8e436f8b7dc4a141f3819c64b32266e0",
+   "keys": "022bdad6399c 16b2214e76ab 5bf91e9c9b26 7d05e7725da1 87c48970e82c b5ad7eb660fa cee57456bdfa",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.osaka.lg.jp/o070050/fumin/public/index.html": {
+   "hash": "823d851491a0862f74a8da9993f5633c",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://web.pref.hyogo.lg.jp/kk12/ac09_000000032.html": {
+   "hash": "fc174fc1b5b78f3e38ac0e90c0ec2cc8",
+   "keys": "30639c9a753e 953ca8462993 ed53fa19736e",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.nara.lg.jp/kenseijouhou/kouhou/kenminnokoe/publiccomment/index.html": {
+   "hash": "070aa3fae4b6828f4753e06d63fa36f4",
+   "keys": "123c6d874ec6",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.nara.lg.jp/n018/p162008.html": {
+   "hash": "57e70d8440d5af479a40d4396ccf3d83",
+   "keys": "016fdbfd6028 123c6d874ec6 458491b41f27 9b24e0cc383e da6629bc8a69",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.wakayama.lg.jp/prefg/000200/ikenbosyu_index.html": {
+   "hash": "bc6f68bbb732fa1058903e3649d9fd07",
+   "keys": "225167891bac 6a22e6e1eeb9 6c0e1d64a192 c7a605068dfe",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.tottori.lg.jp/publiccomment/": {
+   "hash": "415b1d3b1f4719f427d393b49d4472d9",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.shimane.lg.jp/admin/seisaku/koho/come/": {
+   "hash": "970e387bf6618f7f85a0c15fe2fafaa3",
+   "keys": "587edb579f63",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.okayama.lg.jp/page/detail-27145.html": {
+   "hash": "7f46ec18dbbc32d84f01c83aef02fe52",
+   "keys": "1278f331d842 17bff2003354 2d085b8258cb 5106ae486046 bc62ed79058d e92f50a758ce",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.hiroshima.lg.jp/site/kenseiiken/list913.html": {
+   "hash": "d1bebe0085e42e7d7bbc90cd5bec310c",
+   "keys": "277e68be9cb1 65cc92b853ab 78f22cb479a7",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.yamaguchi.lg.jp/soshiki/21/13213.html": {
+   "hash": "125388376ec35648602083edf59c84c2",
+   "keys": "022bdad6399c 17f25c35a537 5982c71d8a61 5e2b89c722b4 6eef1d855f05 6fa2baa495c3 729231b80a79 78db1cc37c12 b3238ddb2765 c91f380d9c55 d1b16d83ae5b",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.tokushima.lg.jp/public_comment/7308704/7308705/": {
+   "hash": "c2aea4006f8a4f43a50bca94fec39400",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.kagawa.lg.jp/1028221/1028222/index.html": {
+   "hash": "857843fca28f9b2cb2d848d86d8f296e",
+   "keys": "0de86bb1fa4d 5a1b2262b3fe b3a19bc5cffc",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.ehime.jp/page/7417.html": {
+   "hash": "010369c14859c7f089e6340b564bf77d",
+   "keys": "42f67963d5d0 498518b20131 66104afa23ce 75f1dc89ad81 e30a1fe4f9b5",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.kochi.lg.jp/category/bunya/kenseijoho/public_comment/": {
+   "hash": "b02290177384826db068fd554d0592f1",
+   "keys": "87fadff23d74",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.fukuoka.lg.jp/contents/ikenkoubo.html": {
+   "hash": "c7e8ff807292360722f0248a04b95caf",
+   "keys": "00888df43390 2981a451b8a3 34d34fcd7192 5d03fd9547d0 6febcfdcf215 7e706e30e068 e1bde9b8f848",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.saga.lg.jp/list00726.html": {
+   "hash": "b9acdca7b464b9f7acc20b1856165ffe",
+   "keys": "1b38ffb96a78 33c69118894b 4562fee0e2a2 57fc929fd32e 65cc92b853ab 8bd59ed16116 c4324407ae6e d1f1b8a280fe d388dc7f004c e1a019ffa745 e9aded3d539c",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.nagasaki.jp/doc/46535.html": {
+   "hash": "3935e1112cd760e95b98f23b6003bfeb",
+   "keys": "01bac29b8bf4 6562ba875c28 d72611468439 f01d68868ea6",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.nagasaki.jp/bunrui/kenseijoho/kocho-iken-koe/iken-pubcome/": {
+   "hash": "1271d6bf5f773c481b0dd211b67e94f8",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.kumamoto.jp/site/public-comment/index.html": {
+   "hash": "aec65b42e1d603f7e1072ba77707c48a",
+   "keys": "2d044f6eeacf 5ff08e7ca5dd 967cfa332987 9f137e881cc5 e4b6963fd281 fc35b3dbf949",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.oita.jp/site/public-comment/list21971-27248.html": {
+   "hash": "f6ffea012d724efb5f5490a350959ae4",
+   "keys": "2f2118ca3df9 6bbe20dac45c d646cf2c2331",
+   "seen": "2026-12-23"
+  },
+  "https://pref.oita.jp/site/public-comment/": {
+   "hash": "713cf38def9e71359b26852ff3959698",
+   "keys": "87d266962b2f 96877441ae8b fdb12ef3e861",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.miyazaki.lg.jp/kense/koho/p-comment/index.html": {
+   "hash": "eeb161bad196749a89557a9a22d6b370",
+   "keys": "297cd4e40641 6634970f52f6 9d8ac3803e13 b3b20c69dbc5 dfe1ce6a1729",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.kagoshima.jp/ab02/kohokocho/public/boshu.html": {
+   "hash": "3941c004d4540c47c924e81111a55e1a",
+   "keys": "0e3a1379570f 6562ba875c28 725d0267c74e 881e5d2ecc67 a3787f3ecfe7 b6385fedeaef e134cd278d6f efe72ec0831d",
+   "seen": "2026-12-23"
+  },
+  "https://www.pref.okinawa.jp/kensei/kochokoho/1014932/1014936/index.html": {
+   "hash": "fe542f67f38eab35e1f1055fc4e6bc36",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.sapporo.jp/s004/23130.html": {
+   "hash": "1773a9b4ecd89c17487cff9f1a478aa5",
+   "keys": "13a812ce0d76 4ca2acdb478e 94d886e155bd a61eb4e4c14b b76ab9f2517e be2a3b02116f d91e8be557b9 e347c339a1ed f7d104fbc4f5 fa5afa9c3200",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.sendai.jp/kochotoke-kocho/shise/koho/kocho/sonota/comment/index.html": {
+   "hash": "08af437ca08427ebb648ce47ec0a8bab",
+   "keys": "00e0c944659a 0afb42eb86a4 1b424d62f67f 63d1a85f0e99 77f2e8910345 8d37f34956e7 a1dff553562c",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.saitama.lg.jp/006/002/008/002/index.html": {
+   "hash": "ea589b8f7e319312284268c8afb4141d",
+   "keys": "f869d0652bb6",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.saitama.lg.jp/006/002/008/001/p128562.html": {
+   "hash": "f86ddb2db4fe1ad278d9b7ca8514822d",
+   "keys": "0ad71f5c6c4c 4831f456eb7f 6442d5f72853 9a78bd20a2d1 b46d0d90e3b9 c576ce211fd3",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.chiba.jp/shimin/shimin/jichi/public_comment.html": {
+   "hash": "6fbed7c163b8dd69ccd8b4cd41bdad3a",
+   "keys": "07a3094fd216 07bbc3aea982 0ab03b97aa1a 1f16c0cb57e4 221788766943 33f22637b944 36eae8be9a8c 371d7661ab83 499d72a978c3 4d67d59975ad 5c67f0e189c7 6447c3e29e4b 6ef1311c33fe 6f0289ad4676 6f9f989b8932 8901a77fcd4d 929985752576 a7caa5c7856c acee7d037b53 b04b8faf5ee7 b4dd14e73138 b72df984eb71 d38b0933869b da16287bf633 df24dbfc4e15 e8ee2e04e165 fb6552eafde1",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.chiba.jp/shisei/koho-kocho/iken/index.html": {
+   "hash": "6cb7a84724e05b317e231a789922c95e",
+   "keys": "36eae8be9a8c",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.yokohama.lg.jp/city-info/koho-kocho/kocho/public/a.html": {
+   "hash": "97e647412bd8ff66a0905cb65113cef4",
+   "keys": "2120e23fc837 855b5c04bc3f 988903dbabed b4fb8eb0f331 cbc60392bf39 d60519d9a1ae df8fd17a825e",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.yokohama.lg.jp/city-info/koho-kocho/kocho/public/public-jyokyo.html": {
+   "hash": "ace84b95099ff9d8364724a7bc75dd2c",
+   "keys": "2120e23fc837 268dfe3c0068 2af384d48a5d 56415223aa42 5c64558518a3 60cfd5d7cc7d 855b5c04bc3f 988903dbabed 9e310aeec21b a37ce98ed73c b0a955e7f944 b4fb8eb0f331 cbc60392bf39 d60519d9a1ae df8fd17a825e",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.kawasaki.jp/templates/pubcom/0-Curr-10-20.html": {
+   "hash": "5872ecf36511acd65dd1cfd84cf3f74d",
+   "keys": "21825ea108a2 4e1eef901de3 921970220cb4 ee36348fa0f9 fe0e9083d7b4",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.kawasaki.jp/templates/pubcom/0-Curr.html": {
+   "hash": "78d39987e205ab5e31ddb23d5e28b2f3",
+   "keys": "4e1eef901de3 921970220cb4 b78d75f17708 ee36348fa0f9",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.sagamihara.kanagawa.jp/shisei/1026875/shisei_sanka/pubcome/index.html": {
+   "hash": "e37014152bef319df2fa1254d99ff0b9",
+   "keys": "020d62b3083d 4b288b92dbf0 94dd8b60c369 9fd6f70a4d2b",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.niigata.lg.jp/shisei/kocho/public/bosyuseisaku.html": {
+   "hash": "4daf85d42cb4100d3e5cca5d6e3592e0",
+   "keys": "018de0167b17 17b241e5a9dd 839eea5b9e0a ac847e00f35d e96b8de17725",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.niigata.lg.jp/shisei/kocho/public/yotei01.html": {
+   "hash": "24c58d1de837709c9ef95312a45b1cf4",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.shizuoka.lg.jp/s3247/s007189.html": {
+   "hash": "f9701111af284d9c4681bcdfe59d54bf",
+   "keys": "0daaa6c627b9 490b4f1d8b83 54f310b9744b a01f373fbd93 cccb132ce350 cf047283d535",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.hamamatsu.shizuoka.jp/shise/koho/kocho/p-comment/ikenboshu.html": {
+   "hash": "df35358f9ce45a874c0e42e5b97e8f80",
+   "keys": "e4cd6115158f",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.nagoya.jp/shisei/kouchou/1028305/1028307/index.html": {
+   "hash": "63a2673118af92b7118cebbe6a55a206",
+   "keys": "0511aed7c12b 47821ee7725e",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.nagoya.jp/shisei/kouchou/1028305/1028668/index.html": {
+   "hash": "1c8736b78e4ee9deb8747fc10bb332cc",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.kyoto.lg.jp/templates/pubcomment/0-Curr.html": {
+   "hash": "f9232d4d38ed0afee1fd2a0978b0a71d",
+   "keys": "40fdf6c3f3b7 97faf0277c7f",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.osaka.lg.jp/shisei/category/3065-1-5-0-0-0-0-0-0-0.html": {
+   "hash": "a2ba395bae34ed4b40858dfcac7412b1",
+   "keys": "06d97e57dd6a bb8faf896de8",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.osaka.lg.jp/shisei/category/3065-1-5-14-0-0-0-0-0-0.html": {
+   "hash": "34e5b9b3a78437fb877b949324cb8b12",
+   "keys": "4f03e28e7386 b4a5732137f7",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.sakai.lg.jp/shisei/koho/kocho/publiccomment/goikenboshu.html": {
+   "hash": "fc873a3fdf6d0a97bae7b3a75e047682",
+   "keys": "23570fe3a3b6 3bc6540d7bb9 5de50e7e8121 670cd6a43125 6af9048d14f0 92ee88c55a52 dd060b0a8b04 dd6ab8543b94",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.kobe.lg.jp/a63551/shise/kocho/comment/index.html": {
+   "hash": "9c32ae0bd2093512ea4e4288fbf48f55",
+   "keys": "d4b2f8944fcd",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.kobe.lg.jp/a76598/shise/kocho/comment/gyoute/index.html": {
+   "hash": "1ce7389911c6c45bf4e3b3f4eeb4fac7",
+   "keys": "",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.okayama.jp/shisei/category/4-21-1-0-0-0-0-0-0-0.html": {
+   "hash": "d87d3eb898f46bb8ce852839ca4163ae",
+   "keys": "252680968d70 2711fab65f71 4cd42137cb9b ab8aca3dd297",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.hiroshima.lg.jp/shisei/kouchou/1021836/1027503/index.html": {
+   "hash": "0e153a7e4eb7338bf64e1ec90c3105d7",
+   "keys": "3e056af10dd3 4762a3a7084b 77b0c45aeb67 aeb7d08ad0af fa617dfedeb4",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.kitakyushu.lg.jp/shisei/menu05_0335.html": {
+   "hash": "7f4d96fb0db9dc1e67a0a53447100a24",
+   "keys": "10c024ec17a6 2a1db8bdd641 4b864e172d69 affd87c85e0b e4037d6ce3a3",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.fukuoka.lg.jp/shisei/iken-teian/publiccomment/index.html": {
+   "hash": "587e42b1fd161a77cdd258c1c87ffc15",
+   "keys": "530b29ebf33e bfeaa8401da3 ee172e8acbc5",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.kumamoto.jp/list04595.html": {
+   "hash": "71b5068d734b49d281bc8fd6db4349c5",
+   "keys": "2120e23fc837 58047da6ca27 78b0be7f529e 8a3a96ad796e 8b3b2567a210",
+   "seen": "2026-12-23"
+  },
+  "https://www.city.kumamoto.jp/kiji003283/index.html": {
+   "hash": "f340f371d58d793a82da6182cba2a3f7",
+   "keys": "111de8bae865 174b14199072 17e7bfc94160 2120e23fc837 2f90e4f3d748 366ce6b712a7 3ed68ffa2f1e 3fb1cb3277e2 40f6b4daf668 4627039d9efa 5c83cbbc45ea 5cbe7c6bf37e 72500d78935d 74105cafeb95 75ab3093be77 782f5d793d97 888430d1d7d7 8bdf9b26d70a 95576100d16a 9a78bd20a2d1 a403628ea7bd b5993c6b60a0 b90500e6bbe8 cafd77898ed5 d08a9864e922 da3055b095e0 e4dc8527d3b1 ebc9b847da7c f3cc05196312",
+   "seen": "2026-12-23"
+  }
+ },
+ "seen": {
+  "https://www.pref.kochi.lg.jp/doc/2026031300122/": {
+   "date": "2026-12-23",
+   "why": "対象外（意見募集のページではありません。規則はもう決まっていて（令和8年3月27日）、条例の改正に伴う規定の整理なので、意見募集をしない「適用除外」とされています。）"
+  },
+  "http://www.pref.fukui.lg.jp/doc/shougai/fukushikeikaku/r8public_comment.html": {
+   "date": "2026-12-23",
+   "why": "2026-12-23に、自動で作ったが外した（start と end（または when）がない。受付中なのに、締め切りの日付が読めない）"
+  }
+ }
+}
