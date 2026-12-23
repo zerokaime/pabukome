@@ -319,7 +319,7 @@ const summaryPart = (c) => {
 <div class="note"><p>AIの要約です。${c.field === '障害福祉' && '障害のある本人の暮らしの目で、まとめています。'}原文はこちら: ${link(s.source.url, c.docs.find((d) => d.url === s.source.url)?.text ?? s.source.text)}</p>
 ${noPage(s.source) && html`<p>${noPage(s.source)}</p>
 `}${ok.length > 0 && html`${markList(ok)}
-`}${c.cross && c.cross.made === s.made && html`<p>別の会社のAI（${c.cross.by}）にも、この要約を原文と見くらべさせました（${jaDate(c.cross.on, false)}）。出た指摘は、要約を作ったAIが原文で確かめてから、直しました。</p>
+`}${c.cross && c.cross.made === s.made && html`<p>別の会社のAI（${c.cross.by}）にも、この要約を原文と見くらべさせました（${jaDate(c.cross.on, false)}）。${c.cross.none ? '指摘は、ありませんでした。' : '出た指摘は、要約を作ったAIが原文で確かめてから、直しました。'}</p>
 `}<p>${ok.length ? 'ほかの所は、運営者はまだ見ていません。' : '運営者は、まだ原文と見くらべていません。'}大事な数字は、出す前に原文で確かめてください。</p></div>
 <h3>何が書いてあるか</h3>${facts(s.source, s.what)}
 <h3>何が変わるか</h3>${facts(s.source, s.change)}`;
