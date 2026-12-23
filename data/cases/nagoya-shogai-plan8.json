@@ -1,0 +1,85 @@
+{
+  "id": "nagoya-shogai-plan8",
+  "added": "2026-12-23",
+  "level": "市区町村",
+  "pref": "愛知県",
+  "city": "名古屋市",
+  "field": "障害福祉",
+  "name": "なごや障害児者福祉プラン（名古屋市障害者基本計画（第5次中間見直し）・第8期名古屋市障害福祉計画・第4期名古屋市障害児福祉計画）（案）",
+  "short": "なごや障害児者福祉プラン（障害福祉計画 第8期など）の案",
+  "start": "2026-12-28",
+  "end": "2027-01-26",
+  "endNote": "郵便は、1月26日までに届くことが必要です。持っていくときは、月曜日から金曜日（休日をのぞく）の、午前8時45分から午後5時30分までです。",
+  "page": "https://www.city.nagoya.jp/shisei/kouchou/1028305/1028307/1055331.html",
+  "quote": [
+    "令和8年12月28日(月曜日)から令和9年1月26日(火曜日)まで",
+    "(注)郵送の場合は必着。"
+  ],
+  "who": "市民の意見を募集しています。",
+  "need": "住所と氏名を書きます。「なごや障害児者福祉プラン（案）」への意見だと、はっきり書きます。ご意見記入用紙がありますが、自由な形で書いてもかまいません。意見を公表するとき、住所や氏名は載せません。",
+  "ways": [
+    {
+      "kind": "メール",
+      "text": "a2585@kenkofukushi.city.nagoya.lg.jp",
+      "url": "mailto:a2585@kenkofukushi.city.nagoya.lg.jp",
+      "fill": "住所、氏名",
+      "note": "プランぜんたいと障害者基本計画のあて先です。「なごや障害児者福祉プラン（案）」への意見だと書きます。"
+    },
+    {
+      "kind": "メール",
+      "text": "a2558@kenkofukushi.city.nagoya.lg.jp",
+      "url": "mailto:a2558@kenkofukushi.city.nagoya.lg.jp",
+      "fill": "住所、氏名",
+      "note": "第8期障害福祉計画についてのあて先（障害者支援課）です。"
+    },
+    {
+      "kind": "メール",
+      "text": "a2520@kodomoseishonen.city.nagoya.lg.jp",
+      "url": "mailto:a2520@kodomoseishonen.city.nagoya.lg.jp",
+      "fill": "住所、氏名",
+      "note": "第4期障害児福祉計画についてのあて先（子ども福祉課）です。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "052-951-3999（障害企画課）",
+      "note": "障害福祉計画は 052-972-4149（障害者支援課）、障害児福祉計画は 052-951-4440（子ども福祉課）にも出せます。"
+    },
+    {
+      "kind": "郵便・持参",
+      "text": "〒460-8508 名古屋市中区三の丸三丁目1番1号 名古屋市 健康福祉局 障害福祉部 障害企画課",
+      "note": "郵便は必着です。持っていくときは、月曜日から金曜日（休日をのぞく）の午前8時45分から午後5時30分までです。"
+    }
+  ],
+  "alt": "電話や、役所に行って口で話す方法では出せません。案の点字版がほしいときは、障害企画課（電話 052-972-2585）に問い合わせます。",
+  "docs": [
+    {
+      "text": "プランの案・全文（PDF）",
+      "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/055/331/puranzenbun.pdf"
+    },
+    {
+      "text": "案の概要・ルビつき（PDF）",
+      "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/055/331/purangaiyo.pdf"
+    },
+    {
+      "text": "案の全文・テキスト（TXT）",
+      "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/055/331/zenbuntxt.txt"
+    },
+    {
+      "text": "案の概要・テキスト（TXT）",
+      "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/055/331/gaiyotxt.txt"
+    },
+    {
+      "text": "第3部 障害福祉計画・障害児福祉計画（PDF）",
+      "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/055/331/dai3bu.pdf"
+    },
+    {
+      "text": "意見の出し方（PDF）",
+      "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/055/331/houhou.pdf"
+    },
+    {
+      "text": "意見を書く用紙（PDF）",
+      "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/055/331/ikenkinyuyoshi.pdf"
+    }
+  ],
+  "office": "名古屋市 健康福祉局 障害福祉部 障害企画課（電話 052-972-2585、ファックス 052-951-3999）"
+}

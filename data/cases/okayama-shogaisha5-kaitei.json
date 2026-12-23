@@ -1,0 +1,65 @@
+{
+  "id": "okayama-shogaisha5-kaitei",
+  "added": "2026-12-23",
+  "level": "都道府県",
+  "pref": "岡山県",
+  "city": "",
+  "field": "障害福祉",
+  "name": "第５期岡山県障害者計画（改定素案）",
+  "short": "障害者計画（第5期）の改定素案",
+  "start": "2026-11-24",
+  "end": "2026-12-25",
+  "page": "https://www.pref.okayama.lg.jp/page/1063942.html",
+  "quote": [
+    "令和８年１１月２４日（火曜日）から令和８年１２月２５日（金曜日）まで"
+  ],
+  "who": "県民の意見を募集しています。",
+  "need": "名前、住所、年齢、どの部分についての意見か（関係項目名）を書きます。県の提案用紙（PDF、Word）を使うこともできます。「賛成・反対」だけの意見や、はっきりしない意見には、県の考えを答えられないことがあります。",
+  "ways": [
+    {
+      "kind": "フォーム",
+      "text": "パブリック・コメント入力フォームを開く",
+      "url": "https://apply.e-tumo.jp/pref-okayama-u/offer/offerList_detail?tempSeq=62955",
+      "note": "意見と県の考えは公表されます。名前や年齢などは公表されません。"
+    },
+    {
+      "kind": "メール",
+      "text": "shofuku@pref.okayama.lg.jp",
+      "url": "mailto:shofuku@pref.okayama.lg.jp",
+      "fill": "名前、住所、年齢、どの部分についての意見か",
+      "note": "意見と県の考えは公表されます。名前や年齢などは公表されません。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "086-224-6520（岡山県 子ども・福祉部 障害福祉課 障害福祉企画班 あて）"
+    },
+    {
+      "kind": "郵便",
+      "text": "〒700-8570 岡山県岡山市北区内山下2-4-6 岡山県 子ども・福祉部 障害福祉課 障害福祉企画班 あて"
+    }
+  ],
+  "alt": "電話では出せません。",
+  "docs": [
+    {
+      "text": "改定素案（PDF）",
+      "url": "https://www.pref.okayama.lg.jp/uploaded/life/1063942_10335368_misc.pdf"
+    },
+    {
+      "text": "改定の内容（PDF）",
+      "url": "https://www.pref.okayama.lg.jp/uploaded/life/1063942_10337232_misc.pdf"
+    },
+    {
+      "text": "意見募集のお知らせ（PDF）",
+      "url": "https://www.pref.okayama.lg.jp/uploaded/life/1063942_10337233_misc.pdf"
+    },
+    {
+      "text": "提案用紙（PDF）",
+      "url": "https://www.pref.okayama.lg.jp/uploaded/attachment/425015.pdf"
+    },
+    {
+      "text": "提案用紙（Word）",
+      "url": "https://www.pref.okayama.lg.jp/uploaded/attachment/425017.docx"
+    }
+  ],
+  "office": "岡山県 障害福祉課 障害福祉企画班（電話 086-226-7343、ファックス 086-224-6520）"
+}

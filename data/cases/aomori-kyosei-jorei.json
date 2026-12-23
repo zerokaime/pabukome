@@ -1,0 +1,53 @@
+{
+  "id": "aomori-kyosei-jorei",
+  "added": "2026-12-23",
+  "level": "都道府県",
+  "pref": "青森県",
+  "city": "",
+  "field": "障害福祉",
+  "name": "（仮称）青森県障がいの有無にかかわらずみんなできらめく共生社会づくり推進条例（案）の骨子",
+  "short": "共生社会づくり推進条例の骨子",
+  "start": "2026-12-17",
+  "end": "2027-01-15",
+  "endNote": "どの方法でも、1月15日までに届くことが必要です。",
+  "page": "https://www.pref.aomori.lg.jp/soshiki/kenko/syofuku/kyousei-jyourei_ikenbosyu.html",
+  "quote": [
+    "令和８年12月17日（木曜日）から令和９年１月15日（金曜日）まで",
+    "令和９年１月15日（金曜日）必着"
+  ],
+  "who": "県民の意見を募集しています。",
+  "need": "書き方は自由です。日本語で書きます。住所と氏名を書きます（法人などは、名前と事務所の所在地などの連絡先）。住所と氏名がないと、意見としてあつかわれないことがあります。",
+  "ways": [
+    {
+      "kind": "メール",
+      "text": "syofuku@pref.aomori.lg.jp",
+      "url": "mailto:syofuku@pref.aomori.lg.jp",
+      "fill": "住所、氏名",
+      "note": "意見の内容は、短くまとめて、県の考え方といっしょに公表される予定です。住所と氏名は公表されません。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "017-734-8092"
+    },
+    {
+      "kind": "郵便",
+      "text": "〒030-8570 青森市長島１丁目１番１号 青森県障がい福祉課"
+    }
+  ],
+  "alt": "点字版の資料が、県障がい福祉課、県政情報センター、県の各合同庁舎内の地域連携事務所にあります。資料の音声版もあります。出し方は、郵送、FAX、電子メールです。",
+  "docs": [
+    {
+      "text": "条例案の骨子（PDF）",
+      "url": "https://www.pref.aomori.lg.jp/soshiki/kenko/syofuku/files/jyoureian-kossi.pdf"
+    },
+    {
+      "text": "条例案の骨子・ルビつき（PDF）",
+      "url": "https://www.pref.aomori.lg.jp/soshiki/kenko/syofuku/files/jyoureian-kossi-ruby.pdf"
+    },
+    {
+      "text": "条例案の骨子・音声（MP4）",
+      "url": "https://www.pref.aomori.lg.jp/soshiki/kenko/syofuku/files/jyoureian-kossi-voice.mp4"
+    }
+  ],
+  "office": "青森県 障がい福祉課 障がい企画・精神保健グループ（電話 017-734-9307、ファックス 017-734-8092）"
+}

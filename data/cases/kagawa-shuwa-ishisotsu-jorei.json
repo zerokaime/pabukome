@@ -1,0 +1,75 @@
+{
+  "id": "kagawa-shuwa-ishisotsu-jorei",
+  "added": "2026-12-23",
+  "level": "都道府県",
+  "pref": "香川県",
+  "city": "",
+  "field": "障害福祉",
+  "name": "香川県手話言語条例（仮称）及び香川県障害者の意思疎通等に係る施策の推進に関する条例（仮称）",
+  "short": "手話言語条例と、障害者の意思疎通の条例の素案",
+  "start": "2026-12-07",
+  "end": "2027-01-06",
+  "endNote": "郵便は、1月6日の消印があれば間に合います。",
+  "page": "https://www.pref.kagawa.lg.jp/1028221/1028222/1030362.html",
+  "quote": [
+    "2026年12月7日（月曜日）から2027年1月6日（水曜日）まで",
+    "令和9年1月6日消印有効"
+  ],
+  "who": "公式ページで確かめてください。",
+  "need": "書き方は自由です。氏名、住所、電話番号を書きます。日本語の文書（メールなども入ります）で出します。意見が長いときは、短くまとめたものもつけます。意見の内容のほかは、公表されません。",
+  "ways": [
+    {
+      "kind": "メール",
+      "text": "gw2199@pref.kagawa.lg.jp",
+      "url": "mailto:gw2199@pref.kagawa.lg.jp",
+      "fill": "氏名、住所、電話番号",
+      "note": "意見の内容は、公表されることがあります。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "087-806-0240",
+      "note": "氏名、住所、電話番号を書きます。"
+    },
+    {
+      "kind": "郵便・持参",
+      "text": "〒760-8570 高松市番町四丁目1番10号 香川県 障害福祉課 総務・県立施設グループ",
+      "note": "郵便は、1月6日の消印まで有効です。"
+    }
+  ],
+  "alt": "電話では出せません。日本語の文書で出します。",
+  "docs": [
+    {
+      "text": "手話言語条例の素案（PDF）",
+      "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/362/syuwajyorei.pdf.pdf"
+    },
+    {
+      "text": "手話言語条例の素案（テキスト）",
+      "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/362/syuwagenngojyorei.txt"
+    },
+    {
+      "text": "障害者の意思疎通の条例の素案（PDF）",
+      "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/362/ishisotsujyorei.pdf"
+    },
+    {
+      "text": "障害者の意思疎通の条例の素案（テキスト）",
+      "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/362/ishisotsujyorei.txt"
+    },
+    {
+      "text": "関係資料1・手話施策推進法（PDF）",
+      "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/362/syuwasesakusuishinho.pdf"
+    },
+    {
+      "text": "関係資料1・手話施策推進法（テキスト）",
+      "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/362/syuwasesakusuishinho.txt"
+    },
+    {
+      "text": "関係資料2・障害者情報アクセシビリティ・コミュニケーション施策推進法（PDF）",
+      "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/362/jyohohourithu.pdf"
+    },
+    {
+      "text": "関係資料2・障害者情報アクセシビリティ・コミュニケーション施策推進法（テキスト）",
+      "url": "https://www.pref.kagawa.lg.jp/_res/projects/default_project/_page_/001/030/362/jyohohourithu.txt"
+    }
+  ],
+  "office": "香川県 障害福祉課 総務・県立施設グループ（電話 087-832-3291、ファックス 087-806-0240）"
+}

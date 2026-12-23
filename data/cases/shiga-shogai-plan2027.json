@@ -1,0 +1,59 @@
+{
+  "id": "shiga-shogai-plan2027",
+  "added": "2026-12-23",
+  "level": "都道府県",
+  "pref": "滋賀県",
+  "city": "",
+  "field": "障害福祉",
+  "name": "（仮称）滋賀県障害者プラン2027（素案）",
+  "short": "障害者プラン2027の素案",
+  "start": "2026-12-21",
+  "end": "2027-01-20",
+  "page": "https://www.pref.shiga.lg.jp/ec00/35691.html",
+  "quote": [
+    "令和8年12月21日（月曜日）から令和9年1月20日（水曜日）"
+  ],
+  "who": "広く、みなさんの意見を募集しています。",
+  "need": "書き方は自由です。参考様式を使うこともできます。必ず、住所、氏名（法人のときは、名前と代表者の氏名）、連絡先を書きます。日本語で書きます。",
+  "ways": [
+    {
+      "kind": "メール",
+      "text": "ec0006@pref.shiga.lg.jp",
+      "url": "mailto:ec0006@pref.shiga.lg.jp",
+      "fill": "住所、氏名、連絡先",
+      "note": "意見は、県の考え方とあわせて、県のホームページなどで公表されます。1人ずつへの返事はありません。住所や氏名は公表されません。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "077-528-4853"
+    },
+    {
+      "kind": "郵便",
+      "text": "〒520-8577 滋賀県 健康医療福祉部 障害福祉課（住所は書かなくても届きます）"
+    }
+  ],
+  "alt": "電話では出せません。",
+  "docs": [
+    {
+      "text": "プランの素案（PDF）",
+      "url": "https://www.pref.shiga.lg.jp/documents/35691/20261216192506.pdf"
+    },
+    {
+      "text": "素案・わかりやすい版（PDF）",
+      "url": "https://www.pref.shiga.lg.jp/documents/35691/20261210150100.pdf"
+    },
+    {
+      "text": "素案・概要版（PDF）",
+      "url": "https://www.pref.shiga.lg.jp/documents/35691/20261210145710.pdf"
+    },
+    {
+      "text": "素案の概要・点字データ",
+      "url": "https://www.pref.shiga.lg.jp/documents/35691/20261217101028.bes"
+    },
+    {
+      "text": "意見の参考様式（Word）",
+      "url": "https://www.pref.shiga.lg.jp/documents/35691/20261217102052.docx"
+    }
+  ],
+  "office": "滋賀県 障害福祉課（電話 077-528-3542）"
+}
