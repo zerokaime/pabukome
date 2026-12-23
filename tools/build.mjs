@@ -281,6 +281,20 @@ const pageUrl = (s, n) => {
   if (part) return `${part.url}#page=${n + part.offset}`;
   return !s.parts && isPdf(s) ? `${s.url}#page=${n + s.offset}` : '';
 };
+// 原文が、別々の資料（それぞれ1ページから始まる）のとき（香川県の2つの条例の素案、福井県の概要と新旧対照表。12月23日）は、parts に name も書く。
+// p は通し番号で書き、ページには「手話言語条例の素案1ページ」のように、その資料の中のページ番号で出す
+const named = (s) => (s.parts ?? []).filter((x) => x.name);
+const pageName = (s, n) => {
+  const x = named(s).find((y) => n >= y.from && n <= y.to);
+  return x ? `${x.name}${n - x.from + 1}ページ` : `原文${n}ページ`;
+};
+const rangeName = (s, [a, b]) => {
+  const ps = named(s);
+  const one = ps.find((x) => x.from === a && x.to === b);
+  if (one) return `「${one.name}」のぜんぶ`;
+  if (a === Math.min(...ps.map((x) => x.from)) && b === Math.max(...ps.map((x) => x.to))) return `${ps.map((x) => `「${x.name}」`).join('と')}のぜんぶ`;
+  return `${pageName(s, a)}〜${pageName(s, b)}`;
+};
 const pageLink = (s, n, text) => (pageUrl(s, n) ? html`<a href="${pageUrl(s, n)}">${text}</a>` : text);
 const linkPages = (s, f) => {
   const out = [];
@@ -297,16 +311,17 @@ const src = (s, f) => {
   // 「見つからなかった」だけの文は、さがした範囲だとわかるように書き、範囲の初めのページを開く（12月21日。前は、範囲とちがうページが開く所があった）
   if (onlyRange(f)) {
     const seen = inPages(f).map((n, i) => html`${i ? '・' : '原文'}${pageLink(s, n, `${n}ページ`)}`);
-    return html`<span class="src">${seen}${seen.length > 0 && '。'}${pageLink(s, f.range[0], `さがしたのは原文${f.range.join('〜')}ページ`)}</span>`;
+    return html`<span class="src">${seen}${seen.length > 0 && '。'}${pageLink(s, f.range[0], named(s).length ? `さがしたのは、${rangeName(s, f.range)}` : `さがしたのは原文${f.range.join('〜')}ページ`)}</span>`;
   }
   const more = inPages(f).map((n) => html`・${pageLink(s, n, `${n}ページ`)}`);
+  if (named(s).length && f.p >= 1) return html`<span class="src">${pageLink(s, f.p, pageName(s, f.p))}${f.range?.[1] > f.range?.[0] && `、さがしたのは、${rangeName(s, f.range)}`}</span>`;
   return f.p >= 1 && pageUrl(s, f.p) || isPdf(s) && !s.parts
     ? html`<span class="src"><a href="${pageUrl(s, f.p) || `${s.url}#page=${f.p + s.offset}`}">原文${pageText(f)}</a>${more}</span>`
     : html`<span class="src">原文${pageText(f)}${more}</span>`;
 };
 // いくつかのページの話がまざる文は、初めに元のページ番号を出す（「63ページ: 課題として、…95ページには、…」。12月21日。岡山市の「家での介助」で、初めの話が何ページかわからない、と運営者が気づいた）。
 // 1つのページだけの文と、初めの文にもうページ番号があるものには、出さない。初めの文が、p のページだけの話でないときは、data のその文に "lead": false を書く
-const lead = (s, f) => f.p >= 1 && !onlyRange(f) && f.lead !== false && inPages(f).length > 0 && !/ページ/.test(f.t.split('。')[0]) && html`<b>${pageLink(s, f.p, `${f.p}ページ`)}:</b> `;
+const lead = (s, f) => !named(s).length && f.p >= 1 && !onlyRange(f) && f.lead !== false && inPages(f).length > 0 && !/ページ/.test(f.t.split('。')[0]) && html`<b>${pageLink(s, f.p, `${f.p}ページ`)}:</b> `;
 const facts = (s, items) => ul(items.map((f) => html`${lead(s, f)}${linkPages(s, f)} ${src(s, f)}`));
 
 const summaryPart = (c) => {

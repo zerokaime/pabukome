@@ -145,9 +145,19 @@ function assemble(r, { source, pageUrl, text, body, hrefs, today, ids }) {
  * 返すのは { file, c, hidden } か、{ skip: 理由 }。hidden は、作ったが公開しない理由。
  * retry: true は、たまたま失敗しただけのもの（次の週に、もう一度読む）。
  */
+// 公開するページに載せるアドレスは、https だけ（build.mjs が、http のアドレスで止まる。2026-12-23 の初回に、岡山県のページでそうなった）。
+// 役所のページが http で書かれていても、https で開ければ、そちらを使う。開けなければ、載せない
+export async function openPage(url) {
+  if (!/^http:\/\//i.test(url)) return { pageUrl: url, got: await get(url) };
+  const secure = url.replace(/^http:/i, 'https:');
+  try { return { pageUrl: secure, got: await get(secure) }; }
+  catch (e) { return { skip: `公式ページのアドレスが http で、https では開けない（${e.message}）: ${url}` }; }
+}
+
 export async function intake(cand, { today = todayJst() } = {}) {
-  const pageUrl = normalUrl(cand.url || cand.from.url);
-  const got = await get(pageUrl);
+  const opened = await openPage(normalUrl(cand.url || cand.from.url));
+  if (opened.skip) return { skip: opened.skip };
+  const { pageUrl, got } = opened;
   if (isPdf(got)) return { skip: `公式ページがPDFで、締め切りの確認（check.mjs）ができない: ${pageUrl}` };
   const html = decodeText(got);
   const lines = toLines(html, got.url);

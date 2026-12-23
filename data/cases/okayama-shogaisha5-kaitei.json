@@ -1076,5 +1076,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-23", "end": "2026-12-25", "mail": ["mailto:shofuku@pref.okayama.lg.jp"], "form": ["https://apply.e-tumo.jp/pref-okayama-u/offer/offerList_detail?tempSeq=62955"] }
+  ]
 }

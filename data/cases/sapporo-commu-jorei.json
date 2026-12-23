@@ -394,5 +394,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-23", "end": "2026-12-25", "mail": ["mailto:zaitaku@city.sapporo.jp"] }
+  ]
 }
