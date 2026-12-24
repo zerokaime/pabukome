@@ -1,14 +1,17 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "cases": {
     "hokkaido-shogai-plan1": 2,
     "kagawa-shogai-plan8": 1,
+    "kagoshima-shogai8": 1,
     "kawasaki-shogai-plan6": 2,
     "kimitsu-shogai8": 1,
+    "kobe-shogai-plan": 1,
     "kuni-ryoyo-kaigo": 1,
     "kuni-service-kijun": 2,
     "miyagi-shogai8": 1,
     "okayama-shi-shogai8": 1,
+    "sagamihara-shogai-plan2": 1,
     "sendai-shogai8": 2
   }
 }
