@@ -817,5 +817,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-24", "end": "2027-01-12", "mail": ["mailto:syogai_chosei@city.kobe.lg.jp"], "form": ["https://www.city.kobe.lg.jp/a97737/syogaiplan.html"] }
+  ]
 }

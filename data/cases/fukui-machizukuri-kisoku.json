@@ -781,5 +781,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-24", "end": "2027-01-12", "mail": ["mailto:syogai@pref.fukui.lg.jp"], "form": ["https://forms.cloud.microsoft/r/b7tBMVHDS3"] }
+  ]
 }
