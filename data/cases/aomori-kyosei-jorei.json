@@ -905,5 +905,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-24", "end": "2027-01-15", "mail": ["mailto:syofuku@pref.aomori.lg.jp"] }
+  ]
 }
