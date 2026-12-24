@@ -1,4 +1,4 @@
-# 毎週の自動の仕組み。毎週金曜の午前1時（日本時間）に動く。
+# 毎週の自動の仕組み。毎週木曜の午前1時（日本時間）に動く。
 # 見に行く先（data/sources.json）から、障害福祉の計画と決まりの意見募集をさがし、要約をつけて、プルリクエストにする。
 # 運営者がマージすると、公開される（マージしなければ、何も公開されない）。
 # 使うもの: Secrets の ANTHROPIC_API_KEY。Settings → Actions → General で「Allow GitHub Actions to create and approve pull requests」に印。
@@ -6,7 +6,7 @@ name: weekly
 
 on:
   schedule:
-    - cron: "0 16 * * 4" # UTC の木曜16時 = 日本時間の金曜1時（GitHub が混んでいると、おくれることがある）
+    - cron: "0 16 * * 3" # UTC の水曜16時 = 日本時間の木曜1時（GitHub が混んでいると、おくれることがある）
   workflow_dispatch:
     inputs:
       summaries:
@@ -22,6 +22,16 @@ on:
       only:
         description: 1件だけに要約をつけるときの、案件のid（ふつうは空のまま。AIを使う）
         default: ""
+      model:
+        description: AIのモデルを変えるとき（ふつうは空のまま。空なら claude-opus-5-5）
+        default: ""
+      effort:
+        description: 要約の effort を変えるとき（ふつうは空のまま。空なら high）
+        default: ""
+      trial:
+        description: 試し（「1件だけ」といっしょに使う。要約のある案件でも作る。結果は data/trials に置き、案件のファイルは変えない。プルリクエストは下書き）
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -32,7 +42,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 自動（schedule）を、決めた日まで休ませる。手で動かすとき（Run workflow）は、いつでも動く
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - id: g
+        env:
+          EVENT: ${{ github.event_name }}
+          # 日本時間のこの日より前は、自動では動かさない（年末年始は役所が休みなので、2026年12月31日の回を休む。運営者が決めた）
+          NOT_BEFORE: "2027-01-06"
+        run: |
+          today=$(TZ=Asia/Tokyo date +%Y-%m-%d)
+          if [ "$EVENT" = "schedule" ] && [ "$today" \< "$NOT_BEFORE" ]; then
+            echo "自動は、$NOT_BEFORE より前は休み（今日は $today）。手で動かすことは、できる。"
+            echo "go=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=1" >> "$GITHUB_OUTPUT"
+          fi
+
   weekly:
+    needs: gate
+    if: ${{ needs.gate.outputs.go == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:
@@ -69,6 +102,9 @@ jobs:
           PABUKOME_MAX_USD: ${{ inputs.max_usd || '25' }}
           PABUKOME_DRY: ${{ inputs.dry_run && '1' || '0' }}
           PABUKOME_ONLY: ${{ !inputs.dry_run && inputs.only || '' }}
+          PABUKOME_MODEL: ${{ inputs.model || '' }}
+          PABUKOME_SUMMARY_EFFORT: ${{ inputs.effort || '' }}
+          PABUKOME_TRIAL: ${{ !inputs.dry_run && inputs.only && inputs.trial && '1' || '0' }}
         run: node tools/weekly.mjs "$RUNNER_TEMP/pr-body.md"
 
       - name: 下書きの回数を取ってくる
@@ -87,7 +123,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUILD: ${{ steps.build.outcome }}
           BASE: ${{ github.event.repository.default_branch }}
-          KIND: ${{ inputs.only && 'only' || 'weekly' }}
+          KIND: ${{ inputs.only && (inputs.trial && 'trial' || 'only') || 'weekly' }}
+          DRAFT: ${{ inputs.only && inputs.trial && '--draft' || '' }}
         run: |
           body="$RUNNER_TEMP/pr-body.md"
           title="$RUNNER_TEMP/pr-title.txt"
@@ -103,7 +140,7 @@ jobs:
           if git diff --cached --quiet; then echo "変わったものがないので、プルリクエストは作らない"; exit 0; fi
           git commit -q -m "$(head -n1 "$title")"
           git push -q origin "$branch"
-          gh pr create --base "$BASE" --head "$branch" --title "$(head -n1 "$title")" --body-file "$body"
+          gh pr create $DRAFT --base "$BASE" --head "$branch" --title "$(head -n1 "$title")" --body-file "$body"
 
       # ここで「失敗」にすると、GitHub がメールで知らせる
       - name: 失敗を知らせる

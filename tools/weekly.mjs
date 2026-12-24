@@ -1,4 +1,4 @@
-// 毎週の自動の仕組み（GitHub Actions が、毎週金曜の午前1時に動かす。.github/workflows/weekly.yml）
+// 毎週の自動の仕組み（GitHub Actions が、毎週木曜の午前1時に動かす。.github/workflows/weekly.yml）
 // 順に: 1 見る（watch）→ 2 さがす（scout）→ 3 案件を作る（intake）→ 4 締め切りと出し方の確かめ（check.mjs）
 //       → 5 要約をつける案件をえらぶ（pick）→ 6 要約（summarize）。最後に、プルリクエストの本文を書く。
 // 使い方: node tools/weekly.mjs [本文を書くファイル]
@@ -8,6 +8,8 @@
 //   PABUKOME_MAX_USD    1回で使ってよいドル（ふつう25）
 //   PABUKOME_DRY=1      試しだけ。AIを使わず、見る と えらぶ と、原文のPDFの文字が取れるかの確かめだけをして、本文を書く。記録も案件も書かない
 //   PABUKOME_ONLY=案件のid  その1件だけに要約をつける（AIを使う。本番の前の試しや、手で足すとき）。さがす、案件を作る、締め切りの確かめ、はしない。前の週の記録も書かない
+//   PABUKOME_TRIAL=1    試し（PABUKOME_ONLY といっしょに）。モデルや effort をくらべるために、要約のある案件でも作る。結果は data/trials に置き、案件のファイルは元にもどす
+//   PABUKOME_MODEL、PABUKOME_SUMMARY_EFFORT  モデルと、要約の effort を変える（空なら claude-opus-5-5 と high）
 //   PABUKOME_MINUTES    この分数をすぎたら、新しい要約を始めない（ふつう240）
 //   PABUKOME_MAX_NEW    1回で作る新しい案件の上限（ふつう10）
 //   PABUKOME_MAX_NEW_FIRST  初回（前の週の記録がないとき）の上限（ふつう30。いま募集中で、まだ載せていない案件を、真っ先に拾うため）
@@ -16,10 +18,10 @@
 //   PABUKOME_MOCK       APIを呼ばずに、まねの答えを使う（試し用。ai.mjs を見る）
 // 終わりの番号: APIのエラーで止まったときと、えらんだ案件の要約が1件もできなかったときは 1（本文は書いてから）。GitHub が、失敗をメールで知らせる。
 import { spawnSync } from 'node:child_process';
-import { rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { ledger, ledgerText, MAX_USD, StopError } from './ai.mjs';
+import { ledger, ledgerText, MAX_USD, MODEL, StopError } from './ai.mjs';
 import { intake } from './intake.mjs';
 import { at, jaDate, loadCases, readJson, readJsonIf, ROOT, todayJst } from './lib.mjs';
 import { MIN_DAYS, pick } from './pick.mjs';
@@ -32,6 +34,7 @@ const today = process.env.PABUKOME_TODAY || todayJst();
 const bodyFile = process.argv[2] || process.env.PABUKOME_PR_BODY || join(tmpdir(), 'pabukome-pr-body.md');
 const dry = process.env.PABUKOME_DRY === '1';
 const only = (process.env.PABUKOME_ONLY ?? '').trim();
+const trial = process.env.PABUKOME_TRIAL === '1';
 const MAX_NEW = Number(process.env.PABUKOME_MAX_NEW || 10);
 const MINUTES = Number(process.env.PABUKOME_MINUTES || 240);
 const COUNT = Number(process.env.PABUKOME_SUMMARIES || 5);
@@ -254,12 +257,35 @@ process.exitCode = (R.stop && R.stop.kind !== 'budget') || ledger.errors.length 
 // 1件だけに要約をつける。いっしょに、さがす係のAIも1ページだけ動かして、APIの答えの形（JSON）が読めるかを見る（見つかったものは、使わない）
 async function onlyOne(id) {
   const c = loadCases().find((x) => x.id === id);
-  const stop = !c ? `案件「${id}」がない` : c.summary ? `「${id}」には、もう要約がある` : c.hidden || !(c.end >= today) ? `「${id}」は、受付中でない` : '';
-  const lines = [`1件だけの実行です（${jaDate(today)}）。マージすると、公開されます。`, ''];
+  const stop = !c ? `案件「${id}」がない` : c.summary && !trial ? `「${id}」には、もう要約がある` : c.hidden || !(c.end >= today) ? `「${id}」は、受付中でない` : '';
+  const effort = process.env.PABUKOME_SUMMARY_EFFORT || 'high';
+  const lines = [trial ? `試しの実行です（${jaDate(today)}）。モデル ${MODEL}、要約の effort ${effort}。**マージしないでください。** 結果は data/trials にあり、案件のファイルと公開のページは変えていません。見終わったら、閉じます。` : `1件だけの実行です（${jaDate(today)}）。マージすると、公開されます。`, ''];
   let r = { ok: false, reason: stop, usd: 0 }, scout = '';
   if (!stop) {
     log(`# 要約: ${id}`);
-    try { r = await summarize(c, { today, log }); } catch (e) { r = { ok: false, reason: e.message, usd: ledger.usd }; }
+    // 試しのときは、要約などを外した写しで作らせ、できた要約を data/trials に移して、案件のファイルを元にもどす
+    const file = at(`data/cases/${c.file ?? `${c.id}.json`}`);
+    const original = trial ? readFileSync(file, 'utf8') : null;
+    let target = c;
+    if (trial) {
+      const { summary, checked, cross, ...bare } = c;
+      const { file: _f, ...plain } = JSON.parse(original);
+      delete plain.summary; delete plain.checked; delete plain.cross;
+      writeFileSync(file, `${JSON.stringify(plain, null, 2)}\n`);
+      target = bare;
+    }
+    try { r = await summarize(target, { today, log }); } catch (e) { r = { ok: false, reason: e.message, usd: ledger.usd }; }
+    if (trial) {
+      try {
+        if (r.ok) {
+          const made = JSON.parse(readFileSync(file, 'utf8')).summary;
+          const name = `${c.id}--${MODEL}--${effort}`.replace(/[^A-Za-z0-9._-]/g, '-');
+          mkdirSync(at('data/trials'), { recursive: true });
+          writeFileSync(at(`data/trials/${name}.json`), `${JSON.stringify({ id: c.id, model: MODEL, effort, on: today, pages: r.pages, topics: r.topics, issues: r.issues, verify: r.verify, usd: Number(ledger.usd.toFixed(2)), minutes: minutes(), summary: made }, null, 2)}\n`);
+          lines.push(`- 結果のファイル: data/trials/${name}.json`);
+        }
+      } finally { writeFileSync(file, original); }
+    }
     const source = readJson('data/sources.json').find((x) => x.level === c.level && (x.pref ?? '') === (c.pref ?? '') && (x.city ?? '') === (c.city ?? ''));
     try {
       const page = pagesOf(source)[0], all = await pageLines(page);
@@ -271,7 +297,7 @@ async function onlyOne(id) {
   lines.push(r.ok ? `- **${placeOf(c)} ${c.short}** に要約をつけた。原文「${r.doc.text}」${r.pages}枚、話題 ${r.topics}。意味の確かめで ${r.issues}件の指摘。${r.verify}` : `- 要約をつけられなかった: ${r.reason}`);
   if (scout) lines.push(`- ${scout}`);
   lines.push(...ledgerText().map((l) => `- ${l}`), `- かかった時間 ${minutes()}分`, '', '要約は、AIが書き、プログラムで言葉と数字を照らし合わせ、別の呼び出しのAIが意味を確かめました。人は、まだ原文と見くらべていません（ページに、そう出ます）。');
-  const title = `1件だけの要約 ${id}（${r.ok ? 'できた' : 'できなかった'}）`;
+  const title = `${trial ? `試し（マージしない）${MODEL} ${effort}: ` : ''}1件だけの要約 ${id}（${r.ok ? 'できた' : 'できなかった'}）`;
   writeFileSync(bodyFile, `${lines.join('\n')}\n`);
   writeFileSync(join(dirname(bodyFile), 'pr-title.txt'), `${title}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `# ${title}\n\n${lines.join('\n')}\n`, { flag: 'a' });

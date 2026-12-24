@@ -14,6 +14,7 @@ const BETA = 'server-side-fallback-2026-07-01';
 
 // 100万トークンあたりのドル（2026年11月の表）。in=入力、out=出力、w5m/w1h=キャッシュに書く、read=キャッシュから読む
 const PRICE = {
+  'claude-opus-5-6': { in: 4, out: 20, w5m: 5, w1h: 8, read: 0.2 }, // 5.5 と同じ値段
   'claude-opus-5-5': { in: 4, out: 20, w5m: 5, w1h: 8, read: 0.2 },
   'claude-opus-5': { in: 5, out: 25, w5m: 6.25, w1h: 10, read: 0.5 },
   'claude-opus-4-8': { in: 5, out: 25, w5m: 6.25, w1h: 10, read: 0.5 },
