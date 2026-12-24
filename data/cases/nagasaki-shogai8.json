@@ -876,5 +876,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-24", "end": "2027-01-13", "form": ["https://apply.e-tumo.jp/pref-nagasaki-u/offer/offerList_detail?tempSeq=15558"] }
+  ]
 }

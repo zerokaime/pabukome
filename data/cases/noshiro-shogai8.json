@@ -206,5 +206,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-24", "end": "2027-01-13", "mail": ["mailto:fukushi@city.noshiro.lg.jp"], "form": ["https://ttzk.graffer.jp/city-noshiro/smart-apply/apply-procedure-alias/fukushi-public-comment/door"] }
+  ]
 }
