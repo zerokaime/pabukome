@@ -4,8 +4,8 @@
 // 使い方: node tools/weekly.mjs [本文を書くファイル]
 // 環境変数:
 //   ANTHROPIC_API_KEY   APIのキー（GitHub の Secrets から。ファイルに書かない）
-//   PABUKOME_SUMMARIES  要約をつける数（ふつう5）
-//   PABUKOME_MAX_USD    1回で使ってよいドル（ふつう25）
+//   PABUKOME_SUMMARIES  要約をつける数（ふつう10。2026-12-24 に、5から変えた）
+//   PABUKOME_MAX_USD    1回で使ってよいドル（ふつう40。2026-12-24 に、25から変えた）
 //   PABUKOME_DRY=1      試しだけ。AIを使わず、見る と えらぶ と、原文のPDFの文字が取れるかの確かめだけをして、本文を書く。記録も案件も書かない
 //   PABUKOME_ONLY=案件のid  その1件だけに要約をつける（AIを使う。本番の前の試しや、手で足すとき）。さがす、案件を作る、締め切りの確かめ、はしない。前の週の記録も書かない
 //   PABUKOME_TRIAL=1    試し（PABUKOME_ONLY といっしょに）。モデルや effort をくらべるために、要約のある案件でも作る。結果は data/trials に置き、案件のファイルは元にもどす
@@ -38,7 +38,7 @@ const only = (process.env.PABUKOME_ONLY ?? '').trim();
 const trial = process.env.PABUKOME_TRIAL === '1';
 const MAX_NEW = Number(process.env.PABUKOME_MAX_NEW || 10);
 const MINUTES = Number(process.env.PABUKOME_MINUTES || 240);
-const COUNT = Number(process.env.PABUKOME_SUMMARIES || 5);
+const COUNT = Number(process.env.PABUKOME_SUMMARIES || 10);
 const log = (s) => console.log(s);
 const minutes = () => Math.round((Date.now() - t0) / 60000);
 const placeOf = (c) => (c.level === '国' ? '国' : [c.pref, c.city].filter(Boolean).join(' '));
@@ -216,14 +216,14 @@ sec(
   'なし',
 );
 sec(`要約をつけられなかった案件（${R.failed.length}）`, R.failed.map(({ c, reason, usd }) => `${placeOf(c)} ${c.short}（${c.id}）: ${reason}${usd ? `（${usd.toFixed(2)}ドル）` : ''}`), 'なし');
-// 受付中で、要約をつけなかった案件（今週の5件からもれたもの）。運営者が手で足す候補
+// 受付中で、要約をつけなかった案件（今週の枠からもれたもの）。運営者が手で足す候補
 const newIds = new Set(R.created.map((x) => x.c.id));
 const popText = (pop) => (pop === Infinity ? '国' : pop ? `人口 ${pop.toLocaleString('ja-JP')}` : '人口 わからない');
 const cand = ({ c, pop, left }) => `  - ${newIds.has(c.id) ? '【今週拾った】' : ''}${placeOf(c)} ${c.short}（締め切り ${c.end}、あと${left}日、${popText(pop)}）${c.page} \`${c.id}\``;
 sec(
   `受付中で、要約をつけなかった案件（${R.waiting.length + R.near.length}。手で足す候補）`,
   [
-    ...(R.waiting.length ? [first ? `5件の枠からもれたもの（初回なので、締め切りまでの日数では外していない。人口の多い順。来週からは、締め切りまで${MIN_DAYS}日以上のものだけが候補）:` : `5件の枠からもれたもの（締め切りまで${MIN_DAYS}日以上。人口の多い順。来週の候補）:`, ...R.waiting.map(cand)] : []),
+    ...(R.waiting.length ? [first ? `${COUNT}件の枠からもれたもの（初回なので、締め切りまでの日数では外していない。人口の多い順。来週からは、締め切りまで${MIN_DAYS}日以上のものだけが候補）:` : `${COUNT}件の枠からもれたもの（締め切りまで${MIN_DAYS}日以上。人口の多い順。来週の候補）:`, ...R.waiting.map(cand)] : []),
     ...(R.near.length ? [`締め切りまで${minDays}日より短いもの（締め切りの近い順。自動では要約をつけない）:`, ...R.near.map(cand)] : []),
   ],
   'なし',

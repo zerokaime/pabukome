@@ -11,10 +11,10 @@ on:
     inputs:
       summaries:
         description: 要約をつける数
-        default: "5"
+        default: "10"
       max_usd:
         description: この回で使ってよいドル（こえそうなら、そこで止める）
-        default: "25"
+        default: "40"
       dry_run:
         description: 試しだけ（AIを使わない。見る と えらぶ と、原文のPDFが読めるか だけ。プルリクエストも作らない）
         type: boolean
@@ -98,8 +98,8 @@ jobs:
         timeout-minutes: 320
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          PABUKOME_SUMMARIES: ${{ inputs.summaries || '5' }}
-          PABUKOME_MAX_USD: ${{ inputs.max_usd || '25' }}
+          PABUKOME_SUMMARIES: ${{ inputs.summaries || '10' }}
+          PABUKOME_MAX_USD: ${{ inputs.max_usd || '40' }}
           PABUKOME_DRY: ${{ inputs.dry_run && '1' || '0' }}
           PABUKOME_ONLY: ${{ !inputs.dry_run && inputs.only || '' }}
           PABUKOME_SUMMARY_MODEL: ${{ inputs.model || '' }}

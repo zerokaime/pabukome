@@ -2,14 +2,14 @@
 // キーは、環境変数 ANTHROPIC_API_KEY から読む（GitHub の Secrets）。キーを、コードやファイルに書かない。
 // 試すとき: 環境変数 PABUKOME_MOCK に、まねの答えを返すプログラム（.mjs）の場所を書くと、API を呼ばずに、それを使う。
 //   そのプログラムは respond(kind, body, meta) を持ち、{ text } か、JSON にできるものを返す。
-// 使った量と、金額の見込みは ledger にたまる。PABUKOME_MAX_USD（1回の実行で使ってよいドル。ふつうは 25）をこえそうなら止まる。
+// 使った量と、金額の見込みは ledger にたまる。PABUKOME_MAX_USD（1回の実行で使ってよいドル。ふつうは 40）をこえそうなら止まる。
 import { pathToFileURL } from 'node:url';
 
 // MODEL は、さがす係と、案件づくり（決まった形の JSON で答えさせる所）。SUMMARY_MODEL は、要約を書く、確かめる、直す所。
 // 2026-12-24 に、神戸市の要約で 5.5 と 5.6 をくらべて、要約だけを 5.6 にした（運営者が決めた）。さがす係と案件づくりは、5.6 でまだ試していないので、5.5 のまま
 export const MODEL = process.env.PABUKOME_MODEL || 'claude-opus-5-5';
 export const SUMMARY_MODEL = process.env.PABUKOME_SUMMARY_MODEL || 'claude-opus-5-6';
-export const MAX_USD = Number(process.env.PABUKOME_MAX_USD || 25);
+export const MAX_USD = Number(process.env.PABUKOME_MAX_USD || 40);
 const API = 'https://api.anthropic.com/v1';
 const VERSION = '2026-10-21';
 // 安全のためのしくみがまちがって断ったときに、別のモデルでやり直してもらう（サーバーの側でする）

@@ -2,7 +2,7 @@
 // えらび方（2026-12、運営者が決めた）:
 //   要約がなく、一覧から外していない（hidden でない）案件のうち、締め切りまで14日以上あるもの（日本時間で、動かした日から数える）。
 //   人口の多い順（data/sources.json の population。国はいつも1番。人口がわからないものは最後）。同じなら、締め切りの近い順。
-//   数は、ふつう週に5件（PABUKOME_SUMMARIES で変えられる）。
+//   数は、ふつう週に10件（PABUKOME_SUMMARIES で変えられる）。
 //   near は、要約のない受付中の案件のうち、締め切りまで14日より短いもの（えらばない。毎週の知らせに、手で足す候補として出す）。
 //   初回（12月25日）だけは、14日より短いものも、えらぶ対象にする（2026-12-19、運営者が決めた。weekly.mjs が minDays を渡す）。
 // 使い方: node tools/pick.mjs [件数] [日付 2026-12-25]
@@ -18,7 +18,7 @@ export function populationOf(c, sources = readJsonIf('data/sources.json', [])) {
   return Number.isFinite(s?.population) ? s.population : null;
 }
 
-export function pick({ today = todayJst(), count = Number(process.env.PABUKOME_SUMMARIES || 5), cases = loadCases(), minDays = MIN_DAYS } = {}) {
+export function pick({ today = todayJst(), count = Number(process.env.PABUKOME_SUMMARIES || 10), cases = loadCases(), minDays = MIN_DAYS } = {}) {
   const sources = readJsonIf('data/sources.json', []);
   const base = cases
     .filter((c) => !c.hidden && !c.summary && c.end && days(today, c.end) >= 0)
