@@ -9,14 +9,14 @@ import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { call, countTokens, ledger, MAX_USD, StopError } from './ai.mjs';
+import { call, countTokens, ledger, MAX_USD, StopError, SUMMARY_MODEL } from './ai.mjs';
 import { at, calcOk, loadCases, NOTE, noteOk, readJson, ROOT, squash, todayJst } from './lib.mjs';
 import { get, isPdf, pdfModes, pdfPages } from './web.mjs';
 
 const CHUNK = Number(process.env.PABUKOME_CHUNK_PAGES || 20); // 何枚ずつに分けてAIに渡すか（それぞれの前に、何枚目からかを書く）
 const MAX_TOKENS_IN = Number(process.env.PABUKOME_MAX_INPUT_TOKENS || 880000); // これより長い原文は、あきらめる（1回に読めるのは100万トークンまで。答えの分をあけておく）
 const ROUNDS = Number(process.env.PABUKOME_FIX_ROUNDS || 3); // 照らし合わせて直す回数の上限
-const EFFORT = process.env.PABUKOME_SUMMARY_EFFORT || 'high';
+const EFFORT = process.env.PABUKOME_SUMMARY_EFFORT || 'medium'; // 2026-12-24 に high から変えた（Opus 5.6 では、high にしても中身の差が小さかった）
 const AREAS = readJson('data/areas.json');
 
 // ---- 原文のPDFをえらぶ ----
@@ -337,14 +337,14 @@ export async function summarize(c, { today = todayJst(), log = () => {} } = {}) 
     const meta = (step, extra = {}) => ({ step, id: c.id, offset, pages: T.n, raw: T.raw, ...extra });
 
     // お金の見込み: 原文をキャッシュに書く1回と、読む7回、出力 8回 × 2万トークン
-    const tokens = await countTokens({ system, messages: ask(writeTask(c, doc, T, offset, chunks)), meta: meta('count') });
+    const tokens = await countTokens({ system, messages: ask(writeTask(c, doc, T, offset, chunks)), meta: meta('count'), model: SUMMARY_MODEL });
     if (tokens > MAX_TOKENS_IN) return done({ ok: false, reason: `原文が長すぎる（約${tokens.toLocaleString()}トークン。上限 ${MAX_TOKENS_IN.toLocaleString()}）` });
     const guess = (tokens * (5 + 0.2 * 7) + 8 * 20000 * 20) / 1e6;
     if (ledger.usd + guess > MAX_USD) return done({ ok: false, reason: `この回の上限（${MAX_USD}ドル）までに、お金が足りない（見込み ${guess.toFixed(2)}ドル、ここまで ${ledger.usd.toFixed(2)}ドル）` });
     log(`  入力 約${tokens.toLocaleString()}トークン、見込み ${guess.toFixed(2)}ドル`);
 
     const run = async (step, text, extra) => {
-      const r = await call({ kind: `要約（${step}）`, system, messages: ask(text), effort: EFFORT, maxTokens: { 書く: 100000, 確かめ: 48000 }[step] ?? 64000, keepWarm: true, meta: meta(step, extra) });
+      const r = await call({ kind: `要約（${step}）`, model: SUMMARY_MODEL, system, messages: ask(text), effort: EFFORT, maxTokens: { 書く: 100000, 確かめ: 48000 }[step] ?? 64000, keepWarm: true, meta: meta(step, extra) });
       if (r.stop === 'refusal') throw new Error(`AIが断った（${step}）`);
       if (r.stop === 'max_tokens') throw new Error(`AIの答えが長すぎて、とちゅうで切れた（${step}）`);
       return r.json;

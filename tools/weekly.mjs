@@ -9,7 +9,8 @@
 //   PABUKOME_DRY=1      試しだけ。AIを使わず、見る と えらぶ と、原文のPDFの文字が取れるかの確かめだけをして、本文を書く。記録も案件も書かない
 //   PABUKOME_ONLY=案件のid  その1件だけに要約をつける（AIを使う。本番の前の試しや、手で足すとき）。さがす、案件を作る、締め切りの確かめ、はしない。前の週の記録も書かない
 //   PABUKOME_TRIAL=1    試し（PABUKOME_ONLY といっしょに）。モデルや effort をくらべるために、要約のある案件でも作る。結果は data/trials に置き、案件のファイルは元にもどす
-//   PABUKOME_MODEL、PABUKOME_SUMMARY_EFFORT  モデルと、要約の effort を変える（空なら claude-opus-5-5 と high）
+//   PABUKOME_SUMMARY_MODEL、PABUKOME_SUMMARY_EFFORT  要約のモデルと effort を変える（空なら claude-opus-5-6 と medium）
+//   PABUKOME_MODEL      さがす係と、案件づくりのモデルを変える（空なら claude-opus-5-5）
 //   PABUKOME_MINUTES    この分数をすぎたら、新しい要約を始めない（ふつう240）
 //   PABUKOME_MAX_NEW    1回で作る新しい案件の上限（ふつう10）
 //   PABUKOME_MAX_NEW_FIRST  初回（前の週の記録がないとき）の上限（ふつう30。いま募集中で、まだ載せていない案件を、真っ先に拾うため）
@@ -21,7 +22,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { ledger, ledgerText, MAX_USD, MODEL, StopError } from './ai.mjs';
+import { ledger, ledgerText, MAX_USD, StopError, SUMMARY_MODEL as MODEL } from './ai.mjs';
 import { intake } from './intake.mjs';
 import { at, jaDate, loadCases, readJson, readJsonIf, ROOT, todayJst } from './lib.mjs';
 import { MIN_DAYS, pick } from './pick.mjs';
@@ -258,7 +259,7 @@ process.exitCode = (R.stop && R.stop.kind !== 'budget') || ledger.errors.length 
 async function onlyOne(id) {
   const c = loadCases().find((x) => x.id === id);
   const stop = !c ? `案件「${id}」がない` : c.summary && !trial ? `「${id}」には、もう要約がある` : c.hidden || !(c.end >= today) ? `「${id}」は、受付中でない` : '';
-  const effort = process.env.PABUKOME_SUMMARY_EFFORT || 'high';
+  const effort = process.env.PABUKOME_SUMMARY_EFFORT || 'medium';
   const lines = [trial ? `試しの実行です（${jaDate(today)}）。モデル ${MODEL}、要約の effort ${effort}。**マージしないでください。** 結果は data/trials にあり、案件のファイルと公開のページは変えていません。見終わったら、閉じます。` : `1件だけの実行です（${jaDate(today)}）。マージすると、公開されます。`, ''];
   let r = { ok: false, reason: stop, usd: 0 }, scout = '';
   if (!stop) {

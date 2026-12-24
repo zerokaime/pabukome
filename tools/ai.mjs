@@ -5,7 +5,10 @@
 // 使った量と、金額の見込みは ledger にたまる。PABUKOME_MAX_USD（1回の実行で使ってよいドル。ふつうは 25）をこえそうなら止まる。
 import { pathToFileURL } from 'node:url';
 
+// MODEL は、さがす係と、案件づくり（決まった形の JSON で答えさせる所）。SUMMARY_MODEL は、要約を書く、確かめる、直す所。
+// 2026-12-24 に、神戸市の要約で 5.5 と 5.6 をくらべて、要約だけを 5.6 にした（運営者が決めた）。さがす係と案件づくりは、5.6 でまだ試していないので、5.5 のまま
 export const MODEL = process.env.PABUKOME_MODEL || 'claude-opus-5-5';
+export const SUMMARY_MODEL = process.env.PABUKOME_SUMMARY_MODEL || 'claude-opus-5-6';
 export const MAX_USD = Number(process.env.PABUKOME_MAX_USD || 25);
 const API = 'https://api.anthropic.com/v1';
 const VERSION = '2026-10-21';
@@ -21,7 +24,7 @@ const PRICE = {
 };
 const priceOf = (m) => PRICE[m] ?? PRICE[MODEL] ?? PRICE['claude-opus-5-5'];
 
-export const ledger = { calls: 0, input: 0, write: 0, read: 0, output: 0, usd: 0, byKind: {}, refusals: 0, errors: [] };
+export const ledger = { calls: 0, input: 0, write: 0, read: 0, output: 0, usd: 0, byKind: {}, models: {}, refusals: 0, errors: [] };
 
 // 続けても同じ失敗になるエラー（残高、キー、使える量の上限など）。これが出たら、AI を使う作業は、そこでやめる
 export class StopError extends Error {
@@ -53,9 +56,10 @@ function headers(beta = true) {
 }
 
 // 使った量を、金額にして ledger に足す
-function account(kind, usage, model) {
+function account(kind, usage, model, asked = MODEL) {
+  ledger.models[asked] = (ledger.models[asked] ?? 0) + 1;
   // 別のモデルでやり直したときは、1回ごとの量（iterations）が来る。やり直した分は、そのモデルの値段で数える
-  const parts = usage?.iterations?.length ? usage.iterations.map((u) => [u, u.type === 'fallback_message' ? model : MODEL]) : [[usage ?? {}, model]];
+  const parts = usage?.iterations?.length ? usage.iterations.map((u) => [u, u.type === 'fallback_message' ? model : asked]) : [[usage ?? {}, model]];
   let usd = 0;
   for (const [u, m] of parts) {
     const p = priceOf(m);
@@ -85,10 +89,10 @@ const retryable = (e) => (e.status === 429 && e.code !== 'enforced_spend_limit_r
 const fatal = (e) => [401, 402, 403].includes(e.status) || e.code === 'enforced_spend_limit_reached' || e.type === 'billing_error' || e.type === 'authentication_error' || e.type === 'permission_error' || e.status === 404;
 
 // SSE（少しずつ届く返事）を読んで、ひとつの返事にまとめる
-async function readStream(res) {
+async function readStream(res, asked = MODEL) {
   const dec = new TextDecoder();
   const blocks = [];
-  let usage = {}, stop = null, model = MODEL, buf = '';
+  let usage = {}, stop = null, model = asked, buf = '';
   for await (const chunk of res.body) {
     buf += dec.decode(chunk, { stream: true });
     let i;
@@ -114,7 +118,7 @@ function keepAlive(kind, body) {
   const ping = async () => {
     try {
       const res = await fetch(`${API}/messages`, { method: 'POST', headers: headers(false), body: JSON.stringify({ ...body, stream: false, max_tokens: 0, fallbacks: undefined }), signal: AbortSignal.timeout(120000) });
-      if (res.ok) account(`${kind}（キャッシュの保ち）`, (await res.json()).usage, MODEL);
+      if (res.ok) account(`${kind}（キャッシュの保ち）`, (await res.json()).usage, body.model, body.model);
     } catch {}
   };
   const t = setInterval(ping, 4 * 60 * 1000);
@@ -126,10 +130,10 @@ function keepAlive(kind, body) {
  * stop が 'refusal' のときは、断られた（text は空か、とちゅうまで）。
  * format に JSON の形（schema）をわたすと、その形の JSON で返ってくる。
  */
-export async function call({ kind, system, messages, effort = 'medium', maxTokens = 32000, format, keepWarm = false, meta } = {}) {
+export async function call({ kind, system, messages, effort = 'medium', maxTokens = 32000, format, keepWarm = false, meta, model = MODEL } = {}) {
   if (ledger.usd >= MAX_USD) throw new StopError(`1回の実行で使ってよい金額（${MAX_USD}ドル）に届いた`, 'budget');
   const body = {
-    model: MODEL,
+    model,
     max_tokens: maxTokens,
     stream: true,
     ...(system && { system }),
@@ -142,8 +146,8 @@ export async function call({ kind, system, messages, effort = 'medium', maxToken
     const out = await (await loadMock()).respond(kind, body, meta);
     const text = typeof out === 'string' ? out : out?.text ?? JSON.stringify(out);
     const usage = out?.usage ?? { input_tokens: approx(system, messages, meta), output_tokens: Math.round(text.length / 1.5) + 2000 };
-    const usd = account(kind, usage, MODEL);
-    return { text, json: parseJson(text), stop: out?.stop ?? 'end_turn', usage, usd, model: MODEL };
+    const usd = account(kind, usage, model, model);
+    return { text, json: parseJson(text), stop: out?.stop ?? 'end_turn', usage, usd, model };
   }
   let lastError;
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -161,10 +165,16 @@ export async function call({ kind, system, messages, effort = 'medium', maxToken
         throw e;
       }
       if (keepWarm) stopKeep = keepAlive(kind, body);
-      const r = await readStream(res);
+      const r = await readStream(res, model);
       stopKeep();
-      const usd = account(kind, r.usage, r.model);
+      const usd = account(kind, r.usage, r.model, model);
       bad400 = 0;
+      // 決まった形（format）で答えさせたのに、形に合わない答えで止まった（Claude 5.5 より新しいモデルで、まれに起きる。お金はかかる）。
+      // 公式の説明のとおり、その答えは捨てて、同じ頼みを送り直す。2回やり直しても同じなら、読めなかった答えとして返す（json は null）
+      if (r.stop === 'schema_enforcement_failed') {
+        if (attempt < 2) { lastError = new Error('AIの答えが、決めた形に合わなかった（schema_enforcement_failed）'); continue; }
+        return { ...r, json: null, usd };
+      }
       if (r.stop === 'refusal') ledger.refusals++;
       return { ...r, json: parseJson(r.text), usd };
     } catch (e) {
@@ -189,13 +199,13 @@ export async function call({ kind, system, messages, effort = 'medium', maxToken
 }
 
 // トークンの数を数える（お金はかからない）。試しのときは、文字の数から見積もる
-export async function countTokens({ system, messages, meta }) {
+export async function countTokens({ system, messages, meta, model = MODEL }) {
   if (mockOn()) {
     const m = await loadMock();
     if (m.countTokens) return m.countTokens({ system, messages }, meta);
     return approx(system, messages, meta);
   }
-  const res = await fetch(`${API}/messages/count_tokens`, { method: 'POST', headers: headers(false), body: JSON.stringify({ model: MODEL, system, messages }), signal: AbortSignal.timeout(300000) });
+  const res = await fetch(`${API}/messages/count_tokens`, { method: 'POST', headers: headers(false), body: JSON.stringify({ model, system, messages }), signal: AbortSignal.timeout(300000) });
   if (!res.ok) {
     const e = await errorOf(res);
     if (fatal(e)) { ledger.errors.push(e.message); throw new StopError(e.message); }
@@ -219,7 +229,7 @@ export function ledgerText() {
   const l = ledger;
   const k = Object.entries(l.byKind).map(([name, b]) => `${name} ${b.calls}回 ${usdText(b.usd)}`).join('、');
   return [
-    `AI（${MODEL}）を ${l.calls} 回よんだ。金額の見込みは ${usdText(l.usd)}（1回の上限は ${usdText(MAX_USD)}）。${mockOn() ? '（試しのモード。本当には使っていない）' : ''}`,
+    `AI（${Object.keys(l.models).join('、') || MODEL}）を ${l.calls} 回よんだ。金額の見込みは ${usdText(l.usd)}（1回の上限は ${usdText(MAX_USD)}）。${mockOn() ? '（試しのモード。本当には使っていない）' : ''}`,
     `トークン: 入力 ${l.input.toLocaleString()}、キャッシュに書く ${l.write.toLocaleString()}、キャッシュから読む ${l.read.toLocaleString()}、出力 ${l.output.toLocaleString()}`,
     k && `内わけ: ${k}`,
     l.refusals ? `AIが断った回数: ${l.refusals}` : '',
