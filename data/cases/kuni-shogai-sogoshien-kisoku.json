@@ -10,7 +10,7 @@
   "start": "2026-12-22",
   "end": "2027-01-20",
   "endTime": "19:00",
-  "endNote": "1月20日（水）の19時までです（e-Govのページ）。意見公募要領には「必着」と書かれています。",
+  "endNote": "e-Govのフォームは、1月20日（水）の19時までです（e-Govのページ）。メールと郵便は、意見公募要領に「1月20日（水）（必着）」とあるだけで、時刻は書かれていません。早めに出してください。",
   "page": "https://public-comment.e-gov.go.jp/pcm/detail?CLASSNAME=PCMMSTDETAIL&id=495260315&Mode=0",
   "quote": [
     "2026年12月22日18時0分",
@@ -227,5 +227,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-24", "end": "2027-01-20", "mail": ["hourei-shougaiaa※mhlw.go.jp"], "form": ["https://public-comment.e-gov.go.jp/pcm/detail?CLASSNAME=PCMMSTDETAIL&id=495260315&Mode=0"] }
+  ]
 }
