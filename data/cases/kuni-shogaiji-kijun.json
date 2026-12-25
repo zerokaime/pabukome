@@ -400,5 +400,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-15", "mail": ["shougaishien.hourei[atmark]cfa.go.jp"], "form": ["https://public-comment.e-gov.go.jp/pcm/detail?CLASSNAME=PCMMSTDETAIL&id=141000251&Mode=0"] }
+  ]
 }
