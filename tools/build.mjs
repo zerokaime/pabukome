@@ -14,6 +14,7 @@ const counts = readJsonIf('data/counts.json', { date: '', cases: {} });
 // ほかのまちの募集（要約なし）。tools/others.mjs が、公式ページで締め切りの日を確かめて書く
 const othersData = readJsonIf('data/others.json', { made: '', rows: [] });
 // 「このサイト」の「最近の更新」。使う人に関係のあることだけを、手で書く。新しい順に5つまで出す
+const arc = readJsonIf('data/archive.json', { on: '', cases: 0, missing: [] }); // 原文の控え。tools/archive.mjs が書く
 const updates = [...readJsonIf('data/updates.json', [])].sort((a, b) => b.on.localeCompare(a.on)).slice(0, 5);
 const today = todayJst();
 const LEVELS = ['国', '都道府県', '市区町村'];
@@ -25,6 +26,8 @@ const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const put = (v) => (v == null || v === false ? '' : Array.isArray(v) ? v.map(put).join('') : v instanceof Html ? v.s : esc(v));
 const html = (s, ...v) => new Html(s.map((x, i) => x + (i < v.length ? put(v[i]) : '')).join(''));
 const link = (url, text) => html`<a href="${url}">${text}</a>`;
+// gone: 受付のあとで、開けなくなったリンク（{ on: 見た日, urls: 開けなかったアドレス }）。リンクは外さず、横に、見た日と事実だけを書く
+const goneNote = (c, url) => c.gone?.urls?.includes(url) && html` <span class="small">（${Number(c.gone.on.slice(5, 7))}月${Number(c.gone.on.slice(8, 10))}日に見たとき、開けませんでした）</span>`;
 // 出し方の1行。メールで、文字が「アドレス。注意書き」の形のときは、アドレスだけをリンクにして、注意書きは次の行に出す
 const wayText = (w) => {
   const to = /^mailto:(.+)$/.exec(w.url ?? '')?.[1];
@@ -36,7 +39,7 @@ const ul = (items) => html`<ul>${items.map((x) => html`<li>${x}</li>`)}</ul>`;
 // ---- データの確かめ ----
 const stop = []; // あれば、ページを作らずに止まる
 const ask = [];  // 公開の前に決めること、直すこと
-const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endTime', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'notice', 'docs', 'office', 'result', 'prev', 'summary', 'hidden', 'checked', 'cross'];
+const KEYS = ['file', 'id', 'added', 'level', 'pref', 'city', 'field', 'name', 'short', 'start', 'end', 'endTime', 'endNote', 'when', 'page', 'quote', 'who', 'need', 'ways', 'alt', 'notice', 'gone', 'docs', 'office', 'result', 'prev', 'summary', 'hidden', 'checked', 'cross'];
 // hidden のある案件は、一覧にも、ページにも、お知らせにも出さない（ファイルは消さない）
 const cases = loadCases().filter((c) => !c.hidden);
 // 要約の中の項目に、その分野の名前と、押すだけで使える文を足して、暮らしに近い順にならべる
@@ -331,7 +334,7 @@ const summaryPart = (c) => {
 <div class="note"><p>要約はまだです。要約がなくても、下で下書きを作れます。計画の中身は、${link(c.docs[0].url, c.docs[0].text)}で読めます。</p>${ok.length > 0 && html`
 <p>運営者が公式ページと確かめた所: ${markText(ok)}。</p>`}</div>`;
   return html`<h2>書くための要約</h2>
-<div class="note"><p>AIの要約です。${c.field === '障害福祉' && '障害のある本人の暮らしの目で、まとめています。'}原文はこちら: ${link(s.source.url, c.docs.find((d) => d.url === s.source.url)?.text ?? s.source.text)}</p>
+<div class="note"><p>AIの要約です。${c.field === '障害福祉' && '障害のある本人の暮らしの目で、まとめています。'}原文はこちら: ${link(s.source.url, c.docs.find((d) => d.url === s.source.url)?.text ?? s.source.text)}${goneNote(c, s.source.url)}</p>
 ${noPage(s.source) && html`<p>${noPage(s.source)}</p>
 `}${ok.length > 0 && html`${markList(ok)}
 `}${c.cross && c.cross.made === s.made && html`<p>別の会社のAI（${c.cross.by}）にも、この要約を原文と見くらべさせました（${jaDate(c.cross.on, false)}）。${c.cross.none ? '指摘は、ありませんでした。' : '出た指摘は、要約を作ったAIが原文で確かめてから、直しました。'}</p>
@@ -465,7 +468,7 @@ function casePage(c) {
 ${closed ? html`<p class="warn">受付は終わりました。</p>` : html`<p class="warn when-closed" data-closed></p>`}
 ${!closed && c.start > today && html`<p class="warn" data-from="${c.start}">受付は、${jaDate(c.start)}からです。</p>`}`
       : html`<div class="deadline later"><p class="label">まだ始まっていません</p><p class="date">${c.when}</p></div>`}
-${c.notice ? html`<p class="warn">${c.notice}</p>` : trouble && html`<p class="warn">最後に見に行ったとき、公式ページの書き方が変わっていました。締め切りは、${link(c.page, '公式ページ')}で確かめてください。</p>`}
+${c.notice ? html`<p class="warn">${c.notice}</p>` : trouble && !closed && html`<p class="warn">最後に見に行ったとき、公式ページの書き方が変わっていました。締め切りは、${link(c.page, '公式ページ')}で確かめてください。</p>`}
 <h1><span>${placeOf(c)}</span> ${c.short}</h1>
 <p class="small">正式な名前: ${c.name}</p>
 ${open && html`<p><b>出せる人:</b> ${c.who}</p>
@@ -484,7 +487,7 @@ ${c.alt && html`<p>${c.alt}</p>`}
 <p>${office(c.office)}${faxOf(c) && html`<br>ファックス ${faxOf(c)}`}</p>
 <p class="small">頼んでも断られて困ったときは、国の${link(TSUNAGU, 'つなぐ窓口')}に相談できます。年末年始は休みです。</p></div>`}
 <h2>資料</h2>
-${ul([...c.docs.map((d) => link(d.url, d.text)), link(c.page, '公式ページ')])}
+${ul([...c.docs.map((d) => html`${link(d.url, d.text)}${goneNote(c, d.url)}`), html`${link(c.page, '公式ページ')}${goneNote(c, c.page)}`])}
 ${c.level === '国' && html`<p class="small">出典: ${link(c.page, 'e-Govパブリック・コメント')}。このページの要約と説明は、その資料を、このサイトが加工して作ったものです。国が作ったものではありません。</p>`}`}
 ${!open && html`<p>始まったら、このページに締め切りと資料を載せます。待つあいだに、困っていることをメモしておくと、すぐに書けます。</p><p>${link(c.page, '公式ページ')}</p>`}
 <div${open && !closed && new Html(' class="when-closed"')}><h2>聞きたいことがあるとき</h2>
@@ -616,7 +619,9 @@ ${ul([
 <p>確かめた所と日付は、案件のページの「書くための要約」のいちばん上に出ます。出ていない所は、運営者が見ていない所です。要約のぜんぶを確かめたわけではないので、出す前に、原文も見てください。締め切りや出し方を直したときと、要約を作り直したときは、その所の印を外します。</p>
 <h3>別の会社のAIによる見くらべ</h3>
 <p>一部の要約は、別の会社のAI（ChatGPT）にも、原文と見くらべさせています。出た指摘は、要約を作ったAIが原文で確かめてから、直します。見くらべた案件のページには、そう書いてあります。運営者の確認とは、別のものです。この見くらべをした案件では、運営者の追加の確認は、押すだけの下書きを1つ作って読むことだけにします。数字の見くらべは、AIにまかせます。</p>
-<h2>載せている案件</h2>
+${arc.on && html`<h3>原文の控え</h3>
+<p>募集が終わると、役所の資料が開けなくなることがあります。あとで要約を見直せるように、要約に使った原文は、運営者の手元に控えています。${jaDate(arc.on)}現在、${arc.missing.length === 0 ? `要約をつけた${arc.cases}件ぜんぶの控えがあります。` : `要約をつけた${arc.cases}件のうち、${arc.cases - arc.missing.length}件の控えがあります。控えがないのは、${arc.missing.map((m) => m.name).join('、')}です。`}原文が開けなくなった案件は、そのページに、いつ見て開けなかったかを書きます。</p>
+`}<h2>載せている案件</h2>
 <p>AIが週に1回さがして、見つけた案件です。全国のぜんぶではなく、見落としもあります。障害福祉の計画を主として、締め切りの近い順に載せています。</p>
 <p>役所のホームページが作り直されて、公式ページや資料のリンクが、開けなくなることがあります。リンクが開けなくても、募集が終わったとはかぎりません。役所の名前と計画の名前でさがすか、担当の課に聞いてください。</p>
 ${others.length > 0 && html`<p>このほかに、${link('others.html', 'ほかのまちの募集')}のページに、要約のないまちの募集をならべています。運営者がAI（GeminiとChatGPT）で全国をさがして見つけた募集のうち、このサイトのプログラムが、まちの公式ページで締め切りの日を確かめたものです（${jaDate(othersData.made)}）。</p>

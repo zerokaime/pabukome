@@ -40,6 +40,8 @@
     }
   ],
   "alt": "電話では出せません。",
+  "notice": "この募集の公式ページと資料は、締め切りの次の日（2026年12月26日）に見たとき、下のどのリンクからも開けませんでした。リンクは、そのまま残しています。要約に使った改定素案は、開けなくなる前に取った控えが、運営者の手元にあります。",
+  "gone": { "on": "2026-12-26", "urls": ["https://www.pref.okayama.lg.jp/page/1063942.html","https://www.pref.okayama.lg.jp/uploaded/life/1063942_10335368_misc.pdf","https://www.pref.okayama.lg.jp/uploaded/life/1063942_10337232_misc.pdf","https://www.pref.okayama.lg.jp/uploaded/life/1063942_10337233_misc.pdf","https://www.pref.okayama.lg.jp/uploaded/attachment/425015.pdf","https://www.pref.okayama.lg.jp/uploaded/attachment/425017.docx"] },
   "docs": [
     {
       "text": "改定素案（PDF）",
