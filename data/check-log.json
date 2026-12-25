@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "results": {
     "aomori-kyosei-jorei": {
       "ok": true
@@ -11,6 +11,9 @@
       "ok": true
     },
     "fukui-machizukuri-kisoku": {
+      "ok": true
+    },
+    "fukuoka-shi-shogai8": {
       "ok": true
     },
     "gifu-shogai-plan5": {
@@ -59,6 +62,9 @@
       "ok": true
     },
     "kumamoto-shi-shogai8": {
+      "ok": true
+    },
+    "kuni-jidofukushi-kisoku": {
       "ok": true
     },
     "kuni-ryoyo-kaigo": {
@@ -113,7 +119,8 @@
       "ok": true
     },
     "okayama-shogaisha5-kaitei": {
-      "ok": true
+      "ok": false,
+      "note": "開けない: HTTP 404"
     },
     "osaka-shogai6": {
       "ok": true
@@ -140,6 +147,9 @@
       "ok": true
     },
     "shimane-shogai8": {
+      "ok": true
+    },
+    "shizuoka-shogai8": {
       "ok": true
     },
     "taito-shogai8": {
