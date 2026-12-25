@@ -1,0 +1,60 @@
+{
+  "id": "tokushima-shogai-kihon-minaoshi",
+  "added": "2026-12-25",
+  "level": "都道府県",
+  "pref": "徳島県",
+  "city": "",
+  "field": "障害福祉",
+  "name": "徳島県障がい者施策基本計画＜中間見直し版＞（素案）",
+  "short": "障がい者施策基本計画（障がい福祉計画をふくむ）の中間見直しの素案",
+  "start": "2026-12-04",
+  "end": "2027-01-04",
+  "endNote": "どの方法でも、1月4日までに届くことが必要です。",
+  "page": "https://www.pref.tokushima.lg.jp/public_comment/7308704/7308705/7318183/",
+  "quote": [
+    "令和8年12月4日（金）～ 令和9年1月4日（月）（必着）"
+  ],
+  "who": "県民の意見を募集しています。",
+  "need": "名前と住所を書きます（県のページに、「氏名及び住所を明記の上」と書いてあります）。個人の情報は、意見の中身の確かめか、返事がいるときの連絡にだけ使う、と県は書いています。",
+  "ways": [
+    {
+      "kind": "フォーム",
+      "text": "徳島県のご意見提出フォームを開く",
+      "url": "https://forms.gle/yFt72bdZTfeXEuUs7"
+    },
+    {
+      "kind": "ファックス",
+      "text": "088-621-2862",
+      "note": "あて先は、徳島県 生活環境部 県民ふれあい課です。県の意見提出用紙を使います。"
+    },
+    {
+      "kind": "郵便",
+      "text": "〒770-8570 徳島県生活環境部県民ふれあい課あて",
+      "note": "住所は書かなくてよい、と県は書いています。県の意見提出用紙を使います。"
+    }
+  ],
+  "alt": "電話では出せません。県庁1階の県民ふれあい課に、持っていくこともできます（月曜から金曜の午前9時から午後5時。祝日と年末年始はのぞく）。",
+  "docs": [
+    {
+      "text": "計画の素案（PDF）",
+      "url": "https://www.pref.tokushima.lg.jp/file/attachment/1095447.pdf"
+    },
+    {
+      "text": "素案の概要（PDF）",
+      "url": "https://www.pref.tokushima.lg.jp/file/attachment/1095446.pdf"
+    },
+    {
+      "text": "パブリックコメント募集要領（PDF）",
+      "url": "https://www.pref.tokushima.lg.jp/file/attachment/1095935.pdf"
+    },
+    {
+      "text": "意見提出用紙（PDF）",
+      "url": "https://www.pref.tokushima.lg.jp/file/attachment/1095925.pdf"
+    },
+    {
+      "text": "意見提出用紙（Word）",
+      "url": "https://www.pref.tokushima.lg.jp/file/attachment/1095923.docx"
+    }
+  ],
+  "office": "徳島県 保健福祉部 障がい福祉課 企画担当（電話 088-621-2239）。出し方のことは、生活環境部 県民ふれあい課 広聴担当（電話 088-621-2095）"
+}

@@ -1,6 +1,9 @@
 {
   "date": "2026-12-25",
   "results": {
+    "akita-shogai8": {
+      "ok": true
+    },
     "aomori-kyosei-jorei": {
       "ok": true
     },
@@ -122,6 +125,17 @@
       "ok": false,
       "note": "開けない: HTTP 404"
     },
+    "osaka-shi-shogai8": {
+      "ok": true,
+      "look": [
+        "リンク「素案の本編（PDF）」",
+        "リンク「素案の概要版（PDF）」",
+        "リンク「素案のわかりやすい版（PDF）」",
+        "リンク「読み上げ用の本編（Word）」",
+        "リンク「意見の応募用紙（PDF）」",
+        "リンク「意見の応募用紙（Word）」"
+      ]
+    },
     "osaka-shogai6": {
       "ok": true
     },
@@ -162,6 +176,9 @@
       "ok": true
     },
     "tochigi-shogai8": {
+      "ok": true
+    },
+    "tokushima-shogai-kihon-minaoshi": {
       "ok": true
     },
     "yamagata-shogai8": {

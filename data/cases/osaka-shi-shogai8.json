@@ -1,0 +1,66 @@
+{
+  "id": "osaka-shi-shogai8",
+  "added": "2026-12-25",
+  "level": "市区町村",
+  "pref": "大阪府",
+  "city": "大阪市",
+  "field": "障害福祉",
+  "name": "大阪市障がい者支援計画・第8期障がい福祉計画・第4期障がい児福祉計画（素案）",
+  "short": "障がい者支援計画・障がい福祉計画（第8期）・障がい児福祉計画（第4期）の素案",
+  "start": "2026-12-25",
+  "end": "2027-01-25",
+  "endTime": "17:30",
+  "endNote": "市の応募用紙に、「令和9年1月25日（月曜日）17時30分まで」と書いてあります。",
+  "page": "https://www.city.osaka.lg.jp/templates/jorei_boshu/fukushi/0000690422.html",
+  "quote": [
+    "2026年12月25日～2027年1月25日"
+  ],
+  "who": "市民の意見を募集しています。市の応募用紙には、住まいが「大阪市内」か「大阪市外」かをえらぶ欄があります。",
+  "need": "市の応募用紙には、どのページへの意見かと、意見を書きます。住まい（市内か市外か）、年齢、障がい等の有無は、「差し支えなければ」チェックする欄です。1人ずつへの返事はありません。意見への市の考え方は、あとでまとめて公表される予定です。",
+  "ways": [
+    {
+      "kind": "メール",
+      "text": "shogaikeikaku@city.osaka.lg.jp",
+      "url": "mailto:shogaikeikaku@city.osaka.lg.jp",
+      "subject": "『大阪市障がい者支援計画・第8期障がい福祉計画・第4期障がい児福祉計画（素案）』について",
+      "note": "市の応募用紙をつけて送ります。件名は、上のとおりに書きます。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "06-6202-6962",
+      "note": "市の応募用紙を送ります。"
+    },
+    {
+      "kind": "郵便",
+      "text": "〒530-8201 大阪市北区中之島1丁目3番20号 大阪市役所6階 大阪市 福祉局 障がい者施策部 障がい福祉課「計画の意見募集」担当"
+    }
+  ],
+  "alt": "電話や、窓口で口で言うことでは出せません。市役所6階の障がい福祉課に、持っていくこともできます。市の応募用紙には、大阪市行政オンラインシステムから出すためのQRコードもあります。",
+  "docs": [
+    {
+      "text": "素案の本編（PDF）",
+      "url": "https://www.city.osaka.lg.jp/templates/jorei_boshu/cmsfiles/contents/0000690/690422/honpen.pdf"
+    },
+    {
+      "text": "素案の概要版（PDF）",
+      "url": "https://www.city.osaka.lg.jp/templates/jorei_boshu/cmsfiles/contents/0000690/690422/gaiyou.pdf"
+    },
+    {
+      "text": "素案のわかりやすい版（PDF）",
+      "url": "https://www.city.osaka.lg.jp/templates/jorei_boshu/cmsfiles/contents/0000690/690422/wakkariyasui.pdf"
+    },
+    {
+      "text": "読み上げ用の本編（Word）",
+      "url": "https://www.city.osaka.lg.jp/templates/jorei_boshu/cmsfiles/contents/0000690/690422/honpen_yomiage.docx"
+    },
+    {
+      "text": "意見の応募用紙（PDF）",
+      "url": "https://www.city.osaka.lg.jp/templates/jorei_boshu/cmsfiles/contents/0000690/690422/boshuyoushi.pdf"
+    },
+    {
+      "text": "意見の応募用紙（Word）",
+      "url": "https://www.city.osaka.lg.jp/templates/jorei_boshu/cmsfiles/contents/0000690/690422/boshuyoushi.docx"
+    }
+  ],
+  "office": "大阪市 福祉局 障がい者施策部 障がい福祉課（電話 06-6208-8071、ファックス 06-6202-6962）"
+}
