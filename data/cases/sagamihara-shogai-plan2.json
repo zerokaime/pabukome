@@ -978,5 +978,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-21", "mail": ["mailto:houkatsucare@city.sagamihara.kanagawa.jp"], "form": ["https://logoform.jp/form/oWjU/1941089"] }
+  ]
 }

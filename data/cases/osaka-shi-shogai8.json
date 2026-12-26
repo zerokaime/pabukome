@@ -905,5 +905,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-25", "mail": ["mailto:shogaikeikaku@city.osaka.lg.jp"] }
+  ]
 }

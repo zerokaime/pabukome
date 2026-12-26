@@ -824,5 +824,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-22", "mail": ["mailto:shougai-seisaku@pref.shizuoka.lg.jp"] }
+  ]
 }

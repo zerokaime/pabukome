@@ -779,5 +779,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-21", "mail": ["mailto:syougai-fukushi@pref.tochigi.lg.jp"] }
+  ]
 }

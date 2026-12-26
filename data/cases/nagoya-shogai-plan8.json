@@ -986,5 +986,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-26", "mail": ["mailto:a2520@kodomoseishonen.city.nagoya.lg.jp","mailto:a2558@kenkofukushi.city.nagoya.lg.jp","mailto:a2585@kenkofukushi.city.nagoya.lg.jp"] }
+  ]
 }
