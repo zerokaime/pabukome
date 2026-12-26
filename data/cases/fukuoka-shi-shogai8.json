@@ -1212,5 +1212,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-19", "mail": ["mailto:s-kikaku.PWB@city.fukuoka.lg.jp"], "form": ["https://ttzk.graffer.jp/city-fukuoka/smart-apply/apply-procedure-alias/syougaifukusidaihatikipabukome"] }
+  ]
 }

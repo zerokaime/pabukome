@@ -778,5 +778,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-20", "mail": ["mailto:ec0006@pref.shiga.lg.jp"] }
+  ]
 }
