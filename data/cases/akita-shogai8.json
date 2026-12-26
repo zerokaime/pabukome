@@ -1053,5 +1053,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-18", "mail": ["mailto:shoufuku@pref.akita.lg.jp"], "form": ["https://docs.google.com/forms/d/e/1FAIpQLSc15uRB_JTcU_MPbIBSdhnlfe2NYLgl-WT7WXsu03bIAk2bVA/viewform"] }
+  ]
 }

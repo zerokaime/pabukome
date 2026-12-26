@@ -226,5 +226,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-15", "mail": ["mailto:jiritsu@city.hiroshima.lg.jp"], "form": ["https://www.city.hiroshima.lg.jp/shisei/kouchou/1021836/1027503/1027504/1055516.html"] }
+  ]
 }

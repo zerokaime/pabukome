@@ -953,5 +953,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-18", "mail": ["mailto:syougaifukushi-keikaku@pref.kagoshima.lg.jp"], "form": ["https://ttzk.graffer.jp/pref-kagoshima/smart-apply/apply-procedure-alias/keikaku8"] }
+  ]
 }

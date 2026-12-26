@@ -860,5 +860,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-15", "mail": ["shogaifukushi@pref.miyazaki.lg.jp"] }
+  ]
 }

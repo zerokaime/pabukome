@@ -866,5 +866,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-18", "mail": ["mailto:shosui@city.sakai.lg.jp"], "form": ["https://lgpos.task-asp.net/cu/271403/ea/residents/procedures/apply/ac79ea45-7c54-4a4b-9c40-6c83baa1f07b/start"] }
+  ]
 }

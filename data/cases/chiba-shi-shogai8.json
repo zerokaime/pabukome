@@ -263,5 +263,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-26", "end": "2027-01-15", "mail": ["mailto:shogaijiritsu.HWS@city.chiba.lg.jp"] }
+  ]
 }
