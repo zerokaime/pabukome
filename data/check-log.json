@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "results": {
     "akita-shogai8": {
       "ok": true
@@ -47,9 +47,6 @@
       "ok": true
     },
     "kagoshima-shogai8": {
-      "ok": true
-    },
-    "kawasaki-shogai-plan6": {
       "ok": true
     },
     "kimitsu-shogai8": {
@@ -121,10 +118,6 @@
     "okayama-shi-shogai8": {
       "ok": true
     },
-    "okayama-shogaisha5-kaitei": {
-      "ok": false,
-      "note": "開けない: HTTP 404"
-    },
     "osaka-shi-shogai8": {
       "ok": true,
       "look": [
@@ -146,9 +139,6 @@
       "ok": true
     },
     "sakai-shogai8": {
-      "ok": true
-    },
-    "sapporo-commu-jorei": {
       "ok": true
     },
     "sapporo-shogai-plan": {
