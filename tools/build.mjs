@@ -330,17 +330,17 @@ const facts = (s, items) => ul(items.map((f) => html`${lead(s, f)}${linkPages(s,
 const summaryPart = (c) => {
   const s = c.summary;
   const { ok } = marksOf(c);
-  if (!s) return html`<h2>書くための要約</h2>
+  if (!s) return html`<h2>要約</h2>
 <div class="note"><p>要約はまだです。要約がなくても、下で下書きを作れます。計画の中身は、${link(c.docs[0].url, c.docs[0].text)}で読めます。</p>${ok.length > 0 && html`
 <p>運営者が公式ページと確かめた所: ${markText(ok)}。</p>`}</div>`;
-  return html`<h2>書くための要約</h2>
+  return html`<h2>要約</h2>
 <div class="note"><p>AIの要約です。${c.field === '障害福祉' && '障害のある本人の暮らしの目で、まとめています。'}原文はこちら: ${link(s.source.url, c.docs.find((d) => d.url === s.source.url)?.text ?? s.source.text)}${goneNote(c, s.source.url)}</p>
 ${noPage(s.source) && html`<p>${noPage(s.source)}</p>
 `}${ok.length > 0 && html`${markList(ok)}
 `}${c.cross && c.cross.made === s.made && html`<p>別の会社のAI（${c.cross.by}）にも、この要約を原文と見くらべさせました（${jaDate(c.cross.on, false)}）。${c.cross.none ? '指摘は、ありませんでした。' : '出た指摘は、要約を作ったAIが原文で確かめてから、直しました。'}</p>
 `}<p>${ok.length ? 'ほかの所は、運営者はまだ見ていません。' : '運営者は、まだ原文と見くらべていません。'}大事な数字は、出す前に原文で確かめてください。</p></div>
-<h3>何が書いてあるか</h3>${facts(s.source, s.what)}
-<h3>何が変わるか</h3>${facts(s.source, s.change)}`;
+<details class="topic"><summary><h3 class="topic-h"><span class="area">何が書いてあるか</span></h3></summary><div class="in">${facts(s.source, s.what)}</div></details>
+<details class="topic"><summary><h3 class="topic-h"><span class="area">何が変わるか</span></h3></summary><div class="in">${facts(s.source, s.change)}</div></details>`;
 };
 
 // 確かめた話題を開くと、いちばん上に出る
@@ -616,7 +616,7 @@ ${ul([
       '要約の話題を1つえらび、3〜4文を、ページ番号から原文と見くらべる。えらぶのは、数字（見込みの量、人数、年度、か所数など）が多く出てくる話題です。まちがっていたときに、読む人がいちばん困る所だからです。',
       '同じ話題で、押すだけの下書きを1つ作って読む。原文の中身が頭に入っているので、下書きの数字や言い方が原文と合っているかを、確かめやすいからです。',
     ])}
-<p>確かめた所と日付は、案件のページの「書くための要約」のいちばん上に出ます。出ていない所は、運営者が見ていない所です。要約のぜんぶを確かめたわけではないので、出す前に、原文も見てください。締め切りや出し方を直したときと、要約を作り直したときは、その所の印を外します。</p>
+<p>確かめた所と日付は、案件のページの「要約」のいちばん上に出ます。出ていない所は、運営者が見ていない所です。要約のぜんぶを確かめたわけではないので、出す前に、原文も見てください。締め切りや出し方を直したときと、要約を作り直したときは、その所の印を外します。</p>
 <h3>別の会社のAIによる見くらべ</h3>
 <p>一部の要約は、別の会社のAI（ChatGPT か Gemini）にも、原文と見くらべさせています。出た指摘は、要約を作ったAIが原文で確かめてから、直します。見くらべた案件のページには、そう書いてあります。運営者の確認とは、別のものです。この見くらべをした案件では、運営者の追加の確認は、押すだけの下書きを1つ作って読むことだけにします。数字の見くらべは、AIにまかせます。</p>
 ${arc.on && html`<h3>原文の控え</h3>
