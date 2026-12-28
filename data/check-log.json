@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-28",
   "results": {
     "akita-shogai8": {
       "ok": true
@@ -13,10 +13,16 @@
     "chiba-shi-shogai8": {
       "ok": true
     },
+    "ehime-shogaisha-plan": {
+      "ok": true
+    },
     "fukui-machizukuri-kisoku": {
       "ok": true
     },
     "fukuoka-shi-shogai8": {
+      "ok": true
+    },
+    "fukushima-shogai8": {
       "ok": true
     },
     "gifu-shogai-plan5": {
@@ -92,9 +98,6 @@
       "ok": true
     },
     "mie-shuwa4": {
-      "ok": true
-    },
-    "miyagi-shogai8": {
       "ok": true
     },
     "miyazaki-shogai8": {
