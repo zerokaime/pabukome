@@ -7,6 +7,7 @@ name: weekly
 on:
   schedule:
     - cron: "0 16 * * 3" # UTC の水曜16時 = 日本時間の木曜1時（GitHub が混んでいると、おくれることがある）
+    - cron: "0 16 5 1 *" # UTC の1月5日16時 = 日本時間の1月6日1時。2027年の年明けの1回だけ、1日早める（下の gate が、2027-01-06 のほかの日は休ませる）
   workflow_dispatch:
     inputs:
       summaries:
@@ -52,16 +53,23 @@ jobs:
       - id: g
         env:
           EVENT: ${{ github.event_name }}
-          # 日本時間のこの日より前は、自動では動かさない（年末年始は役所が休みなので、2026年12月31日の回を休む。運営者が決めた）
-          NOT_BEFORE: "2027-01-06"
+          CRON: ${{ github.event.schedule }}
+          # 木曜の自動は、日本時間のこの日より前は動かさない（年末年始は役所が休みなので、2026年12月31日の回を休む。2027年1月7日の回は、前の日に早めたので休む。運営者が決めた）
+          NOT_BEFORE: "2027-01-14"
+          # 年明けの1回だけ、1日早める。この cron の行で動くのは、日本時間のこの日だけ
+          ONCE_CRON: "0 16 5 1 *"
+          ONCE_DAY: "2027-01-06"
         run: |
           today=$(TZ=Asia/Tokyo date +%Y-%m-%d)
-          if [ "$EVENT" = "schedule" ] && [ "$today" \< "$NOT_BEFORE" ]; then
-            echo "自動は、$NOT_BEFORE より前は休み（今日は $today）。手で動かすことは、できる。"
-            echo "go=0" >> "$GITHUB_OUTPUT"
-          else
-            echo "go=1" >> "$GITHUB_OUTPUT"
+          go=1
+          if [ "$EVENT" = "schedule" ]; then
+            if [ "$CRON" = "$ONCE_CRON" ]; then
+              if [ "$today" != "$ONCE_DAY" ]; then go=0; echo "早めた1回は、$ONCE_DAY だけ（今日は $today）。"; fi
+            elif [ "$today" \< "$NOT_BEFORE" ]; then
+              go=0; echo "自動は、$NOT_BEFORE より前は休み（今日は $today）。手で動かすことは、できる。"
+            fi
           fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
 
   weekly:
     needs: gate
