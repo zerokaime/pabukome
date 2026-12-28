@@ -840,5 +840,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-28", "end": "2027-01-15", "mail": ["mailto:shougaizaitaku@pref.fukushima.lg.jp"] }
+  ]
 }
