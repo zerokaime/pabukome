@@ -13,6 +13,9 @@ const HOME = site.baseUrl ? new URL(site.baseUrl).origin : '';
 const counts = readJsonIf('data/counts.json', { date: '', cases: {} });
 // ほかのまちの募集（要約なし）。tools/others.mjs が、公式ページで締め切りの日を確かめて書く
 const othersData = readJsonIf('data/others.json', { made: '', rows: [] });
+// 全国をさがした日（searched）と、まちの公式ページを見直した日（made）は、別の日。両方を書く（見直した日だけを書くと、その日に全国をさがしたように読める）
+const othersDay = (iso, year = false) => { const [y, m, d] = iso.split('-').map(Number); return `${year ? `${y}年` : ''}${m}月${d}日`; };
+const othersWhen = () => { const s = othersData.searched || othersData.made; return s === othersData.made ? `全国をさがして、公式ページを確かめたのは${othersDay(s, true)}です。` : `全国をさがしたのは${othersDay(s, true)}、公式ページを見直したのは${othersDay(othersData.made)}です。${othersDay(s)}よりあとに始まった募集は、入っていないことがあります。`; };
 // 「このサイト」の「最近の更新」。使う人に関係のあることだけを、手で書く。新しい順に5つまで出す
 const arc = readJsonIf('data/archive.json', { on: '', cases: 0, missing: [] }); // 原文の控え。tools/archive.mjs が書く
 const updates = [...readJsonIf('data/updates.json', [])].sort((a, b) => b.on.localeCompare(a.on)).slice(0, 5);
@@ -624,7 +627,7 @@ ${arc.on && html`<h3>原文の控え</h3>
 `}<h2>載せている案件</h2>
 <p>AIが週に1回さがして、見つけた案件です。全国のぜんぶではなく、見落としもあります。障害福祉の計画を主として、締め切りの近い順に載せています。</p>
 <p>役所のホームページが作り直されて、公式ページや資料のリンクが、開けなくなることがあります。リンクが開けなくても、募集が終わったとはかぎりません。役所の名前と計画の名前でさがすか、担当の課に聞いてください。</p>
-${others.length > 0 && html`<p>このほかに、${link('others.html', 'ほかのまちの募集')}のページに、要約のないまちの募集をならべています。運営者がAI（GeminiとChatGPT）で全国をさがして見つけた募集のうち、このサイトのプログラムが、まちの公式ページで締め切りの日を確かめたものです（${jaDate(othersData.made)}）。</p>
+${others.length > 0 && html`<p>このほかに、${link('others.html', 'ほかのまちの募集')}のページに、要約のないまちの募集をならべています。運営者がAI（GeminiとChatGPT）で全国をさがして見つけた募集のうち、このサイトのプログラムが、まちの公式ページで締め切りの日を確かめたものです。${othersWhen()}</p>
 `}<p>週に1回、締め切りと出し方を、公式ページと照らし合わせます。最後に確かめた日は、${log.date ? jaDate(log.date) : 'まだありません'}です。</p>
 <p>資料は、それぞれの役所のものです。このサイトには写さず、公式ページにリンクしています。</p>
 ${site.baseUrl && html`<h2>新しい案件を知る</h2>
@@ -649,7 +652,7 @@ function othersPage() {
     description: '要約のない、全国のまちの障害福祉の計画の意見募集。締め切りの近い順。',
     scripts: ['others.js'],
     body: html`<h1>ほかのまちの募集</h1>
-<p>AI（GeminiとChatGPT）で全国をさがして見つけた募集のうち、このサイトのプログラムが、まちの公式ページで締め切りの日を確かめたものです（${jaDate(othersData.made)}）。全国のぜんぶではありません。運営者は、1つずつは見ていません。</p>
+<p>AI（GeminiとChatGPT）で全国をさがして見つけた募集のうち、このサイトのプログラムが、まちの公式ページで締め切りの日を確かめたものです。${othersWhen()}${others.some((r) => r.seen) && `このうち${others.filter((r) => r.seen).length}件は、その日にページにつながらなかったので、前に確かめたときのままです。`}全国のぜんぶではありません。運営者は、1つずつは見ていません。</p>
 <p>要約と下書きはありません。書くときは「${link('machi.html', 'まちがないとき')}」のページで、あなたが使うAIに手伝ってもらえます。</p>
 <p class="warn">まちの外に住む人は出せないことがあります。出す前に、公式ページで、締め切りと出し方を確かめてください。</p>
 <form id="o-filters" class="filters" hidden>
