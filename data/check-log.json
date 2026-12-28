@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-28",
   "results": {
     "akita-shogai8": {
       "ok": true
@@ -13,10 +13,16 @@
     "chiba-shi-shogai8": {
       "ok": true
     },
+    "ehime-shogaisha-plan": {
+      "ok": true
+    },
     "fukui-machizukuri-kisoku": {
       "ok": true
     },
     "fukuoka-shi-shogai8": {
+      "ok": true
+    },
+    "fukushima-shogai8": {
       "ok": true
     },
     "gifu-shogai-plan5": {
@@ -65,22 +71,37 @@
       "ok": true
     },
     "kuni-jidofukushi-kisoku": {
-      "ok": true
+      "ok": false,
+      "note": "開けない: HTTP 403"
     },
     "kuni-ryoyo-kaigo": {
-      "ok": true
+      "ok": false,
+      "note": "開けない: HTTP 403"
     },
     "kuni-service-kijun": {
-      "ok": true
+      "ok": false,
+      "note": "開けない: HTTP 403",
+      "look": [
+        "前回の数の出典（開けない: HTTP 403）"
+      ]
     },
     "kuni-shisetsu-kijun": {
-      "ok": true
+      "ok": false,
+      "note": "開けない: HTTP 403",
+      "look": [
+        "前回の数の出典（開けない: HTTP 403）"
+      ]
     },
     "kuni-shogai-sogoshien-kisoku": {
-      "ok": true
+      "ok": false,
+      "note": "開けない: HTTP 403"
     },
     "kuni-shogaiji-kijun": {
-      "ok": true
+      "ok": false,
+      "note": "開けない: HTTP 403",
+      "look": [
+        "前回の数の出典（開けない: HTTP 403）"
+      ]
     },
     "kyotanabe-shogai8": {
       "ok": true
@@ -92,9 +113,6 @@
       "ok": true
     },
     "mie-shuwa4": {
-      "ok": true
-    },
-    "miyagi-shogai8": {
       "ok": true
     },
     "miyazaki-shogai8": {
@@ -169,6 +187,9 @@
       "ok": true
     },
     "tokushima-shogai-kihon-minaoshi": {
+      "ok": true
+    },
+    "tokushima-shogai-koyo7": {
       "ok": true
     },
     "yamagata-shogai8": {
