@@ -34,16 +34,16 @@ if (!named.length && !force && prev.made === today && files.every((f) => statSyn
 // まちの名前の「市」「町」「村」「区」をのけた形で、くらべる（表によって「河内長野」「河内長野市」と書き方がちがう）
 const base = (c) => { const s = String(c).replace(/[（(].*/, ''); return s.replace(/(市|町|村|区)$/, '') || s; };
 const key = (pref, city) => `${pref}|${base(city)}`;
+// 候補を合わせるときと、前の一覧とくらべるときは、「市」「町」「村」「区」までの名前でくらべる（福井県の越前市と越前町は、別のまち）
+const full = (pref, city) => `${pref}|${String(city).replace(/[（(].*/, '')}`;
 
 // 候補を合わせる。同じまちは1件にして、締め切りの日とページをぜんぶ持つ。前の一覧の行も、候補に入れる（候補のファイルがなくても、見直せる）
 const merged = new Map();
 const add = (c) => {
   if (!c || !c.pref || !c.city) { merged.set(`?${merged.size}`, c ?? {}); return; }
-  const k = key(c.pref, c.city);
+  const k = full(c.pref, c.city);
   const m = merged.get(k);
   if (!m) { merged.set(k, { ...c, ends: [...(c.ends ?? [])], urls: [...(c.urls ?? [])] }); return; }
-  // 名前は、「市」「町」「村」「区」で終わるほうを使う
-  if (!/[市町村区]$/.test(m.city) && /[市町村区]$/.test(c.city)) m.city = c.city;
   for (const e of c.ends ?? []) if (!m.ends.includes(e)) m.ends.push(e);
   for (const u of c.urls ?? []) if (!m.urls.includes(u)) m.urls.push(u);
   m.plan ||= c.plan;
@@ -55,7 +55,7 @@ const cands = [...merged.values()];
 // 全国をさがした日。candidates-年月日.json の、いちばん新しい日付。なければ、前のまま
 const searched = files.map((f) => f.match(/candidates-(\d{4})(\d\d)(\d\d)\.json$/)).filter(Boolean).map((m) => `${m[1]}-${m[2]}-${m[3]}`).sort().at(-1)
   ?? prev.searched ?? prev.made ?? today;
-const before = new Map(prev.rows.map((r) => [key(r.pref, r.city), r]));
+const before = new Map(prev.rows.map((r) => [full(r.pref, r.city), r]));
 
 // もう一覧にあるまちと、運営者が一覧から外した（hidden）まちは、ここにも出さない
 const skip = new Set(loadCases().filter((c) => c.city).map((c) => key(c.pref, c.city)));
@@ -74,7 +74,9 @@ const planOf = (raw, fallback) => {
   const parts = (raw ?? []).filter(Boolean).flatMap((r) => decode(r).replace(/\s+/g, ' ').split(/\s[-|｜]\s|[｜／]|\s\/\s/)).map((x) => x.trim()).filter(Boolean);
   // 障害の言葉の入った題か見出しを使う。「計画・取り組み」のような一覧のページなら、表に書かれていた名前を使う。どちらもなければ、名前を作らない
   const t = parts.find((x) => /障害|障がい|障碍/.test(x) && /計画|意見|パブリック|プラン/.test(x) && x.length <= 100);
-  return t ?? (fallback || '障害福祉の計画（名前は、公式ページで）');
+  // 題の終わりについた、まちのサイトの名前をのける（「…について – 川辺町ホームページ」「…意見公募/大河原町」「…意見募集：徳島市公式ウェブサイト」）
+  const clean = (x) => x.replace(/\s*[\/／:：–—]\s*[^\/／:：–—]{1,20}(ホームページ|公式ウェブサイト|公式サイト|[市区町村])$/, '').trim();
+  return (t && clean(t)) || fallback || '障害福祉の計画（名前は、公式ページで）';
 };
 
 // 同じページは1回だけ取る（いっしょに動いていても、1回）
@@ -107,9 +109,10 @@ async function check(c) {
   if (!/[市町村区]$/.test(String(c.city).replace(/[（(].*/, ''))) { left.名前が切れている++; return; }
   const ends = (c.ends ?? []).filter((e) => /^\d{4}-\d\d-\d\d$/.test(e));
   if (ends.length && ends.every((e) => e < today)) { left.締め切りが過ぎた++; return; }
-  const was = before.get(key(c.pref, c.city));
+  const was = before.get(full(c.pref, c.city));
   // まちのドメインらしいもの（lg.jp、city.、town.、vill.）を先に見る
-  const urls = (c.urls ?? []).filter((u) => /^https?:\/\//.test(u) && !NOT_TOWN.test(u))
+  // http:// のアドレスは、https:// で見る（サイトは、http のリンクを出さない）。https で開けなければ、載せない
+  const urls = [...new Set((c.urls ?? []).filter((u) => /^https?:\/\//.test(u) && !NOT_TOWN.test(u)).map((u) => u.replace(/^http:\/\//, 'https://')))]
     .sort((a, b) => Number(!/lg\.jp|\/\/(www\.)?(city|town|vill)\./.test(a)) - Number(!/lg\.jp|\/\/(www\.)?(city|town|vill)\./.test(b)));
   if (!urls.length) { left.公式ページがない++; missed.push(`${c.pref} ${c.city}: 公式ページがない`); return; }
   const why = [];
@@ -141,8 +144,8 @@ await Promise.all(Array.from({ length: 6 }, async () => { while (todo.length) aw
 
 rows.sort((a, b) => a.end.localeCompare(b.end) || a.pref.localeCompare(b.pref, 'ja') || a.city.localeCompare(b.city, 'ja'));
 missed.sort(); kept.sort(); gone.sort();
-const added = rows.filter((r) => !before.has(key(r.pref, r.city))).map((r) => `${r.pref} ${r.city}（${r.end} まで）`);
-const moved = rows.filter((r) => { const w = before.get(key(r.pref, r.city)); return w && w.end !== r.end; }).map((r) => `${r.pref} ${r.city}（${before.get(key(r.pref, r.city)).end} → ${r.end}）`);
+const added = rows.filter((r) => !before.has(full(r.pref, r.city))).map((r) => `${r.pref} ${r.city}（${r.end} まで）`);
+const moved = rows.filter((r) => { const w = before.get(full(r.pref, r.city)); return w && w.end !== r.end; }).map((r) => `${r.pref} ${r.city}（${before.get(full(r.pref, r.city)).end} → ${r.end}）`);
 // 1件を1行に書く（あとで、人がファイルを見て、1件ずつ読めるように）
 const out = `{
   "made": "${today}",
