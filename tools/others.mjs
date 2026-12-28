@@ -4,6 +4,7 @@
 //         node tools/others.mjs <候補のファイル>… … そのファイルだけを候補にする
 // 候補のファイル（others-in/ の .json。上げない）は、全国をさがした表や、作業の中で見つけた募集から作る。
 //   1件は { "pref": "千葉県", "city": "流山市", "ends": ["2026-12-21"], "urls": ["https://..."], "plan": "表に書かれていた計画の名前" }
+//   始まる日がわかるときは "starts": "2027-01-06" も書く。まだ始まっていない募集は、始まる日まで載せない（市区町村の予告は載せない決まり）。始まった日のあとの上げる準備で、自動で入る。
 //   全国をさがした表は candidates-年月日.json（名前の日付が「さがした日」になる）。作業の中で見つけたものは found.json に足す。
 // まちの公式ページを1回ずつ取ってきて、まちの名前、「障害」の言葉、締め切りの日（月日）が、同じページにあるものだけを、data/others.json に書く。
 // AIの表は、ほかのまちのページを出典にしていることがある（12月20日の試しで、米沢市の行に芦屋市のページ）。だから、表をそのまま載せない。
@@ -47,6 +48,7 @@ const add = (c) => {
   for (const e of c.ends ?? []) if (!m.ends.includes(e)) m.ends.push(e);
   for (const u of c.urls ?? []) if (!m.urls.includes(u)) m.urls.push(u);
   m.plan ||= c.plan;
+  m.starts ||= c.starts;
 };
 let tried = 0;
 for (const f of files) { const list = JSON.parse(readFileSync(f, 'utf8')); tried += list.length; list.forEach(add); }
@@ -99,7 +101,8 @@ const page = (url) => {
 const passing = (why) => !/^HTTP 4|^PDF$|大きすぎる/.test(why);
 
 const rows = [];
-const left = { 都道府県か一覧にある: 0, 名前が切れている: 0, 締め切りが過ぎた: 0, 公式ページがない: 0, 確かめられない: 0 };
+const left = { 都道府県か一覧にある: 0, 名前が切れている: 0, 締め切りが過ぎた: 0, 公式ページがない: 0, 確かめられない: 0, まだ始まっていない: 0 };
+const waiting = [];
 const missed = [];
 const kept = [];
 const gone = [];
@@ -122,6 +125,8 @@ async function check(c) {
     if (!p.text) { why.push(p.why); if (was && u === was.url) wasWhy = p.why; continue; }
     const found = ends.filter((e) => e >= today && dayIn(p.text, e)).sort();
     if (p.text.includes(base(c.city)) && KEYWORD.test(p.text) && found.length) {
+      // まだ始まっていない募集（表の始まる日がきょうよりあとで、その日がページにもある）は、始まる日まで載せない
+      if (/^\d{4}-\d\d-\d\d$/.test(c.starts ?? '') && c.starts > today && dayIn(p.text, c.starts)) { left.まだ始まっていない++; waiting.push(`${c.pref} ${c.city}（${c.starts} から ${found.at(-1)} まで）`); return; }
       // 表によって日付がちがうときは、ページにある日のうち、いちばんあと（始まりの日より、締め切りのほうがあと）
       rows.push({ pref: c.pref, city: c.city, end: found.at(-1), url: u, plan: planOf(p.title, c.plan) });
       return;
@@ -161,6 +166,7 @@ writeFileSync(OUT, out);
 console.log(`候補 ${cands.length}件、載せる ${rows.length}件（前は ${prev.rows.filter((r) => r.end >= today).length}件）。のけた: ${Object.entries(left).map(([k, v]) => `${k} ${v}`).join('、')}。見たページ ${pages.size}`);
 if (added.length) console.log(`新しく入った ${added.length}件: ${added.join('、')}`);
 if (moved.length) console.log(`締め切りの日が変わった ${moved.length}件: ${moved.join('、')}`);
+if (waiting.length) console.log(`まだ始まっていないので、載せていない ${waiting.length}件: ${waiting.sort().join('、')}`);
 if (kept.length) console.log(`つながらず、前のまま残した ${kept.length}件:\n  ${kept.join('\n  ')}`);
 if (gone.length) console.log(`前はあったが、今回は確かめられず、のけた ${gone.length}件:\n  ${gone.join('\n  ')}`);
 if (existsSync(IN)) {
