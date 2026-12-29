@@ -1,0 +1,101 @@
+{
+  "id": "ome-chiikifukushi-minaoshi",
+  "added": "2026-12-29",
+  "level": "市区町村",
+  "pref": "東京都",
+  "city": "青梅市",
+  "field": "障害福祉",
+  "name": "青梅市地域福祉総合計画（中間見直し案）",
+  "short": "地域福祉総合計画の中間見直し案（障害者計画・障害福祉計画をふくむ）",
+  "start": "2026-12-18",
+  "end": "2027-01-06",
+  "endNote": "郵便は、1月6日の消印まで有効です。",
+  "page": "https://www.city.ome.tokyo.jp/soshiki/27/128489.html",
+  "quote": [
+    "令和8年12月18日（金曜日）から令和9年1月6日（水曜日）まで",
+    "令和9年1月6日（水曜日）（消印有効）"
+  ],
+  "who": "市内に住んでいる人、市内で働いている人、市内の学校に通っている人。市内に事務所か事業所がある人も出せます。",
+  "need": "フォーム以外で出すときは、意見提出用紙（閲覧場所にある用紙か、市のホームページからダウンロードした用紙）に、必要なことと意見を書いて出します。",
+  "ways": [
+    {
+      "kind": "フォーム",
+      "text": "青梅市の意見募集の専用フォームを開く",
+      "url": "https://logoform.jp/form/LaiY/1922817",
+      "note": "意見は、個人情報をのぞいて、市の考え方といっしょに、市のホームページなどで公表されます。1人ずつへの返事はありません。"
+    },
+    {
+      "kind": "メール",
+      "text": "div1510@city.ome.lg.jp",
+      "url": "mailto:div1510@city.ome.lg.jp",
+      "subject": "地域福祉総合計画への意見",
+      "note": "意見提出用紙に、必要なことと意見を書いて送ります。意見は、個人情報をのぞいて公表されます。"
+    },
+    {
+      "kind": "ファックス",
+      "text": "0428-22-3508",
+      "note": "意見提出用紙に書いて送ります。"
+    },
+    {
+      "kind": "郵便・持参",
+      "text": "〒198-8701 青梅市東青梅1-11-1 青梅市 健康福祉部 地域福祉課",
+      "note": "意見提出用紙に書いて、郵便で送るか、地域福祉課（市役所3階）に持って行きます。郵便は1月6日の消印まで有効です。"
+    }
+  ],
+  "alt": "電話や口頭では出せません。",
+  "docs": [
+    {
+      "text": "第7編 障害者計画・障害福祉計画・障害児福祉計画の案（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265685_misc.pdf"
+    },
+    {
+      "text": "表紙〜第1編 総論（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265679_misc.pdf"
+    },
+    {
+      "text": "第2編 地域福祉計画（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265680_misc.pdf"
+    },
+    {
+      "text": "第3編 重層的支援体制整備事業実施計画（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265681_misc.pdf"
+    },
+    {
+      "text": "第4編 再犯防止推進計画（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265682_misc.pdf"
+    },
+    {
+      "text": "第5編 成年後見制度利用促進基本計画（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265683_misc.pdf"
+    },
+    {
+      "text": "第6編 高齢者保健福祉計画・介護保険事業計画・認知症施策推進計画（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265684_misc.pdf"
+    },
+    {
+      "text": "障害者計画の新旧対照表（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265693_misc.pdf"
+    },
+    {
+      "text": "計画の構成の見直しについて（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265686_misc.pdf"
+    },
+    {
+      "text": "地域福祉計画などの新旧対照表（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265687_misc.pdf"
+    },
+    {
+      "text": "高齢者保健福祉計画・介護保険事業計画の改定のポイント（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265692_misc.pdf"
+    },
+    {
+      "text": "意見提出用紙（PDF）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265677_misc.pdf"
+    },
+    {
+      "text": "意見提出用紙（Word）",
+      "url": "https://www.city.ome.tokyo.jp/uploaded/life/129556_265678_misc.docx"
+    }
+  ],
+  "office": "青梅市 地域福祉課 福祉政策係（電話 0428-22-1111 内線2323、ファックス 0428-22-3508）"
+}

@@ -1,6 +1,12 @@
 {
   "date": "2026-12-29",
   "results": {
+    "akiruno-shogai-keikaku": {
+      "ok": true
+    },
+    "akishima-shogai-plan": {
+      "ok": true
+    },
     "akita-shogai8": {
       "ok": true
     },
@@ -23,6 +29,9 @@
       "ok": true
     },
     "fukushima-shogai8": {
+      "ok": true
+    },
+    "fussa-shogai8": {
       "ok": true
     },
     "gifu-shogai-plan5": {
@@ -58,10 +67,16 @@
     "kitakyushu-shogai8": {
       "ok": true
     },
+    "kiyose-shogai8": {
+      "ok": true
+    },
     "kizugawa-shogai8": {
       "ok": true
     },
     "kobe-shogai-plan": {
+      "ok": true
+    },
+    "kokubunji-shogai8": {
       "ok": true
     },
     "kumamoto-shi-shogai8": {
@@ -100,6 +115,9 @@
     "miyazaki-shogai8": {
       "ok": true
     },
+    "musashimurayama-shogai8": {
+      "ok": true
+    },
     "nagasaki-shogai8": {
       "ok": true
     },
@@ -116,6 +134,9 @@
       "ok": true
     },
     "okayama-shi-shogai8": {
+      "ok": true
+    },
+    "ome-chiikifukushi-minaoshi": {
       "ok": true
     },
     "osaka-shi-shogai8": {
@@ -153,7 +174,13 @@
     "shizuoka-shogai8": {
       "ok": true
     },
+    "tachikawa-shogai8": {
+      "ok": true
+    },
     "taito-shogai8": {
+      "ok": true
+    },
+    "tama-shogai8": {
       "ok": true
     },
     "tochigi-izonsho-minaoshi": {
