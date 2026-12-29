@@ -36,6 +36,8 @@ const bodyFile = process.argv[2] || process.env.PABUKOME_PR_BODY || join(tmpdir(
 const dry = process.env.PABUKOME_DRY === '1';
 const only = (process.env.PABUKOME_ONLY ?? '').trim();
 const trial = process.env.PABUKOME_TRIAL === '1';
+// 標的だけ（PABUKOME_TARGETS=1）: 見る と さがす をとばして、data/targets.json のまちだけに、案件と要約を作る
+const targets = process.env.PABUKOME_TARGETS === '1' ? readJsonIf('data/targets.json', []) : null;
 const MAX_NEW = Number(process.env.PABUKOME_MAX_NEW || 10);
 const MINUTES = Number(process.env.PABUKOME_MINUTES || 240);
 const COUNT = Number(process.env.PABUKOME_SUMMARIES || 10);
@@ -51,12 +53,12 @@ if (only) { await onlyOne(only); process.exit(); }
 
 // ---- 1 見る ----
 log(`# 1 見る（${today}）`);
-const w = await watch({ log, today });
-const ws = watchLines(w);
+const w = targets ? { old: readJsonIf('data/watch-state.json', { pages: {}, seen: {} }), pages: [] } : await watch({ log, today });
+const ws = targets ? { head: `標的だけの実行です（data/targets.json の ${targets.length}件）。見る と さがす は、とばしました`, failed: [] } : watchLines(w);
 log(ws.head);
 // 初回: 前の週の記録がない（試しだけの実行は記録を書かないので、初回のまま）
-const first = !Object.keys(w.old.pages ?? {}).length;
-const maxNew = first ? Number(process.env.PABUKOME_MAX_NEW_FIRST || 30) : MAX_NEW;
+const first = !targets && !Object.keys(w.old.pages ?? {}).length;
+const maxNew = targets ? targets.length : first ? Number(process.env.PABUKOME_MAX_NEW_FIRST || 30) : MAX_NEW;
 const minDays = first ? 0 : MIN_DAYS;
 if (first) log(`初回なので、新しい案件は${maxNew}件まで作る。要約は、締め切りまでの日数で外さずにえらぶ`);
 
@@ -64,6 +66,10 @@ if (first) log(`初回なので、新しい案件は${maxNew}件まで作る。�
 const done = new Set();
 const seen = {};
 const items = [];
+if (targets) for (const t of targets) {
+  const source = { id: `target-${t.pref}-${t.city ?? ''}`, name: [t.pref, t.city].filter(Boolean).join(' '), level: t.level, pref: t.pref, city: t.city ?? '' };
+  items.push({ title: t.title, url: t.url, status: '受付中', end: t.end ?? '', source, from: { url: t.url, what: '標的' } });
+}
 if (!dry) {
   log('# 2 さがす');
   for (const pg of w.pages.filter((p) => p.fresh?.length)) {
@@ -143,7 +149,11 @@ if (!dry) {
 }
 
 // ---- 5 えらぶ、6 要約 ----
-const { chosen, rest, near } = pick({ today, count: COUNT, cases: loadCases(), minDays });
+const picked = pick({ today, count: COUNT, cases: loadCases(), minDays });
+const { rest, near } = targets ? { rest: [], near: [] } : picked;
+// 標的だけのときは、標的のまちの、要約のない受付中の案件ぜんぶを、締め切りの近い順に（14日の決まりは使わない）
+const isTarget = (c) => targets.some((t) => t.level === c.level && t.pref === c.pref && (t.city ?? '') === (c.city ?? ''));
+const chosen = targets ? loadCases().filter((c) => !c.summary && !c.hidden && c.end >= today && isTarget(c)).sort((a, b) => a.end.localeCompare(b.end)).slice(0, COUNT).map((c) => ({ c })) : picked.chosen;
 R.waiting = rest;
 R.near = near;
 log(`# 5 えらぶ: ${chosen.map(({ c }) => c.id).join('、') || 'なし'}`);
@@ -171,7 +181,7 @@ for (const { c } of chosen) {
 }
 
 // ---- 記録を書く ----
-if (!dry) saveState(w, done, seen);
+if (!dry && !targets) saveState(w, done, seen);
 
 // ---- プルリクエストの本文 ----
 const L = [];
