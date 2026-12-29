@@ -820,5 +820,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-29", "end": "2027-01-14", "mail": ["mailto:syougaihukushi@city.kokubunji.tokyo.jp"] }
+  ]
 }
