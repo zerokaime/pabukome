@@ -822,5 +822,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-29", "end": "2027-01-07", "mail": ["mailto:050202@akiruno-info.tokyo.jp"], "form": ["https://logoform.jp/form/KPgt/1891499"] }
+  ]
 }

@@ -777,5 +777,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-29", "end": "2027-01-08", "mail": ["mailto:syogai@city.akishima.lg.jp"], "form": ["https://logoform.jp/f/1hQDM"] }
+  ]
 }

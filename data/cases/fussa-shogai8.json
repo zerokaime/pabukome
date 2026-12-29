@@ -774,5 +774,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-29", "end": "2027-01-08", "form": ["https://logoform.jp/form/dHoV/1876932"] }
+  ]
 }

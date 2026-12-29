@@ -925,5 +925,8 @@
         ]
       }
     ]
-  }
+  },
+  "checked": [
+    { "on": "2026-12-29", "end": "2027-01-06", "mail": ["mailto:div1510@city.ome.lg.jp"], "form": ["https://logoform.jp/form/LaiY/1922817"] }
+  ]
 }
