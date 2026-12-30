@@ -1,7 +1,7 @@
 {
-  "made": "2026-12-29",
+  "made": "2026-12-30",
   "searched": "2026-12-28",
-  "tried": 348,
+  "tried": 352,
   "rows": [
     {"pref":"東京都","city":"品川区","end":"2026-12-30","url":"https://www.city.shinagawa.tokyo.jp/kusei/kohokocho/1006648/1006650/1006651/1006652/1012508.html","plan":"2026-006「第8期品川区障害福祉計画・第4期品川区障害児福祉計画」に対する意見募集"},
     {"pref":"沖縄県","city":"那覇市","end":"2026-12-31","url":"https://www.city.naha.okinawa.jp/fukusi/shakaifukushi/1003371/1003412/1003420/1013272.html","plan":"「なは障がい者プラン(第6次那覇市障がい者計画・第8期那覇市障がい福祉計画・第4期那覇市障がい児福祉計画)」(案)に対する市民意見の募集"},
@@ -71,6 +71,7 @@
     {"pref":"京都府","city":"向日市","end":"2027-01-10","url":"https://www.city.muko.kyoto.jp/site/public-comment/20105.html","plan":"第4次向日市障がい者計画(案)、第8期向日市障がい福祉計画・第4期向日市障がい児福祉計画(案)のパブリックコメント"},
     {"pref":"栃木県","city":"真岡市","end":"2027-01-11","url":"https://www.city.moka.lg.jp/kakuka/shakaifukushi/public_comment_comment/27605.html","plan":"真岡市障がい者計画（第4期計画） 真岡市障がい福祉計画（第8期計画） 真岡市障がい児福祉計画（第4期計画）（案）"},
     {"pref":"愛知県","city":"飛島村","end":"2027-01-12","url":"https://www.vill.tobishima.aichi.jp/sonsei/kouhou/1002588/1003152/1003353.html","plan":"飛島村第8期障害福祉計画・第4期障害児福祉計画（案）におけるパブリックコメントについて"},
+    {"pref":"茨城県","city":"かすみがうら市","end":"2027-01-12","url":"https://www.city.kasumigaura.lg.jp/page/page000685.html","plan":"かすみがうら市障害者計画・第8期障害福祉計画・第4期障害児福祉計画（案）"},
     {"pref":"熊本県","city":"大津町","end":"2027-01-12","url":"https://www.town.ozu.kumamoto.jp/page/28531.html","plan":"「第8期大津町障がい福祉計画・第4期大津町障がい児福祉計画（素案）」の意見を募集します（パブリックコメント募集）"},
     {"pref":"埼玉県","city":"小鹿野町","end":"2027-01-12","url":"https://www.town.ogano.lg.jp/chousei-jouhou/kouchou-kouhou-toukei/public-comment/r8hukushikeikaku_pabukome/","plan":"小鹿野町障害者計画・障害福祉計画・障害児福祉計画"},
     {"pref":"埼玉県","city":"蓮田市","end":"2027-01-12","url":"https://www.city.hasuda.saitama.jp/shise/kocho/p-comment/5081210syogai.html","plan":"「かがやきはすだプラン（第4次障がい者基本計画、第8期障がい福祉計画、第4期障がい児福祉計画）（案）」へのご意見募集"},
@@ -148,6 +149,7 @@
     {"pref":"茨城県","city":"龍ケ崎市","end":"2027-01-16","url":"https://www.city.ryugasaki.ibaraki.jp/fukushi/syogaisya-hukusi/keikaku-hourei/8thdwplan4thcdwplan.html","plan":"龍ケ崎市第8期障がい福祉計画・第4期障がい児福祉計画（案）のパブリックコメントを実施"},
     {"pref":"千葉県","city":"木更津市","end":"2027-01-16","url":"https://www.city.kisarazu.lg.jp/soshiki/kikaku/kikaku/1/ikenkoubopabukome/15526.html","plan":"意見公募実施中「第7次きさらづ障がい者プラン（素案）」"},
     {"pref":"兵庫県","city":"伊丹市","end":"2027-01-16","url":"https://www.city.itami.lg.jp/SOSIKI/SHIMIN/MACHI/PUBLIC_COMMENT/PUBLIC_COMMENT/51121.html","plan":"「伊丹市障害福祉計画（第8期）・伊丹市障害児福祉計画（第4期）（案）」についての意見（パブリックコメント）を募集します"},
+    {"pref":"佐賀県","city":"有田町","end":"2027-01-17","url":"https://www.town.arita.lg.jp/kiji0034195/index.html","plan":"有田町障害者プラン及び第8期障害福祉計画・第4期障害児福祉計画（案）のパブリックコメントを実施します"},
     {"pref":"埼玉県","city":"川口市","end":"2027-01-17","url":"https://www.city.kawaguchi.lg.jp/soshiki/01070/060/3/2/r8keikaku/52326.html","plan":"第8期川口市障害者自立支援福祉計画 ・第4期川口市障害児福祉計画（令和9~11年度）（案）の意見募集について"},
     {"pref":"愛知県","city":"稲沢市","end":"2027-01-18","url":"https://www.city.inazawa.aichi.jp/0000006190.html","plan":"第8期稲沢市障害福祉計画・第4期稲沢市障害児福祉計画（案）パブリックコメント募集"},
     {"pref":"愛知県","city":"江南市","end":"2027-01-18","url":"https://www.city.konan.lg.jp/shisei/shisaku/1005451/1020274.html","plan":"「第4次江南市障害者計画（案）・第8期江南市障害福祉計画及び第4期江南市障害児福祉計画（案）」に関する意見募集"},
@@ -195,6 +197,7 @@
     {"pref":"宮城県","city":"岩沼市","end":"2027-01-25","url":"https://www.city.iwanuma.miyagi.jp/shisei/koho/public-comment/8kishougaihukushikeikaku_PC.html","plan":"岩沼市第８期障害福祉計画・第４期障害児福祉計画（案）に係るパブリックコメントの募集について"},
     {"pref":"群馬県","city":"前橋市","end":"2027-01-25","url":"https://www.city.maebashi.gunma.jp/soshiki/fukushibu/shogaifukushi/gyomu/11/52070.html","plan":"【募集中】第8期前橋市障害福祉計画及び第4期前橋市障害児福祉計画（案）についてのパブリックコメント（意見募集）の実施"},
     {"pref":"埼玉県","city":"加須市","end":"2027-01-25","url":"https://www.city.kazo.lg.jp/soshiki/shougai_fukushi/37761.html","plan":"加須市障害者計画及び障害福祉計画(第8期)加須市障害児福祉計画(第4期)（案）への市民意見(パブリックコメント)の募集"},
+    {"pref":"滋賀県","city":"栗東市","end":"2027-01-25","url":"https://www.city.ritto.lg.jp/soshiki/kenkofukushi/syogaifukushi/pabukome/18869.html","plan":"第4期栗東市障がい者基本計画・第8期栗東市障がい福祉計画・第4期栗東市障がい児福祉計画(案)に対する意見募集"},
     {"pref":"鹿児島県","city":"薩摩川内市","end":"2027-01-25","url":"https://www.city.satsumasendai.lg.jp/gyoseijoho/kocho/5/2/1/22012.html","plan":"第8期薩摩川内市障害福祉計画・第4期薩摩川内市障害児福祉計画（素案）"},
     {"pref":"福島県","city":"湯川村","end":"2027-01-25","url":"https://www.vill.yugawa.fukushima.jp/soshiki/jumin/syougaikeikaku.html","plan":"湯川村第８期障がい福祉計画・湯川村第４期障がい児福祉計画(案)に対するパブリックコメントの実施について"},
     {"pref":"兵庫県","city":"明石市","end":"2027-01-25","url":"https://www.city.akashi.lg.jp/fukushi/shougai_fu_ka/iken-koubo/20261221ikennkoubo.html","plan":"「あかし障害福祉推進計画改定版（素案）」の意見募集を開始しました"},
@@ -210,6 +213,7 @@
     {"pref":"山梨県","city":"北杜市","end":"2027-01-29","url":"https://www.city.hokuto.yamanashi.jp/docs/25969.html","plan":"「第８期北杜市障がい福祉計画・第４期北杜市障がい児福祉計画」の策定に伴うパブリックコメントの実施について"},
     {"pref":"秋田県","city":"横手市","end":"2027-01-29","url":"https://www.city.yokote.lg.jp/fukushi/1001152/1010414.html","plan":"よこてハートフルプラン（第3次障がい者計画・第8期障がい福祉計画・第4期障がい児福祉計画）（案）へのパブリックコメントを募集します"},
     {"pref":"静岡県","city":"掛川市","end":"2027-01-29","url":"https://www.city.kakegawa.shizuoka.jp/gyosei/docs/1260370.html","plan":"第８期東遠地域広域障害福祉計画・第４期東遠地域広域障害児福祉計画（案）に対する意見公募（パブリックコメント）について"},
+    {"pref":"大阪府","city":"阪南市","end":"2027-01-29","url":"https://www.city.hannan.lg.jp/shisei/keikaku/pubcome/pabukome_bosyuchu/1612427367423.html","plan":"阪南市障がい者基本計画及び阪南市障がい福祉計画・阪南市障がい児福祉計画（素案）に対するパブリックコメント"},
     {"pref":"兵庫県","city":"三木市","end":"2027-01-29","url":"https://www.city.miki.lg.jp/soshiki/26/100934.html","plan":"「第6期三木市障害者基本計画及び第8期障害福祉計画・第4期障害児福祉計画」のパブリックコメントを募集"},
     {"pref":"埼玉県","city":"三芳町","end":"2027-02-01","url":"https://www.town.saitama-miyoshi.lg.jp/town/keikaku/syogaisyafukushikeikaku.html","plan":"三芳町障がい者福祉計画・第８期三芳町障がい福祉計画・第４期三芳町障がい児福祉計画（案）に関する意見募集"}
   ]
