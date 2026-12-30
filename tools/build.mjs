@@ -140,6 +140,8 @@ const VER = readdirSync(at('tools/page')).sort().reduce((h, f) => h.update(readF
 
 // connect は、そのページが通信してよい、ただ1つの相手（回数を数える場所）。ふつうは空で、どこにも通信できない
 // titleTag は、検索の結果とブラウザのタブに出る題名だけを変えたいとき。リンクを貼ったときの題名（og:title）は、title のまま
+// Google のサーチコンソールで、サイトの持ち主だと確かめるための印。トップページだけに入る。消すと、確認が外れる
+const GOOGLE = '<meta name="google-site-verification" content="0-6NlzuO__pXvlvJUF04NQjsGW1_nQnvIQeAmE8kmxE" />';
 const pages = []; // 書き出したページ。sitemap.xml に、このまま入る
 function page(path, { title, titleTag = title, description = site.description, scripts = [], data, body, connect }) {
   pages.push(path);
@@ -154,7 +156,7 @@ function page(path, { title, titleTag = title, description = site.description, s
 <meta name="referrer" content="no-referrer">
 <title>${titleTag ? `${titleTag} | ${site.name}` : site.name}</title>
 <meta name="description" content="${description}">
-<meta property="og:title" content="${full}">
+${path === 'index.html' && new Html(`${GOOGLE}\n`)}<meta property="og:title" content="${full}">
 <meta property="og:description" content="${description}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${site.name}">
