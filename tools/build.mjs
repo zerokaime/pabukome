@@ -139,7 +139,10 @@ const countLine = (c) => COUNTER && counts.cases[c.id] > 0 && html`<p class="sma
 const VER = readdirSync(at('tools/page')).sort().reduce((h, f) => h.update(readFileSync(at(`tools/page/${f}`))), createHash('sha256')).digest('hex').slice(0, 8);
 
 // connect は、そのページが通信してよい、ただ1つの相手（回数を数える場所）。ふつうは空で、どこにも通信できない
-function page(path, { title, description = site.description, scripts = [], data, body, connect }) {
+// titleTag は、検索の結果とブラウザのタブに出る題名だけを変えたいとき。リンクを貼ったときの題名（og:title）は、title のまま
+const pages = []; // 書き出したページ。sitemap.xml に、このまま入る
+function page(path, { title, titleTag = title, description = site.description, scripts = [], data, body, connect }) {
+  pages.push(path);
   const up = path.includes('/') ? '../' : '';
   const full = title ? `${title} | ${site.name}` : site.name;
   const out = html`<!doctype html>
@@ -149,7 +152,7 @@ function page(path, { title, description = site.description, scripts = [], data,
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${new Html(CSP + (connect ? `; connect-src ${connect}` : ''))}">
 <meta name="referrer" content="no-referrer">
-<title>${full}</title>
+<title>${titleTag ? `${titleTag} | ${site.name}` : site.name}</title>
 <meta name="description" content="${description}">
 <meta property="og:title" content="${full}">
 <meta property="og:description" content="${description}">
@@ -458,6 +461,8 @@ function casePage(c) {
   const trouble = log.results[c.id]?.ok === false;
   page(`cases/${c.id}.html`, {
     title: `${placeOf(c)} ${c.short}`,
+    // 検索の結果では、長い題名のうしろが切れる。まちの名前と「パブリックコメント」を、いつも前に置く（市区町村は、都道府県の名前をはぶく）
+    titleTag: `${c.city || c.pref || '国'}のパブリックコメント ${c.short}`,
     description: open ? `${placeOf(c)}が意見を集めています。しめきりは${jaDate(c.end)}。書くための材料と、下書きの骨組み。` : `${placeOf(c)}の意見募集の予定。${c.when}`,
     scripts: open && !closed ? ['text.js', ...(c.summary ? [] : ['prompt.js']), 'draft.js'] : [],
     connect: open && !closed && COUNTER,
@@ -678,13 +683,22 @@ ${items.map((c) => html`<item><title>${placeOf(c)} ${c.short}${c.end && `（${ja
 `.s);
 }
 
+// 検索サイトに渡す、ページの一覧。書き出したページが、ぜんぶ入る（hidden の案件は、ページを作らないので入らない）
+function sitemap() {
+  writeFileSync(at('docs/sitemap.xml'), html`${new Html('<?xml version="1.0" encoding="UTF-8"?>')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.map((p) => html`<url><loc>${site.baseUrl}${p === 'index.html' ? '' : p}</loc></url>
+`)}</urlset>
+`.s);
+}
+
 // ---- 書き出し ----
 mkdirSync(at('docs/cases'), { recursive: true });
 for (const f of readdirSync(at('tools/page'))) copyFileSync(at(`tools/page/${f}`), at(`docs/${f}`));
 writeFileSync(at('docs/.nojekyll'), '');
 indexPage(); machiPage(); kakikataPage(); aboutPage(); othersPage();
 cases.forEach(casePage);
-if (site.baseUrl) feed();
+if (site.baseUrl) { feed(); sitemap(); }
 
 // 公開の前に決めること
 if (/仮/.test(site.name)) ask.push('サイトの名前が仮のまま（data/site.json の name）');
