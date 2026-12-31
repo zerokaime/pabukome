@@ -201,6 +201,17 @@
     "tokushima-shogai-kihon-minaoshi": {
       "ok": true
     },
+    "utsunomiya-shogai8": {
+      "ok": true,
+      "look": [
+        "u1904@city.utsunomiya.tochigi.jp",
+        "u19040500@city.utsunomiya.tochigi.jp",
+        "028-647-4715",
+        "〒320-0851",
+        "028-647-4721",
+        "028-647-4715"
+      ]
+    },
     "yamagata-shogai8": {
       "ok": true
     },
