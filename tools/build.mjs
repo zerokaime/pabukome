@@ -207,7 +207,8 @@ const card = (c) => html`<li class="case" data-level="${c.level}" data-pref="${c
 const FUKUCHIYAMA = 'https://www.city.fukuchiyama.lg.jp/soshiki/14/62985.html';
 // トップの見本。島根県の前回（第7期）の結果のPDF。3ページの6番に、意見と、直す前・直したあとの表がある（同行援護の全県の人数は、令和6年度が78人から111人。12月25日に、AIがPDFを絵で確かめた）。
 // 集める対象（国・都道府県・政令市）の中の例にする（12月25日、運営者が決めた。前は福知山市で、いまは「このサイト」と「書き方」に残る）
-const SHIMANE_PREV = 'https://www.pref.shimane.lg.jp/medical/fukushi/syougai/syougaisya_plan/syougai_hukusi_keikaku.data/R6-R8_iken.pdf';
+// 県の「令和5年度パブリックコメント実施結果」のページ（admin/seisaku/koho/come/R05.html）から出ているリンク。計画のページの下にあった同じ中身のPDFは、どのページからもリンクされていないので、使わない
+const SHIMANE_PREV = 'https://www.pref.shimane.lg.jp/admin/seisaku/koho/come/R05.data/R6-R8_iken.pdf';
 const openNow = cases.filter((c) => c.end && c.end >= today);
 const later = cases.filter((c) => !c.end);
 const done = cases.filter((c) => c.end && c.end < today);
