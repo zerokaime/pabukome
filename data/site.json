@@ -1,6 +1,6 @@
 {
   "name": "できる！パブコメくん",
-  "description": "役所の計画に、意見を出すのを手伝うサイトです。書くための要約と、下書きの骨組み。ログインはありません。",
+  "description": "役所の計画に、意見を出すのを手伝うサイトです。書くための要約と、下書きの骨組み。無料で、登録なしで使えます。役所には、あなたが自分で出します。",
   "baseUrl": "https://zerokaime.github.io/pabukome/",
   "repoUrl": "https://github.com/zerokaime/pabukome",
   "contactText": "まちがいを知らせる（フォーム）",
