@@ -1,6 +1,7 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "cases": {
+    "funabashi-shogai8": 1,
     "hokkaido-shogai-plan1": 2,
     "kagawa-shogai-plan8": 1,
     "kagoshima-shogai8": 1,
@@ -10,8 +11,10 @@
     "kuni-ryoyo-kaigo": 1,
     "kuni-service-kijun": 2,
     "miyagi-shogai8": 1,
+    "oita-shi-shogai8": 1,
     "okayama-shi-shogai8": 1,
-    "sagamihara-shogai-plan2": 1,
-    "sendai-shogai8": 2
+    "sagamihara-shogai-plan2": 2,
+    "sendai-shogai8": 2,
+    "utsunomiya-shogai8": 1
   }
 }

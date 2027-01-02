@@ -15,7 +15,7 @@
   "need": "住所、氏名、連絡先。書いていない意見は受け付けてもらえません。",
   "ways": [
     { "kind": "フォーム", "text": "回答フォームを開く", "url": "https://logoform.jp/form/Yk4D/1926340", "need": "名前、郵便番号、住所、電話番号、生年月日、性別（「回答しない」もえらべます）。" },
-    { "kind": "メール", "text": "宛先は公式ページにあります。" },
+    { "kind": "メール", "text": "syougaisya@town.ashikita.lg.jp", "url": "mailto:syougaisya@town.ashikita.lg.jp" },
     { "kind": "郵便", "text": "〒869-5498 芦北町大字芦北2015番地 芦北町役場 健康福祉課 障がい者福祉係" },
     { "kind": "ファックス", "text": "0966-82-2893" },
     { "kind": "持参", "text": "素案を見られる場所に置かれた公募箱" }
@@ -210,6 +210,7 @@
   },
   "checked": [
     { "on": "2026-12-22", "end": "2027-01-05", "form": ["https://logoform.jp/form/Yk4D/1926340"] },
-    { "on": "2026-12-22", "topic": "kaijo", "fp": "2a3a1f212a8b" }
+    { "on": "2026-12-22", "topic": "kaijo", "fp": "2a3a1f212a8b" },
+    { "on": "2027-01-02", "mail": ["mailto:syougaisya@town.ashikita.lg.jp"] }
   ]
 }

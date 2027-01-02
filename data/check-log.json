@@ -1,5 +1,5 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "results": {
     "akiruno-shogai-keikaku": {
       "ok": true
@@ -14,7 +14,10 @@
       "ok": true
     },
     "ashikita-shogai8": {
-      "ok": true
+      "ok": true,
+      "look": [
+        "syougaisya@town.ashikita.lg.jp"
+      ]
     },
     "chiba-shi-shogai8": {
       "ok": true
